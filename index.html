@@ -172,6 +172,14 @@ html,body{overscroll-behavior-y:contain}
 .gsugg{width:100%;border:0;height:84px;margin-top:10px;background:transparent}
 .fc .meta{font-size:12px;color:var(--mute);margin-top:10px}
 @media(min-width:620px){.sides{grid-template-columns:1fr 1fr}}
+.map{position:relative}
+.map svg{touch-action:none;cursor:grab}
+.mctl{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px}
+.mctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 20px/1 Inter,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.lcont{margin:0 0 10px;padding:0 0 4px}
+.chip.act{background:var(--acc);color:light-dark(#fff,#0d0e18);border-color:var(--acc)}
+.lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.lrow .btn{min-height:44px;padding:10px 16px}
 </style>
 </head>
 <body>
@@ -198,7 +206,7 @@ html,body{overscroll-behavior-y:contain}
 <iframe data-src="quiz.html" title="Wissensquiz" id="g-quiz" hidden></iframe>
 <iframe data-src="merkfeld.html" title="Merkfeld" id="g-merkfeld" hidden></iframe>
 <div class="gscroll" id="g-laender" hidden><div class="wrap" id="laender">
-<p class="sub">Erst selbst eintippen. Liegst du daneben, bekommst du vier ähnliche Länder zur Auswahl. Danach gibt es einen Steckbrief.</p>
+<p class="sub">Erst selbst eintippen. Liegst du daneben, bekommst du vier ähnliche Länder zur Auswahl. Danach gibt es einen Steckbrief. Die Karte kannst du mit zwei Fingern zoomen und verschieben.</p>
 <div class="panel" id="landBox"></div>
 </div></div>
 </div>
@@ -228,7 +236,7 @@ html,body{overscroll-behavior-y:contain}
 </section>
 <section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
 </main>
-<nav class="tabbar" aria-label="Bereiche"><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#fakten" data-t="fakten"><svg viewBox="0 0 24 24"><path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/></svg><span>Fakten</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a></nav>
+<nav class="tabbar" aria-label="Bereiche"><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#fakten" data-t="fakten"><svg viewBox="0 0 24 24"><path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/></svg><span>Fakten</span></a></nav>
 
 <script id="newsData" type="application/json">
 {"date":"2026-12-09","stand":"9. Dezember, 05:45 Uhr","items":[
@@ -499,7 +507,20 @@ const ALIAS={GB:["Großbritannien","England","UK","Britannien","United Kingdom",
 const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/[^a-z]/g,'');
 const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
 function matches(input,c){const x=norm(input);if(!x)return false;return [c[1],...(ALIAS[c[0]]||[])].map(norm).some(n=>{if(n===x)return true;const tol=n.length>=9?2:n.length>=5?1:0;return lev(n,x)<=tol})}
-const L={mode:store.get('landMode','flag'),cur:null,recent:[],right:0,helped:0,total:0,run:0,best:store.get('landBest',0),world:null,mapReady:null};
+const CONT={eu:['Europa','BE BG BA BY RU RS LT LU RO GR GB HR HU PT PL EE AL ES ME MD MK FR FI NL NO CH CZ CY SK SI SE DK DE AT LV IT IS IE UA'],
+as:['Asien','BD BN JP BT GE KW OM JO PK PH KZ UZ MM MN MY KG KH KR KP SA SY LB LA TW TR TL TM TJ LK TH AE AF IQ IR AM VN IL IN AZ ID QA YE CN NP'],
+af:['Afrika','BF BI BJ BW RW LR GW GQ GA GN GM GH ZM EG ZA AO ET ZW ER MG MA ML MW MR UG NA NE NG CI CM CG CF CD SZ SS SO SN SL SD DJ TN TG TD LY TZ MZ DZ LS KE'],
+na:['Nordamerika','JM BS BZ GT HT HN PA MX NI CA CR CU SV DO US TT'],
+sa:['Südamerika','BO BR GY PY PE EC CO CL SR UY VE AR'],
+oc:['Ozeanien','PG VU FJ NZ SB AU']};
+const NAMES={BN:'Brunei',BW:'Botswana',MD:'Moldau',CG:'Republik Kongo',CD:'Demokratische Republik Kongo',CI:'Elfenbeinküste',TL:'Osttimor',KR:'Südkorea',US:'USA',GB:'Vereinigtes Königreich',CZ:'Tschechien',SZ:'Eswatini',MM:'Myanmar',BA:'Bosnien und Herzegowina',AE:'Vereinigte Arabische Emirate',CF:'Zentralafrikanische Republik',DO:'Dominikanische Republik',GQ:'Äquatorialguinea'};
+const WIKI={GE:'Georgien',GN:'Guinea',NE:'Niger',IE:'Irland',CG:'Republik Kongo',TL:'Osttimor',SB:'Salomonen',US:'Vereinigte Staaten',GB:'Vereinigtes Königreich',MD:'Republik Moldau',CN:'China',KR:'Südkorea',KP:'Nordkorea',TW:'Taiwan',PA:'Panama',JO:'Jordanien'};
+Object.assign(ALIAS,{CI:["Cote d'Ivoire","Côte d’Ivoire","Ivory Coast"],CD:["DR Kongo","Kongo-Kinshasa","Zaire","Kongo Kinshasa","DRK"],CG:["Kongo","Kongo-Brazzaville","Kongo Brazzaville"],MD:["Moldawien","Republik Moldau","Moldova"],BY:["Weißrussland","Weissrussland"],MM:["Burma","Birma"],TL:["Timor-Leste","Timor Leste","Ost-Timor"],SZ:["Swasiland"],BW:["Botsuana"],BN:["Brunei Darussalam"],AE:["VAE","Emirate"],KP:["Korea Nord","Demokratische Volksrepublik Korea"],MK:["Mazedonien"],TR:["Türkiye"],CF:["ZAR"],BA:["Bosnien"],NL:["Holland","Niederlande"],DO:["Dom Rep","Dominikanische Rep"]});
+const dn=(()=>{try{return new Intl.DisplayNames(['de'],{type:'region'})}catch(e){return null}})();
+const FULL={};C.forEach(c=>FULL[c[0]]=c);
+const K=[];Object.entries(CONT).forEach(([k,[cn,list]])=>list.split(' ').forEach(code=>K.push({code,cont:k,cn,name:FULL[code]?FULL[code][1]:NAMES[code]||(dn?dn.of(code):code)})));
+const KB={};K.forEach(k=>KB[k.code]=k);
+const L={mode:store.get('landMode','flag'),cont:store.get('landCont','all'),cur:null,recent:[],right:0,helped:0,total:0,run:0,best:store.get('landBest',0),world:null,mapReady:null,cent:{}};
 const lb=$('landBox');
 function loadMap(){
   if(L.mapReady)return L.mapReady;
@@ -508,58 +529,103 @@ function loadMap(){
     const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js';
     s.onerror=()=>rej();document.body.appendChild(s);setTimeout(()=>rej(),15000);
   });
+  L.mapReady.then(w=>{ /* Mittelpunkte für plausible Nachbar-Optionen */
+    const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('style','position:absolute;left:-9999px;top:0;width:900px;height:440px');document.body.appendChild(svg);
+    Object.entries(w.paths||{}).forEach(([k,p])=>{const e=document.createElementNS(ns,'path');e.setAttribute('d',typeof p==='string'?p:p.path||'');svg.appendChild(e);try{const bb=e.getBBox();L.cent[k]=[bb.x+bb.width/2,bb.y+bb.height/2]}catch(x){}});
+    svg.remove();
+  }).catch(()=>{});
   return L.mapReady;
 }
+function pool(){return K.filter(k=>L.cont==='all'||k.cont===L.cont)}
+function near(k){
+  const out=(NEAR[k.code]||[]).filter(n=>n!==k.name).sort(()=>Math.random()-.5);
+  const c0=L.cent[k.code];
+  if(out.length<3&&c0){const cand=K.filter(x=>x.code!==k.code&&L.cent[x.code]&&!out.includes(x.name)).map(x=>[x,Math.hypot(L.cent[x.code][0]-c0[0],L.cent[x.code][1]-c0[1])]).sort((a,b)=>a[1]-b[1]).slice(0,6).sort(()=>Math.random()-.5);
+    cand.forEach(([x])=>{if(out.length<3)out.push(x.name)})}
+  const same=K.filter(x=>x.cont===k.cont&&x.code!==k.code&&!out.includes(x.name)).sort(()=>Math.random()-.5);
+  while(out.length<3&&same.length)out.push(same.pop().name);
+  return out.slice(0,3);
+}
 function nextLand(){
-  let i;do{i=Math.floor(Math.random()*C.length)}while(L.recent.includes(i));
-  L.recent.push(i);if(L.recent.length>20)L.recent.shift();
-  const c=C[i],pool=(NEAR[c[0]]||[]).filter(n=>n!==c[1]).sort(()=>Math.random()-.5).slice(0,3);
-  while(pool.length<3){const n=C[Math.floor(Math.random()*C.length)][1];if(n!==c[1]&&!pool.includes(n))pool.push(n)}
-  L.cur={i,opts:[c[1],...pool].sort(()=>Math.random()-.5),phase:'type'};renderLand();
+  const P=pool();let k,tries=0;do{k=P[Math.floor(Math.random()*P.length)];tries++}while(L.recent.includes(k.code)&&tries<50);
+  L.recent.push(k.code);if(L.recent.length>Math.min(20,Math.floor(P.length/2)))L.recent.shift();
+  L.cur={k,opts:[k.name,...near(k)].sort(()=>Math.random()-.5),phase:'type'};renderLand();
 }
 function statsHTML(){return `<span>Gewusst<b>${L.right}</b></span><span>Mit Hilfe<b>${L.helped}</b></span><span>Serie<b>${L.run}</b></span><span>Rekord<b>${L.best}</b></span>`}
-function profile(c){
-  const rows=[["Hauptstadt",c[2]],["Einwohner",c[3]],["Sprache",c[4]],["Währung",c[5]],["Staatsoberhaupt",c[6]],["Regierungschef",c[7]],["Politische Lage",c[8]],["Geschichte",c[9]],["Kurios",c[10]]];
-  return `<div class="prof"><h3><span class="pf">${flag(c[0])}</span>${esc(c[1])}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><p class="src">Ämter: Stand 7. Dezember 2026. Zahlen gerundet.</p></div>`;
+function profile(k){
+  const c=FULL[k.code];
+  if(c){const rows=[["Kontinent",k.cn],["Hauptstadt",c[2]],["Einwohner",c[3]],["Sprache",c[4]],["Währung",c[5]],["Staatsoberhaupt",c[6]],["Regierungschef",c[7]],["Politische Lage",c[8]],["Geschichte",c[9]],["Kurios",c[10]]];
+    return `<div class="prof"><h3><span class="pf">${flag(k.code)}</span>${esc(k.name)}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><p class="src">Ämter: Stand 7. Dezember 2026. Zahlen gerundet.</p></div>`}
+  const t=WIKI[k.code]||k.name;
+  setTimeout(()=>wikiProf(k,t),0);
+  return `<div class="prof"><h3><span class="pf">${flag(k.code)}</span>${esc(k.name)}</h3><dl><dt>Kontinent</dt><dd>${esc(k.cn)}</dd></dl><div id="wkBox"><p class="sub">Kurzporträt wird geladen …</p></div></div>`;
 }
+async function wikiProf(k,t){
+  const box=()=>$('wkBox');
+  try{let r=await fetch('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(t.replace(/ /g,'_')));let j=await r.json();
+    if(j.type==='disambiguation'){r=await fetch('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent((t+' (Staat)').replace(/ /g,'_')));j=await r.json()}
+    if(!box()||L.cur.k!==k)return;
+    const url=j.content_urls&&j.content_urls.mobile&&j.content_urls.mobile.page;
+    box().innerHTML=`<p style="margin:0 0 8px;line-height:1.5">${esc((j.extract||'').slice(0,700))}</p>${url&&/^https:\/\//.test(url)?`<p class="src"><a href="${esc(url)}" target="_blank" rel="noopener">Mehr bei Wikipedia</a></p>`:''}`;
+  }catch(e){if(box())box().innerHTML=`<p class="src"><a href="https://de.wikipedia.org/wiki/${encodeURIComponent(t)}" target="_blank" rel="noopener">Steckbrief bei Wikipedia öffnen</a></p>`}
+}
+function contChips(){return `<div class="chips lcont">${[['all','Welt'],...Object.entries(CONT).map(([k,v])=>[k,v[0]])].map(([k,n])=>`<button class="chip${L.cont===k?' act':''}" type="button" data-c="${k}">${n}</button>`).join('')}</div>`}
 function renderLand(){
-  const k=L.cur,c=C[k.i];
-  const stage=L.mode==='flag'?`<div class="bigflag" aria-label="Flagge">${flag(c[0])}</div>`:`<div class="map" id="map"><p class="sub center">Karte wird geladen …</p></div>`;
+  const k=L.cur.k;
+  const stage=L.mode==='flag'?`<div class="bigflag" aria-label="Flagge">${flag(k.code)}</div>`:`<div class="map" id="map"><p class="sub center">Karte wird geladen …</p></div>`;
   lb.innerHTML=`<div class="seg" role="tablist"><button class="segb${L.mode==='flag'?' act':''}" data-m="flag">Flaggen</button><button class="segb${L.mode==='map'?' act':''}" data-m="map">Karte</button></div>
+  ${contChips()}
   <div class="stats" id="lStats">${statsHTML()}</div>
   <p class="q">${L.mode==='flag'?'Zu welchem Land gehört diese Flagge?':'Welches Land ist markiert?'}</p>${stage}
   <form id="lForm" class="lform" autocomplete="off"><input id="lIn" type="text" placeholder="Land eintippen" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Land"><button class="btn" type="submit">Prüfen</button></form>
-  <button class="link" id="lSkip" type="button">Weiß ich nicht, zeig mir Möglichkeiten</button>
+  <div class="lrow"><button class="link" id="lSkip" type="button">Weiß ich nicht, zeig mir Möglichkeiten</button><button class="btn ghost" id="lNext" type="button">Nächstes Rätsel →</button></div>
   <div id="lOpts"></div><div id="profBox"></div>`;
-  if(L.mode==='map')drawMap(c[0]);
+  if(L.mode==='map')drawMap(k.code);
 }
+/* Karte: Ziehen zum Verschieben, Zwei-Finger/Mausrad zum Zoomen */
+const VB={x:0,y:0,w:900,h:675,home:null};
+function setVB(){const svg=$('map')&&$('map').querySelector('svg');if(!svg)return;VB.w=Math.min(Math.max(VB.w,8),1400);VB.h=VB.w*.75;
+  VB.x=Math.min(Math.max(VB.x,-VB.w*.5),900-VB.w*.5);VB.y=Math.min(Math.max(VB.y,-VB.h*.5),440-VB.h*.5);svg.setAttribute('viewBox',`${VB.x} ${VB.y} ${VB.w} ${VB.h}`)}
+function zoomAt(f,px,py){const nw=Math.min(Math.max(VB.w*f,8),1400),k=nw/VB.w;VB.x=px-(px-VB.x)*k;VB.y=py-(py-VB.y)*k;VB.w=nw;setVB()}
 function drawMap(code){
   loadMap().then(w=>{
     const m=$('map');if(!m)return;
     const paths=w.paths||{};
     if(!paths[code]){m.innerHTML='<p class="sub center">Dieses Land fehlt in der Karte.</p>';return}
-    m.innerHTML=`<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMid meet">${Object.keys(paths).map(k=>`<path d="${esc(typeof paths[k]==='string'?paths[k]:paths[k].path||'')}" class="${k===code?'tgt':'land'}"/>`).join('')}<circle id="ring" r="0" fill="none"/></svg>`;
-    fitMap();
+    m.innerHTML=`<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMid meet">${Object.keys(paths).map(k=>`<path d="${esc(typeof paths[k]==='string'?paths[k]:paths[k].path||'')}" class="${k===code?'tgt':'land'}"/>`).join('')}<circle id="ring" r="0" fill="none"/></svg>
+    <div class="mctl"><button type="button" data-z="in" aria-label="Hineinzoomen">+</button><button type="button" data-z="out" aria-label="Herauszoomen">−</button><button type="button" data-z="home" aria-label="Zum Land">◎</button><button type="button" data-z="world" aria-label="Ganze Welt">🌍</button></div>`;
+    panZoom(m.querySelector('svg'));fitMap();
   }).catch(()=>{const m=$('map');if(m)m.innerHTML='<p class="sub center">Die Karte konnte nicht geladen werden. Probier die Flaggen.</p>'});
 }
 function fitMap(){
   const m=$('map');if(!m)return;const svg=m.querySelector('svg');if(!svg)return;const t=svg.querySelector('.tgt');if(!t)return;
   const bb=t.getBBox();if(!bb.width&&!bb.height)return; /* unsichtbar: später beim Anzeigen */
   const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
-  const wv=Math.max(bb.width*3.2,bb.height*3.2*4/3,110),hv=wv*.75;
-  svg.setAttribute('viewBox',`${cx-wv/2} ${cy-hv/2} ${wv} ${hv}`);
+  const wv=Math.max(bb.width*3.2,bb.height*3.2*4/3,110);
+  VB.w=wv;VB.h=wv*.75;VB.x=cx-wv/2;VB.y=cy-VB.h/2;VB.home={x:VB.x,y:VB.y,w:VB.w};setVB();
   const ring=svg.querySelector('#ring');ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('r',Math.max(bb.width,bb.height)/2+wv*.04);
 }
+function panZoom(svg){
+  const pts=new Map();let last=null;
+  const toSvg=(cx,cy)=>{const r=svg.getBoundingClientRect(),s=Math.max(VB.w/r.width,VB.h/r.height),ox=(r.width*s-VB.w)/2,oy=(r.height*s-VB.h)/2;return[VB.x-ox+(cx-r.left)*s,VB.y-oy+(cy-r.top)*s,s]};
+  svg.addEventListener('pointerdown',e=>{svg.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);last=null});
+  svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;const prev=pts.get(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pts.size===1){const s=toSvg(0,0)[2];VB.x-=(e.clientX-prev[0])*s;VB.y-=(e.clientY-prev[1])*s;setVB()}
+    else if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]),mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2;
+      if(last){const p=toSvg(mx,my);zoomAt(last.d/d,p[0],p[1]);const s=toSvg(0,0)[2];VB.x-=(mx-last.mx)*s;VB.y-=(my-last.my)*s;setVB()}last={d,mx,my}}});
+  const up=e=>{pts.delete(e.pointerId);last=null};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+  svg.addEventListener('wheel',e=>{e.preventDefault();const p=toSvg(e.clientX,e.clientY);zoomAt(e.deltaY>0?1.15:1/1.15,p[0],p[1])},{passive:false});
+}
 function finish(ok,typed){
-  const k=L.cur,c=C[k.i];k.phase='done';L.total++;
+  const k=L.cur.k;L.cur.phase='done';L.total++;
   if(ok&&typed){L.right++;L.run++;if(L.run>L.best){L.best=L.run;store.set('landBest',L.best)}}
   else{if(ok)L.helped++;L.run=0}
   $('lStats').innerHTML=statsHTML();
   const f=$('lForm');if(f){f.querySelectorAll('input,button').forEach(x=>x.disabled=true)}
   const sk=$('lSkip');if(sk)sk.hidden=true;
-  const msg=ok?(typed?'Richtig!':'Richtig, mit Hilfe.'):'Leider falsch. Gesucht war '+esc(c[1])+'.';
-  $('profBox').innerHTML=`<p class="msg" style="color:var(${ok?'--good':'--bad'})">${msg}</p>${profile(c)}<div class="center" style="margin-top:14px"><button class="btn" id="lNext">Nächstes Land</button></div>`;
-  $('profBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+  const nb=$('lNext');if(nb)nb.classList.remove('ghost');
+  const msg=ok?(typed?'Richtig!':'Richtig, mit Hilfe.'):'Leider falsch. Gesucht war '+esc(k.name)+'.';
+  $('profBox').innerHTML=`<p class="msg" style="color:var(${ok?'--good':'--bad'})">${msg}</p>${profile(k)}`;
 }
 function showOpts(note){
   const k=L.cur;k.phase='opts';
@@ -567,28 +633,35 @@ function showOpts(note){
   $('lSkip').hidden=true;
   $('lOpts').innerHTML=`<p class="msg" style="color:var(--bad)">${note}</p><div class="opts">${k.opts.map(n=>`<button class="opt lopt" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
 }
+const isMatch=(v,k)=>matches(v,[k.code,k.name])||(dn&&norm(dn.of(k.code))===norm(v));
 lb.addEventListener('submit',e=>{
   e.preventDefault();if(L.cur.phase!=='type')return;
   const v=$('lIn').value.trim();if(!v)return;$('lIn').blur();
-  if(matches(v,C[L.cur.i])){$('lIn').classList.add('ok');finish(true,true)}
+  if(isMatch(v,L.cur.k)){$('lIn').classList.add('ok');finish(true,true)}
   else{$('lIn').classList.add('no');showOpts('„'+esc(v)+'“ stimmt nicht. Eine dieser vier ist es:')}
 });
 lb.addEventListener('click',e=>{
   const s=e.target.closest('.segb');
   if(s){L.mode=s.dataset.m;store.set('landMode',L.mode);nextLand();return}
-  if(e.target.id==='lNext'){nextLand();$('laender').scrollIntoView({behavior:'smooth'});return}
+  const ch=e.target.closest('.lcont .chip');
+  if(ch){L.cont=ch.dataset.c;store.set('landCont',L.cont);L.recent=[];nextLand();return}
+  const z=e.target.closest('.mctl button');
+  if(z){const d=z.dataset.z;if(d==='in')zoomAt(1/1.5,VB.x+VB.w/2,VB.y+VB.h/2);else if(d==='out')zoomAt(1.5,VB.x+VB.w/2,VB.y+VB.h/2);
+    else if(d==='home'&&VB.home){Object.assign(VB,VB.home);setVB()}else if(d==='world'){VB.w=900;VB.x=0;VB.y=220-337.5;setVB()}return}
+  if(e.target.id==='lNext'){if(L.cur.phase!=='done'){L.run=0}nextLand();return}
   if(e.target.id==='lSkip'&&L.cur.phase==='type'){showOpts('Eine dieser vier ist es:');return}
   const b=e.target.closest('.lopt');if(!b||L.cur.phase!=='opts')return;
-  const c=C[L.cur.i],ok=b.dataset.n===c[1];
-  lb.querySelectorAll('.lopt').forEach(x=>{x.disabled=true;if(x.dataset.n===c[1])x.classList.add('right')});
+  const k=L.cur.k,ok=b.dataset.n===k.name;
+  lb.querySelectorAll('.lopt').forEach(x=>{x.disabled=true;if(x.dataset.n===k.name)x.classList.add('right')});
   if(!ok)b.classList.add('wrong');
   finish(ok,false);
 });
+loadMap();
 nextLand();
 
 /* Faktencheck (Gemini, Gratis-Tarif, Schlüssel nur lokal) */
 {
-const FCV='9.12. 15:05';
+const FCV='9.12. 23:35';
 const PREF=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
 let MODELS=(store.get('fcModels',null)||{}).list||PREF.slice(0,2);
 async function loadModels(key){
@@ -715,7 +788,7 @@ showQuota();$('fcVer').textContent='App-Version '+FCV;
 /* Tabs */
 const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','merkfeld.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
 function trim(f){try{const css=TRIM[f.dataset.src];const d=f.contentDocument;if(css&&d&&!d.getElementById('shellTrim')){const s=d.createElement('style');s.id='shellTrim';s.textContent=css+'body{padding-top:0!important}';d.head.appendChild(s)}}catch(e){}}
-const TABS=['heute','spiele','fakten','mathe'];
+const TABS=['spiele','mathe','heute','fakten'];
 const GAMES=['quiz','merkfeld','laender'];
 let game=store.get('game','quiz');if(!GAMES.includes(game))game='quiz';
 function showGame(g){
@@ -739,7 +812,7 @@ function show(t){
 $('gSeg').addEventListener('click',e=>{const b=e.target.closest('.segb');if(b)showGame(b.dataset.g)});
 document.querySelector('.tabbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();try{history.replaceState(null,'','#'+a.dataset.t)}catch(_){}show(a.dataset.t)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-show(location.hash.slice(1)||store.get('tab','heute'));
+show(location.hash.slice(1)||store.get('tab','spiele'));
 }
 </script>
 </body>
