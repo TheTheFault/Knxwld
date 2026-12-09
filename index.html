@@ -588,7 +588,19 @@ nextLand();
 
 /* Faktencheck (Gemini, Gratis-Tarif, Schlüssel nur lokal) */
 {
-const MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite'];
+const PREF=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
+let MODELS=(store.get('fcModels',null)||{}).list||PREF.slice(0,2);
+async function loadModels(key){
+  const c=store.get('fcModels',null);if(c&&c.day===ptDay()&&c.list&&c.list.length){MODELS=c.list;return}
+  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key}});if(!r.ok)return;const j=await r.json();
+    const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))
+      .filter(n=>/^gemini-.*flash/.test(n)&&!/tts|live|image|audio|embed|exp|robotics|computer/.test(n));
+    const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
+    ok.sort((a,b)=>{const pa=PREF.indexOf(a),pb=PREF.indexOf(b);if(pa>=0||pb>=0)return(pa<0?99:pa)-(pb<0?99:pb);
+      const pr=n=>/preview/.test(n)?1:0;return pr(a)-pr(b)||ver(b)-ver(a)||(/lite/.test(a)?1:0)-(/lite/.test(b)?1:0)});
+    if(ok.length){MODELS=ok.slice(0,3);store.set('fcModels',{day:ptDay(),list:MODELS})}
+  }catch(e){}
+}
 const SYS=`Du bist ein sorgfältiger, unparteiischer Faktenprüfer. Recherchiere mit der Google-Suche und stütze dich nur auf seriöse Quellen: Wissenschaft und Fachzeitschriften, Behörden und Statistikämter, Nachrichtenagenturen und Qualitätsmedien, anerkannte Fachverbände und Faktencheck-Redaktionen. Keine Foren, keine Werbeseiten.
 Antworte auf Deutsch, knapp und sachlich, und halte dich exakt an dieses Format ohne Markdown-Überschriften:
 EINORDNUNG: <genau eins von: Stimmt | Stimmt größtenteils | Teils, teils | Ansichtssache | Eher falsch | Falsch | Unklar>
@@ -608,7 +620,7 @@ const lim=()=>Math.max(1,+store.get('fcLim',20)||20);
 function q(){let x=store.get('fcQ',null);if(!x||x.day!==ptDay())x={day:ptDay(),n:{},out:{}};return x}
 function bump(m,out){const x=q();x.n[m]=(x.n[m]||0)+1;if(out)x.out[m]=1;store.set('fcQ',x)}
 function exhaust(m){const x=q();x.out[m]=1;store.set('fcQ',x)}
-function left(m){const x=q();return x.out[m]?0:Math.max(0,lim()-(x.n[m]||0))}
+function left(m){if(!m)return 0;const x=q();return x.out[m]?0:Math.max(0,lim()-(x.n[m]||0))}
 function showQuota(){
   const key=store.get('fcKey','');const el=$('fcQuota');
   if(!key){el.innerHTML='';return}
@@ -623,7 +635,7 @@ function setup(){
   <li>Öffne den Schlüssel, tippe auf „Copy key“ (der vollständige Schlüssel beginnt mit „AQ.“ oder „AIza“) und füge ihn hier ein.</li></ol>
   <div class="search" style="margin:6px 0 10px"><input id="fcKey2" type="password" autocomplete="off" spellcheck="false" placeholder="Schlüssel hier einfügen" aria-label="Gemini-Schlüssel"><button class="btn" type="button" id="fcSave2">Speichern</button></div>
   <p class="sub">Solange du kein Abrechnungskonto hinterlegst, kostet es nichts. Ist das Tageskontingent leer, kommt einfach eine Meldung. Ändern kannst du den Schlüssel später ganz unten unter „Einstellungen“.</p></div>`;
-  $('fcSave2').addEventListener('click',()=>{const k=$('fcKey2').value.trim();if(!k)return;store.set('fcKey',k);$('fcKey').value=k;$('fcOut').innerHTML='<div class="fc"><h3>Schlüssel gespeichert</h3><p>Tippe oben eine Frage ein oder wähle ein Beispiel.</p></div>';showQuota()});
+  $('fcSave2').addEventListener('click',()=>{const k=$('fcKey2').value.trim();if(!k)return;store.set('fcKey',k);store.set('fcModels',null);$('fcKey').value=k;$('fcOut').innerHTML='<div class="fc"><h3>Schlüssel gespeichert</h3><p>Tippe oben eine Frage ein oder wähle ein Beispiel.</p></div>';showQuota()});
 }
 const VCLS={'Stimmt':'ok','Stimmt größtenteils':'ok','Falsch':'no','Eher falsch':'no','Teils, teils':'mix','Ansichtssache':'mix','Unklar':'mix'};
 function parse(t){
@@ -644,15 +656,15 @@ function render(r){
   ${o.pro.length||o.con.length?`<div class="sides"><div class="side pro"><h4>Dafür spricht</h4><ul>${o.pro.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
   <div class="side con"><h4>Dagegen spricht</h4><ul>${o.con.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`:''}
   ${o.f?`<p><b>Fazit:</b> ${esc(o.f)}</p>`:''}
-  <div class="src-h">Quellen (${r.src.length})</div>${r.src.length?`<ul class="srcs">${srcs}</ul>`:'<p class="sub">Die KI hat diesmal keine Quellen geliefert. Prüfe die Aussage lieber nach.</p>'}
+  <div class="src-h">Quellen (${r.src.length})</div>${r.noS?'<p class="sub">Die Google-Suche war für dieses Modell im Gratis-Tarif nicht verfügbar. Die Antwort stammt nur aus dem Wissen der KI, bitte selbst nachprüfen.</p>':''}${r.src.length?`<ul class="srcs">${srcs}</ul>`:'<p class="sub">Die KI hat diesmal keine Quellen geliefert. Prüfe die Aussage lieber nach.</p>'}
   ${r.sugg?`<iframe class="gsugg" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Google-Suchvorschläge" srcdoc="${esc('<base target=_blank>'+r.sugg)}"></iframe>`:''}
   <div class="meta">KI-Antwort von Google Gemini (${esc(r.m)}), ${esc(r.at)}. KI kann sich irren, wichtige Punkte bitte in den Quellen nachlesen.</div></article>`;
 }
-async function ask(m,qq,key){
+async function ask(m,qq,key,search=true){
   const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
   try{
     const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:'Prüfe: '+qq}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.3}})});
+      body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:'Prüfe: '+qq}]}],...(search?{tools:[{google_search:{}}]}:{}),generationConfig:{temperature:0.3}})});
     const j=await res.json().catch(()=>({}));
     return {status:res.status,j};
   }finally{clearTimeout(to)}
@@ -661,12 +673,15 @@ let busy=false;
 async function check(qq){
   qq=(qq||'').trim();if(!qq||busy)return;
   const key=store.get('fcKey','');if(!key){setup();return}
-  busy=true;$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p class="sub">Suche Quellen und wäge ab, das dauert etwa 10 bis 30 Sekunden …</p></div>`;
+  busy=true;await loadModels(key);$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p class="sub">Suche Quellen und wäge ab, das dauert etwa 10 bis 30 Sekunden …</p></div>`;
   let err='';
   try{
     for(const m of MODELS){
       if(!left(m))continue;
-      let r;try{r=await ask(m,qq,key)}catch(e){err=e.name==='AbortError'?'Google hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.':'Keine Verbindung zu Google. Der Faktencheck funktioniert nur in der App unter thethefault.github.io, nicht in der Claude-Vorschau.';break}
+      let r,noS=false;try{r=await ask(m,qq,key);
+        if((r.status===400||r.status===429)&&/search|ground|tool/i.test(JSON.stringify(r.j.error||''))){r=await ask(m,qq,key,false);noS=true}
+      }catch(e){err=e.name==='AbortError'?'Google hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.':'Keine Verbindung zu Google. Der Faktencheck funktioniert nur in der App unter thethefault.github.io, nicht in der Claude-Vorschau.';break}
+      if(r.status===404){MODELS=MODELS.filter(x=>x!==m);store.set('fcModels',{day:ptDay(),list:MODELS});err='Google kennt das Modell '+m+' für deinen Schlüssel nicht.';continue}
       if(r.status===429){exhaust(m);err='Das heutige Gratis-Kontingent ist aufgebraucht. Ab '+resetAt()+' Uhr geht es wieder.';continue}
       if(r.status===400||r.status===403){const msg=(r.j.error&&r.j.error.message)||'';err=/key/i.test(msg)?'Der Schlüssel wurde nicht akzeptiert. Prüfe ihn unter Einstellungen.':'Google hat die Anfrage abgelehnt: '+msg;if(/key/i.test(msg))$('fcSet').open=true;break}
       if(r.status>=500){err='Google ist gerade überlastet. Versuch es gleich noch einmal.';bump(m);continue}
@@ -676,7 +691,7 @@ async function check(qq){
       if(!text){err='Google hat keine Antwort geliefert (vielleicht gesperrtes Thema). Formuliere die Frage etwas anders.';break}
       const gm=c.groundingMetadata||{};const seen=new Set();
       const src=(gm.groundingChunks||[]).map(g=>g.web).filter(w=>w&&/^https:\/\//.test(w.uri)&&!seen.has(w.title)&&seen.add(w.title));
-      const res={q:qq,text,src,m,sugg:(gm.searchEntryPoint&&gm.searchEntryPoint.renderedContent)||'',at:new Date().toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+      const res={q:qq,text,src,m,noS,sugg:(gm.searchEntryPoint&&gm.searchEntryPoint.renderedContent)||'',at:new Date().toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
       store.set('fcLast',res);render(res);err='';break;
     }
     if(err)$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc(err)}</p></div>`;
@@ -690,7 +705,7 @@ $('fcChips').innerHTML=EX.map(s=>`<button class="chip" type="button">${esc(s)}</
 $('fcChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('fcQ').value=b.textContent;check(b.textContent)});
 $('fcForm').addEventListener('submit',e=>{e.preventDefault();$('fcQ').blur();check($('fcQ').value)});
 $('fcKey').value=store.get('fcKey','');$('fcLim').value=lim();
-$('fcSave').addEventListener('click',()=>{store.set('fcKey',$('fcKey').value.trim());store.set('fcLim',Math.max(1,+$('fcLim').value||20));$('fcSet').open=false;showQuota();
+$('fcSave').addEventListener('click',()=>{store.set('fcKey',$('fcKey').value.trim());store.set('fcModels',null);store.set('fcLim',Math.max(1,+$('fcLim').value||20));$('fcSet').open=false;showQuota();
   const last=store.get('fcLast',null);if(!store.get('fcKey',''))setup();else if(last)render(last);else $('fcOut').innerHTML=''});
 if(!store.get('fcKey',''))setup();else{const last=store.get('fcLast',null);if(last)render(last)}
 showQuota();
