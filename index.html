@@ -500,12 +500,16 @@ function drawMap(code){
     const paths=w.paths||{};
     if(!paths[code]){m.innerHTML='<p class="sub center">Dieses Land fehlt in der Karte.</p>';return}
     m.innerHTML=`<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMid meet">${Object.keys(paths).map(k=>`<path d="${esc(typeof paths[k]==='string'?paths[k]:paths[k].path||'')}" class="${k===code?'tgt':'land'}"/>`).join('')}<circle id="ring" r="0" fill="none"/></svg>`;
-    const svg=m.firstChild,t=svg.querySelector('.tgt'),bb=t.getBBox();
-    const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
-    let wv=Math.max(bb.width*3.2,bb.height*3.2*4/3,110),hv=wv*.75;
-    svg.setAttribute('viewBox',`${cx-wv/2} ${cy-hv/2} ${wv} ${hv}`);
-    const ring=svg.querySelector('#ring');ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('r',Math.max(bb.width,bb.height)/2+wv*.04);
+    fitMap();
   }).catch(()=>{const m=$('map');if(m)m.innerHTML='<p class="sub center">Die Karte konnte nicht geladen werden. Probier die Flaggen.</p>'});
+}
+function fitMap(){
+  const m=$('map');if(!m)return;const svg=m.querySelector('svg');if(!svg)return;const t=svg.querySelector('.tgt');if(!t)return;
+  const bb=t.getBBox();if(!bb.width&&!bb.height)return; /* unsichtbar: später beim Anzeigen */
+  const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+  const wv=Math.max(bb.width*3.2,bb.height*3.2*4/3,110),hv=wv*.75;
+  svg.setAttribute('viewBox',`${cx-wv/2} ${cy-hv/2} ${wv} ${hv}`);
+  const ring=svg.querySelector('#ring');ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('r',Math.max(bb.width,bb.height)/2+wv*.04);
 }
 function finish(ok,typed){
   const k=L.cur,c=C[k.i];k.phase='done';L.total++;
@@ -553,6 +557,7 @@ function showGame(g){
   if(!GAMES.includes(g))g='quiz';game=g;store.set('game',g);
   GAMES.forEach(k=>{$('g-'+k).hidden=k!==g});
   document.querySelectorAll('#gSeg .segb').forEach(b=>b.classList.toggle('act',b.dataset.g===g));
+  if(g==='laender')requestAnimationFrame(fitMap);
   const f=$('g-'+g);if(f.tagName==='IFRAME'&&!f.src){f.addEventListener('load',()=>trim(f));f.src=f.dataset.src}
 }
 function show(t){
