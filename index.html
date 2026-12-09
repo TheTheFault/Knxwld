@@ -212,7 +212,7 @@ html,body{overscroll-behavior-y:contain}
 <p class="quota" id="fcQuota"></p>
 <div id="fcOut"></div>
 <details class="fcset" id="fcSet"><summary>Einstellungen</summary>
-<label>Gemini-Schlüssel<input id="fcKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+<label>Gemini-Schlüssel<input id="fcKey" type="password" autocomplete="off" spellcheck="false" placeholder="AQ.… oder AIza…"></label>
 <label>Tageslimit pro Modell (siehe AI Studio)<input id="fcLim" type="number" min="1" max="2000" inputmode="numeric"></label>
 <button class="btn ghost" type="button" id="fcSave">Speichern</button>
 <p class="sub">Der Schlüssel bleibt nur in diesem Browser auf deinem Gerät. Fragen gehen direkt an Google, im Gratis-Tarif darf Google sie zur Verbesserung seiner Produkte nutzen.</p>
@@ -620,7 +620,7 @@ function setup(){
   <p>Der Faktencheck nutzt Googles KI Gemini im Gratis-Tarif. Dafür brauchst du einen eigenen kostenlosen Schlüssel:</p>
   <ol><li>Öffne <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> und melde dich mit deinem Google-Konto an.</li>
   <li>Tippe auf „API-Schlüssel erstellen“ (Englisch: „Create API key“). Keine Kreditkarte nötig.</li>
-  <li>Kopiere den Schlüssel (beginnt mit „AIza“) und füge ihn unten unter Einstellungen ein.</li></ol>
+  <li>Öffne den Schlüssel, tippe auf „Copy key“ (der vollständige Schlüssel beginnt mit „AQ.“ oder „AIza“) und füge ihn unten unter Einstellungen ein.</li></ol>
   <p class="sub">Solange du kein Abrechnungskonto hinterlegst, kostet es nichts. Ist das Tageskontingent leer, kommt einfach eine Meldung.</p></div>`;
   $('fcSet').open=true;
 }
