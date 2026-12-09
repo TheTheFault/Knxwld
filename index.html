@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0e18" media="(prefers-color-scheme: dark)">
 
-<meta name="claude:search" content="Eine persönliche Tages-App fürs Handy mit Tab-Leiste unten. Der Tab Heute zeigt die wichtigsten Nachrichten mit Quellen, dazu kommen ein Allgemeinwissen-Quiz, das Gedächtnisspiel Merkfeld mit aufleuchtenden Feldern und ein Länderquiz mit Flaggen, Karte und Steckbriefen sowie ein Mathe-Trainer. Schlichter Zeitungsstil in Weiß und Ultramarin.">
+<meta name="claude:search" content="Eine persönliche Tages-App fürs Handy mit Tab-Leiste unten. Heute zeigt Live-Nachrichten mit Stichwortsuche und Ziehen zum Aktualisieren sowie einen Morgenüberblick, Spiele bündelt Wissensquiz, das Gedächtnisspiel Merkfeld und ein Länderquiz, Statistik sucht Weltbank-Zahlen nach Thema, Land und Jahr, dazu ein Mathe-Trainer. Schlichter Zeitungsstil in Weiß und Ultramarin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -38,7 +38,7 @@ section.tab{padding:22px max(4vw,16px) calc(96px + env(safe-area-inset-bottom))}
 section.tab.wrap{max-width:760px}
 section.frame{padding:0;position:fixed;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom)) 0;z-index:3;background:var(--bg)}
 section.frame iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px env(safe-area-inset-bottom)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;border-radius:12px}
 .tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a.on{color:var(--acc)}
@@ -103,28 +103,88 @@ h2{font-size:30px;margin-bottom:4px}
 .qres{display:flex;gap:8px;margin:8px 0;font-size:15px}
 footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--mute)}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
+html,body{overscroll-behavior-y:contain}
+#ptr{height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mute);transition:height .15s}
+.search{display:flex;gap:8px;margin:2px 0 14px}
+.search input{flex:1;font:16px Inter,sans-serif;padding:12px 14px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);-webkit-appearance:none;appearance:none}
+.search input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.hrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.mt{margin-top:26px}.mt3{font-size:20px;margin:22px 0 10px}
+.news.live li{padding:0}
+.ts a{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:14px 0;color:inherit;text-decoration:none}
+.ts img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:12px;background:var(--card)}
+.ts p{color:var(--ink)}
+@media(min-width:560px){.ts a{grid-template-columns:200px minmax(0,1fr)}}
+.ts a:hover h3,.ts a:focus-visible h3{color:var(--acc)}
+.ext{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.extc{display:flex;flex-direction:column;gap:2px;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;text-decoration:none;color:var(--ink);font-weight:600;min-height:44px}
+.extc span{font-weight:400;font-size:13px;color:var(--mute)}
+.chips{display:flex;gap:8px;margin:0 calc(-1 * max(4vw,16px)) 16px;padding:0 max(4vw,16px) 4px;overflow-x:auto;scrollbar-width:none}
+.chip{flex:none}
+.chip{font:14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer}
+.stat{display:block;background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;text-decoration:none;color:var(--ink);border:1.5px solid transparent}
+.stat:hover,.stat:focus-visible{border-color:var(--acc)}
+.vals{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 2px}
+.vals div{display:flex;flex-direction:column}
+.who{font-size:13px;color:var(--mute)}
+.vals b{font:700 30px/1.15 Spectral,Georgia,serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.unit{font-size:13px;color:var(--mute)}
+.spark{width:100%;height:56px;margin-top:10px;display:block}
+.spark path{fill:none;stroke:var(--acc);stroke-width:2;vector-effect:non-scaling-stroke}
+.spark circle{fill:var(--acc)}
+.sx{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin-bottom:6px}
+#t-spiele{display:flex;flex-direction:column}
+#t-spiele[hidden]{display:none}
+.subbar{padding:8px 12px 6px;background:var(--bg);border-bottom:1px solid var(--line)}
+.subbar .seg{margin:0 auto;max-width:520px;background:var(--card)}
+.gbody{flex:1;position:relative;min-height:0}
+.gbody>iframe,.gscroll{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
+.gscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 0 30px}
+.gbody>[hidden]{display:none}
+#laender{max-width:760px}
 </style>
 </head>
 <body>
 <header><div class="wrap mast"><h1>Mein Tag</h1><span class="date" id="today">Heute</span></div></header>
+<div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-heute">
-<h2>Das Wichtigste heute</h2>
+<form class="search" id="nSearch" role="search" autocomplete="off"><input id="nQ" type="search" placeholder="Nachrichten durchsuchen, z. B. Rente" enterkeyhint="search" aria-label="Nachrichten durchsuchen"><button class="btn" type="submit">Suchen</button></form>
+<div id="nResults"></div>
+<div id="nHome">
+<div class="hrow"><h2>Aktuell</h2><button class="link" id="nRefresh" type="button">Aktualisieren</button></div>
+<p class="sub" id="liveStand">Live-Meldungen von tagesschau.de werden geladen …</p>
+<ul class="news live" id="live"></ul>
+<h2 class="mt">Morgenüberblick</h2>
 <p class="sub" id="newsStand">Stand wird geladen</p>
 <div id="newsWarn"></div>
 <ul class="news" id="news"></ul>
-<p class="foot">Nachrichten werden täglich von Claude per Websuche zusammengestellt, die Quellen sind verlinkt. Spielstände bleiben nur auf diesem Gerät.</p>
+</div>
+<p class="foot">Live-Meldungen und Suche über die öffentliche tagesschau-Schnittstelle. Der Morgenüberblick wird täglich von Claude per Websuche zusammengestellt. Spielstände bleiben nur auf diesem Gerät.</p>
 </section>
-<section class="tab frame" id="t-quiz" hidden><iframe data-src="quiz.html" title="Wissensquiz"></iframe></section>
-<section class="tab frame" id="t-merkfeld" hidden><iframe data-src="merkfeld.html" title="Merkfeld"></iframe></section>
-<section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
-<section class="tab wrap" id="t-laender" hidden>
+<section class="tab frame" id="t-spiele" hidden>
+<div class="subbar"><div class="seg" id="gSeg"><button class="segb" data-g="quiz">Quiz</button><button class="segb" data-g="merkfeld">Merkfeld</button><button class="segb" data-g="laender">Länder</button></div></div>
+<div class="gbody">
+<iframe data-src="quiz.html" title="Wissensquiz" id="g-quiz" hidden></iframe>
+<iframe data-src="merkfeld.html" title="Merkfeld" id="g-merkfeld" hidden></iframe>
+<div class="gscroll" id="g-laender" hidden><div class="wrap" id="laender">
 <h2>Länder der Welt</h2>
 <p class="sub">Erst selbst eintippen. Liegst du daneben, bekommst du vier ähnliche Länder zur Auswahl. Danach gibt es einen Steckbrief.</p>
 <div class="panel" id="landBox"></div>
+</div></div>
+</div>
 </section>
+<section class="tab wrap" id="t-statistik" hidden>
+<h2>Statistik-Suche</h2>
+<p class="sub">Frag nach Thema, Land und Jahr, zum Beispiel „Geburtenrate China 2020“ oder „Arbeitslosigkeit Deutschland Spanien“.</p>
+<form class="search" id="sSearch" role="search" autocomplete="off"><input id="sQ" type="search" placeholder="Was willst du wissen?" enterkeyhint="search" aria-label="Statistik suchen"><button class="btn" type="submit">Suchen</button></form>
+<div class="chips" id="sChips"></div>
+<div id="sOut"></div>
+<p class="foot">Zahlen live von der Weltbank (World Development Indicators). Tippe auf eine Karte, um die Statistik mit Verlauf und Quelle zu öffnen.</p>
+</section>
+<section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
 </main>
-<nav class="tabbar" aria-label="Bereiche"><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#quiz" data-t="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7 M12 17h.01"/></svg><span>Quiz</span></a><a href="#merkfeld" data-t="merkfeld"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Merkfeld</span></a><a href="#laender" data-t="laender"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18 M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3"/></svg><span>Länder</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a></nav>
+<nav class="tabbar" aria-label="Bereiche"><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#statistik" data-t="statistik"><svg viewBox="0 0 24 24"><path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/></svg><span>Statistik</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a></nav>
 
 <script id="newsData" type="application/json">
 {"date":"2026-12-09","stand":"9. Dezember, 05:45 Uhr","items":[
@@ -151,9 +211,176 @@ $('today').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numer
 /* Nachrichten */
 let nd={items:[]};
 try{nd=JSON.parse($('newsData').textContent)}catch(e){}
-$('newsStand').textContent='Stand: '+(nd.stand||'unbekannt')+' · '+nd.items.length+' Meldungen';
-if(nd.date&&nd.date!==dayKey){$('newsWarn').innerHTML='<div class="warn">Diese Meldungen sind vom '+esc(new Date(nd.date+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}))+'. Das heutige Update kommt noch.</div>'}
-$('news').innerHTML=nd.items.map(it=>`<li><span class="cat">${esc(it.cat)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><div class="src">${(it.src||[]).filter(s=>/^https:\/\//.test(s[1])).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('')}</div></li>`).join('')||'<li>Noch keine Meldungen.</li>';
+const httpsOnly=u=>/^https:\/\//.test(u||'')?u:'';
+function renderDigest(){
+  $('newsStand').textContent='Stand: '+(nd.stand||'unbekannt')+' · '+nd.items.length+' Meldungen';
+  $('newsWarn').innerHTML=nd.date&&nd.date!==dayKey?'<div class="warn">Dieser Überblick ist vom '+esc(new Date(nd.date+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}))+'. Das heutige Update kommt um 5:38 Uhr.</div>':'';
+  $('news').innerHTML=nd.items.map(it=>`<li><span class="cat">${esc(it.cat)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><div class="src">${(it.src||[]).filter(s=>httpsOnly(s[1])).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('')}</div></li>`).join('')||'<li>Noch keine Meldungen.</li>';
+}
+renderDigest();
+const TS='https://www.tagesschau.de/api2u/';
+const timeout=(ms)=>{const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
+const tsTime=d=>{const x=new Date(d);if(isNaN(x))return '';const same=x.toDateString()===new Date().toDateString();return same?x.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr':x.toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'})};
+function tsItem(n){
+  const url=httpsOnly(n.shareURL||n.detailsweb);if(!url||!n.title)return '';
+  const iv=n.teaserImage&&n.teaserImage.imageVariants||{};const img=httpsOnly(iv['16x9-384']||iv['16x9-256']||'');
+  return `<li class="ts"><a href="${esc(url)}" target="_blank" rel="noopener">${img?`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.remove()">`:''}<div><span class="cat">${esc(n.topline||n.ressort||'')}</span><h3>${esc(n.title)}</h3><p>${esc(n.firstSentence||'')}</p><span class="src">${esc(tsTime(n.date))} · tagesschau.de</span></div></a></li>`;
+}
+async function loadLive(){
+  $('liveStand').textContent='Wird aktualisiert …';
+  try{
+    const j=await (await fetch(TS+'homepage/?t='+Date.now(),{signal:timeout(12000)})).json();
+    const seen=new Set();const items=(j.news||[]).filter(n=>n.type==='story'&&!seen.has(n.title)&&seen.add(n.title));
+    $('live').innerHTML=items.slice(0,10).map(tsItem).join('');
+    $('liveStand').textContent='Aktualisiert um '+new Date().toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr · tagesschau.de';
+  }catch(e){
+    $('live').innerHTML='';
+    $('liveStand').innerHTML='Live-Meldungen sind hier nicht abrufbar. In der App unter <a href="https://thethefault.github.io/Knxwld/" target="_blank" rel="noopener">thethefault.github.io/Knxwld</a> funktionieren sie.';
+  }
+  try{ /* neuen Morgenüberblick holen, falls die Seite inzwischen aktualisiert wurde */
+    const h=await (await fetch(location.pathname+'?t='+Date.now(),{signal:timeout(8000)})).text();
+    const m=h.match(/<script id="newsData" type="application\/json">([\s\S]*?)<\/script>/);
+    if(m){const x=JSON.parse(m[1]);if(x&&x.items&&x.date>=(nd.date||'')){nd=x;renderDigest()}}
+  }catch(e){}
+}
+async function searchNews(q){
+  const box=$('nResults');q=q.trim();
+  if(!q){box.innerHTML='';$('nHome').hidden=false;return}
+  $('nHome').hidden=true;
+  const local=nd.items.filter(it=>(it.title+' '+it.text+' '+it.cat).toLowerCase().includes(q.toLowerCase()));
+  box.innerHTML=`<div class="hrow"><h2>Suche: ${esc(q)}</h2><button class="link" id="nClear" type="button">Zurück</button></div><p class="sub">Wird gesucht …</p>`;
+  let html='',count=0;
+  try{
+    const j=await (await fetch(TS+'search/?searchText='+encodeURIComponent(q)+'&resultSize=25',{signal:timeout(12000)})).json();
+    const seen=new Set();const rs=(j.searchResults||[]).filter(n=>!seen.has(n.title)&&seen.add(n.title));
+    count=j.totalItemCount||rs.length;html=rs.map(tsItem).join('');
+  }catch(e){html=''}
+  const more=`<div class="ext"><a class="extc" href="https://www.tagesschau.de/suche?searchText=${encodeURIComponent(q)}" target="_blank" rel="noopener">Auf tagesschau.de weitersuchen</a><a class="extc" href="https://news.google.com/search?q=${encodeURIComponent(q)}&hl=de&gl=DE&ceid=DE:de" target="_blank" rel="noopener">In Google News suchen</a></div>`;
+  box.innerHTML=`<div class="hrow"><h2>Suche: ${esc(q)}</h2><button class="link" id="nClear" type="button">Zurück</button></div>
+  <p class="sub">${html?count+' Artikel bei tagesschau.de, die neuesten zuerst':'Die Live-Suche ist hier nicht erreichbar.'}</p>
+  ${local.length?`<ul class="news">${local.map(it=>`<li><span class="cat">Morgenüberblick · ${esc(it.cat)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ul>`:''}
+  <ul class="news live">${html}</ul>${more}`;
+}
+$('nSearch').addEventListener('submit',e=>{e.preventDefault();$('nQ').blur();searchNews($('nQ').value)});
+$('nQ').addEventListener('search',()=>{if(!$('nQ').value)searchNews('')});
+document.addEventListener('click',e=>{if(e.target.id==='nClear'){$('nQ').value='';searchNews('')}if(e.target.id==='nRefresh')loadLive()});
+/* Ziehen zum Aktualisieren */
+{
+  const ptr=$('ptr'),txt=$('ptrTxt');let y0=null,dy=0,busy=false;
+  const active=()=>!$('t-heute').hidden&&window.scrollY<=0&&!busy;
+  window.addEventListener('touchstart',e=>{if(active()){y0=e.touches[0].clientY;dy=0}else y0=null},{passive:true});
+  window.addEventListener('touchmove',e=>{if(y0==null)return;dy=e.touches[0].clientY-y0;if(dy<=0){ptr.style.height='0px';return}const h=Math.min(dy*.5,80);ptr.style.height=h+'px';txt.textContent=h>=60?'Loslassen zum Aktualisieren':'Zum Aktualisieren ziehen'},{passive:true});
+  window.addEventListener('touchend',async()=>{if(y0==null)return;const go=Math.min(dy*.5,80)>=60;y0=null;
+    if(!go){ptr.style.height='0px';return}
+    busy=true;ptr.style.height='48px';txt.textContent='Wird aktualisiert …';
+    const q=$('nQ').value.trim();await (q?searchNews(q):loadLive());
+    txt.textContent='Aktualisiert';setTimeout(()=>{ptr.style.height='0px';busy=false},500)});
+}
+loadLive();
+
+/* Statistik-Suche (Weltbank) */
+const IND=[
+["SP.POP.TOTL","Einwohner","Personen",["einwohner","bevolkerung","population","bewohner","menschen"]],
+["SP.POP.GROW","Bevölkerungswachstum","% pro Jahr",["bevolkerungswachstum","wachstum der bevolkerung"]],
+["SP.DYN.CBRT.IN","Geburtenrate","Geburten je 1.000 Einwohner",["geburtenrate","geburten","geburtenziffer","geburt"]],
+["SP.DYN.TFRT.IN","Fertilitätsrate","Kinder je Frau",["fertilitat","kinder pro frau","kinder je frau","geburtenrate","kinderzahl"]],
+["SP.DYN.CDRT.IN","Sterberate","Todesfälle je 1.000 Einwohner",["sterberate","sterblichkeit","todesfalle","sterbefalle","tote"]],
+["SP.DYN.LE00.IN","Lebenserwartung","Jahre bei Geburt",["lebenserwartung","alt werden","lebensdauer"]],
+["SP.DYN.IMRT.IN","Säuglingssterblichkeit","je 1.000 Lebendgeburten",["sauglingssterblichkeit","kindersterblichkeit","babys"]],
+["SP.POP.65UP.TO.ZS","Anteil über 65-Jährige","% der Bevölkerung",["uber 65","alterung","senioren","rentner","alte menschen","demografie"]],
+["SP.URB.TOTL.IN.ZS","Stadtbevölkerung","% der Bevölkerung",["stadtbevolkerung","urbanisierung","stadte","verstadterung"]],
+["EN.POP.DNST","Bevölkerungsdichte","Einwohner je km²",["bevolkerungsdichte","dichte","dicht besiedelt"]],
+["NY.GDP.MKTP.CD","Bruttoinlandsprodukt","US-Dollar",["bip","bruttoinlandsprodukt","wirtschaftsleistung","gdp","wirtschaftskraft"]],
+["NY.GDP.PCAP.CD","BIP pro Kopf","US-Dollar je Einwohner",["pro kopf","bip pro kopf","wohlstand","reichtum","einkommen"]],
+["NY.GDP.MKTP.KD.ZG","Wirtschaftswachstum","% zum Vorjahr",["wirtschaftswachstum","wachstum","konjunktur","rezession"]],
+["FP.CPI.TOTL.ZG","Inflation","% Verbraucherpreise zum Vorjahr",["inflation","teuerung","preise","verbraucherpreise","preissteigerung"]],
+["SL.UEM.TOTL.ZS","Arbeitslosenquote","% der Erwerbspersonen",["arbeitslos","arbeitslosigkeit","arbeitslosenquote","jobs","arbeitsmarkt"]],
+["SL.UEM.1524.ZS","Jugendarbeitslosigkeit","% der 15- bis 24-Jährigen",["jugendarbeitslosigkeit","junge arbeitslose"]],
+["SL.TLF.CACT.FE.ZS","Erwerbsquote Frauen","% der Frauen ab 15",["frauen arbeit","erwerbsquote","frauenerwerbs","berufstatige frauen"]],
+["NE.EXP.GNFS.ZS","Exporte","% des BIP",["export","ausfuhr","handel"]],
+["NE.IMP.GNFS.ZS","Importe","% des BIP",["import","einfuhr","handel"]],
+["BN.CAB.XOKA.GD.ZS","Leistungsbilanz","% des BIP",["leistungsbilanz","handelsbilanz","uberschuss","defizit"]],
+["GC.TAX.TOTL.GD.ZS","Steuereinnahmen","% des BIP",["steuer","steuern","abgaben"]],
+["MS.MIL.XPND.GD.ZS","Militärausgaben","% des BIP",["militar","rustung","verteidigung","bundeswehr","armee","nato"]],
+["MS.MIL.XPND.CD","Militärausgaben","US-Dollar",["militarausgaben","rustungsausgaben","verteidigungsausgaben","militar"]],
+["SE.XPD.TOTL.GD.ZS","Bildungsausgaben","% des BIP",["bildung","schule","bildungsausgaben","universitat"]],
+["SH.XPD.CHEX.GD.ZS","Gesundheitsausgaben","% des BIP",["gesundheit","gesundheitsausgaben","krankenhaus","medizin"]],
+["SE.ADT.LITR.ZS","Alphabetisierungsrate","% der Erwachsenen",["alphabetisierung","analphabet","lesen und schreiben"]],
+["EN.GHG.CO2.PC.CE.AR5","CO₂-Ausstoß pro Kopf","Tonnen je Einwohner",["co2","kohlendioxid","emission","klima","treibhaus"]],
+["EN.GHG.CO2.MT.CE.AR5","CO₂-Ausstoß gesamt","Mio. Tonnen",["co2","kohlendioxid","emission","klima","treibhaus"]],
+["EG.FEC.RNEW.ZS","Erneuerbare Energien","% des Endenergieverbrauchs",["erneuerbar","okostrom","solar","wind","energiewende"]],
+["EG.ELC.RNEW.ZS","Strom aus Erneuerbaren","% der Stromerzeugung",["strom","erneuerbar","okostrom","elektrizitat"]],
+["EG.USE.PCAP.KG.OE","Energieverbrauch pro Kopf","kg Öläquivalent",["energieverbrauch","energie"]],
+["IT.NET.USER.ZS","Internetnutzer","% der Bevölkerung",["internet","online","digital"]],
+["IT.CEL.SETS.P2","Mobilfunkverträge","je 100 Einwohner",["handy","mobilfunk","smartphone","telefon"]],
+["AG.LND.FRST.ZS","Waldfläche","% der Landfläche",["wald","abholzung","forst","baume"]],
+["SI.POV.GINI","Gini-Index","0 = gleich, 100 = ungleich",["ungleichheit","gini","einkommensverteilung","reich und arm"]],
+["SI.POV.DDAY","Extreme Armut","% unter 2,15 $ am Tag",["armut","arm","hunger"]],
+["ST.INT.ARVL","Touristenankünfte","Ankünfte pro Jahr",["tourismus","touristen","urlaub","reise"]],
+["SM.POP.TOTL","Migranten","im Ausland Geborene",["migration","migranten","einwanderer","zuwanderung","auslander"]],
+["SG.GEN.PARL.ZS","Frauen im Parlament","% der Sitze",["frauen im parlament","frauenquote","abgeordnete frauen","politikerinnen"]],
+["FR.INR.RINR","Realzins","%",["zins","zinsen","realzins"]]
+];
+const CTRY={"deutschland":"DE","brd":"DE","osterreich":"AT","schweiz":"CH","frankreich":"FR","grossbritannien":"GB","vereinigtes konigreich":"GB","england":"GB","uk":"GB","irland":"IE","niederlande":"NL","holland":"NL","belgien":"BE","luxemburg":"LU","spanien":"ES","portugal":"PT","italien":"IT","griechenland":"GR","polen":"PL","tschechien":"CZ","slowakei":"SK","ungarn":"HU","rumanien":"RO","bulgarien":"BG","kroatien":"HR","slowenien":"SI","serbien":"RS","danemark":"DK","schweden":"SE","norwegen":"NO","finnland":"FI","island":"IS","estland":"EE","lettland":"LV","litauen":"LT","ukraine":"UA","russland":"RU","belarus":"BY","weissrussland":"BY","turkei":"TR","israel":"IL","iran":"IR","irak":"IQ","syrien":"SY","saudi-arabien":"SA","saudiarabien":"SA","vereinigte arabische emirate":"AE","emirate":"AE","katar":"QA","agypten":"EG","marokko":"MA","algerien":"DZ","tunesien":"TN","nigeria":"NG","ghana":"GH","kenia":"KE","athiopien":"ET","sudafrika":"ZA","tansania":"TZ","indien":"IN","pakistan":"PK","bangladesch":"BD","china":"CN","japan":"JP","sudkorea":"KR","korea":"KR","nordkorea":"KP","taiwan":"TW","indonesien":"ID","thailand":"TH","vietnam":"VN","philippinen":"PH","malaysia":"MY","singapur":"SG","australien":"AU","neuseeland":"NZ","kanada":"CA","usa":"US","vereinigte staaten":"US","amerika":"US","mexiko":"MX","kuba":"CU","brasilien":"BR","argentinien":"AR","chile":"CL","peru":"PE","kolumbien":"CO","venezuela":"VE","mongolei":"MN","kasachstan":"KZ","afghanistan":"AF","welt":"WLD","weltweit":"WLD","eu":"EUU","europaische union":"EUU"};
+const CNAME={WLD:"Welt",EUU:"EU"};for(const k in CTRY){const c=CTRY[k];if(!CNAME[c])CNAME[c]=k.replace(/(^|[\s-])\S/g,s=>s.toUpperCase())}
+Object.assign(CNAME,{DE:"Deutschland",AT:"Österreich",FR:"Frankreich",GB:"Vereinigtes Königreich",US:"USA",TR:"Türkei",EG:"Ägypten",ZA:"Südafrika",KR:"Südkorea",ET:"Äthiopien",DK:"Dänemark",RO:"Rumänien",SA:"Saudi-Arabien",AE:"Emirate"});
+const snorm=s=>' '+s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ')+' ';
+function parseQ(q){
+  const n=snorm(q),c=[];
+  Object.keys(CTRY).sort((a,b)=>b.length-a.length).forEach(k=>{if(n.includes(' '+k+' ')&&!c.includes(CTRY[k]))c.push(CTRY[k])});
+  const ym=[...q.matchAll(/\b(19[6-9]\d|20[0-2]\d)\b/g)].map(m=>+m[1]);
+  const scored=IND.map(r=>({r,s:r[3].reduce((a,k)=>a+(n.includes(k)?k.length:0),0)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.r);
+  return {c:c.slice(0,4),y:ym,ind:scored};
+}
+const fmt=(v,unit)=>{if(v==null)return '–';const a=Math.abs(v);if(unit==='US-Dollar'||unit==='Personen'||unit==='Ankünfte pro Jahr'||unit==='im Ausland Geborene'){if(a>=1e12)return (v/1e12).toLocaleString('de-DE',{maximumFractionDigits:2})+' Bio.';if(a>=1e9)return (v/1e9).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mrd.';if(a>=1e6)return (v/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio.'}return v.toLocaleString('de-DE',{maximumFractionDigits:a<10?2:1})};
+function spark(series,yr){
+  const pts=series.filter(p=>p.v!=null);if(pts.length<2)return '';
+  const W=280,H=56,x0=pts[0].y,x1=pts[pts.length-1].y,vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1;
+  const X=y=>((y-x0)/((x1-x0)||1))*W,Y=v=>H-4-((v-lo)/r)*(H-8);
+  const d=pts.map((p,i)=>(i?'L':'M')+X(p.y).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
+  const hp=pts.find(p=>p.y===yr);
+  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/>${hp?`<circle cx="${X(hp.y).toFixed(1)}" cy="${Y(hp.v).toFixed(1)}" r="3.5"/>`:''}</svg><div class="sx"><span>${x0}</span><span>${x1}</span></div>`;
+}
+async function wb(code,countries){
+  const url=`https://api.worldbank.org/v2/country/${countries.join(';')}/indicator/${code}?format=json&per_page=500&date=1990:2026`;
+  const j=await (await fetch(url,{signal:timeout(15000)})).json();
+  if(!Array.isArray(j)||!j[1])return null;
+  const by={};for(const r of j[1]){for(const c of countries){if(r.country.id===c||r.countryiso3code===c)(by[c]=by[c]||[]).push({y:+r.date,v:r.value})}}
+  for(const k in by)by[k].sort((a,b)=>a.y-b.y);
+  return {by,updated:j[0].lastupdated};
+}
+function extCards(q){const e=encodeURIComponent(q);return `<h3 class="mt3">Weitere Quellen</h3><div class="ext">
+<a class="extc" href="https://de.statista.com/statistik/suche/?q=${e}" target="_blank" rel="noopener">Statista<span>Studien und Grafiken, teils kostenpflichtig</span></a>
+<a class="extc" href="https://ourworldindata.org/search?q=${e}" target="_blank" rel="noopener">Our World in Data<span>Frei zugängliche Grafiken weltweit</span></a>
+<a class="extc" href="https://www.destatis.de/SiteGlobals/Forms/Suche/Expertensuche_Formular.html?templateQueryString=${e}" target="_blank" rel="noopener">Destatis<span>Statistisches Bundesamt</span></a>
+<a class="extc" href="https://ec.europa.eu/eurostat/de/search?text=${e}" target="_blank" rel="noopener">Eurostat<span>Statistiken der EU</span></a></div>`}
+async function searchStats(q){
+  const out=$('sOut');q=q.trim();if(!q){out.innerHTML='';return}
+  const p=parseQ(q);let note='';
+  if(!p.c.length){p.c=['DE'];note='Kein Land erkannt, ich zeige Deutschland. '}
+  if(!p.ind.length){out.innerHTML=`<p class="sub">Dazu habe ich in den Weltbank-Daten nichts Passendes gefunden. Probier ein Thema wie Geburtenrate, Inflation, Arbeitslosigkeit, CO₂ oder Lebenserwartung, oder such in den Quellen unten.</p>${extCards(q)}`;return}
+  out.innerHTML=`<p class="sub">${esc(note)}Suche läuft …</p>`;
+  const yr=p.y[0];
+  const cards=await Promise.all(p.ind.map(async r=>{
+    try{const d=await wb(r[0],p.c);if(!d)return '';
+      const rows=p.c.map(c=>{const s=d.by[c]||[];const hit=yr?s.find(x=>x.y===yr&&x.v!=null):[...s].reverse().find(x=>x.v!=null);return {c,s,hit}}).filter(x=>x.s.length);
+      if(!rows.length||!rows.some(x=>x.hit))return '';
+      const link=`https://data.worldbank.org/indicator/${r[0]}?locations=${p.c.map(c=>({WLD:'1W',EUU:'EU'})[c]||c).join('-')}`;
+      const main=rows[0];
+      return `<a class="stat" href="${esc(link)}" target="_blank" rel="noopener"><span class="cat">${esc(r[1])}</span>
+      <div class="vals">${rows.map(x=>`<div><span class="who">${esc(CNAME[x.c]||x.c)}${x.hit?' · '+x.hit.y:''}</span><b>${x.hit?fmt(x.hit.v,r[2]):'keine Daten'+(yr?' für '+yr:'')}</b></div>`).join('')}</div>
+      <span class="unit">${esc(r[2])}</span>${spark(main.s,main.hit&&main.hit.y)}
+      <span class="src">Weltbank, Stand ${esc(d.updated||'')} · Tippen zum Öffnen</span></a>`;
+    }catch(e){return 'ERR'}
+  }));
+  const ok=cards.filter(c=>c&&c!=='ERR');
+  const err=cards.some(c=>c==='ERR')&&!ok.length;
+  out.innerHTML=`<p class="sub">${esc(note)}${err?'Die Weltbank-Daten sind hier nicht abrufbar. In der App unter thethefault.github.io/Knxwld funktioniert die Suche.':ok.length+' passende Statistik'+(ok.length===1?'':'en')+(yr?' für '+yr:', jeweils der neueste Wert')+'.'}</p>${ok.join('')}${extCards(q)}`;
+}
+const SAMPLES=["Geburtenrate China 2020","Inflation Deutschland","Arbeitslosigkeit Spanien Italien","CO2 pro Kopf USA China","Lebenserwartung Japan","Militärausgaben Polen"];
+$('sChips').innerHTML=SAMPLES.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');
+$('sChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('sQ').value=b.textContent;searchStats(b.textContent)});
+$('sSearch').addEventListener('submit',e=>{e.preventDefault();$('sQ').blur();searchStats($('sQ').value)});
 
 /* Länder-Quiz */
 const C=[
@@ -302,17 +529,27 @@ lb.addEventListener('click',e=>{
 nextLand();
 
 /* Tabs */
-const TABS=['heute','quiz','merkfeld','laender','mathe'];
+const TABS=['heute','spiele','statistik','mathe'];
+const GAMES=['quiz','merkfeld','laender'];
+let game=store.get('game','quiz');if(!GAMES.includes(game))game='quiz';
+function showGame(g){
+  if(!GAMES.includes(g))g='quiz';game=g;store.set('game',g);
+  GAMES.forEach(k=>{$('g-'+k).hidden=k!==g});
+  document.querySelectorAll('#gSeg .segb').forEach(b=>b.classList.toggle('act',b.dataset.g===g));
+  const f=$('g-'+g);if(f.tagName==='IFRAME'&&!f.src)f.src=f.dataset.src;
+}
 function show(t){
+  if(GAMES.includes(t)){game=t;t='spiele'}
   if(!TABS.includes(t))t='heute';
   TABS.forEach(k=>{$('t-'+k).hidden=k!==t});
-  document.querySelectorAll('.tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
-  document.querySelectorAll('.tabbar a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===t?'page':'false'));
-  const f=$('t-'+t).querySelector('iframe');if(f&&!f.src)f.src=f.dataset.src;
-  document.body.classList.toggle('framed',!!f);
+  document.querySelectorAll('.tabbar a').forEach(a=>{a.classList.toggle('on',a.dataset.t===t);a.setAttribute('aria-current',a.dataset.t===t?'page':'false')});
+  if(t==='spiele')showGame(game);
+  const f=$('t-'+t).querySelector(':scope>iframe');if(f&&!f.src)f.src=f.dataset.src;
+  document.body.classList.toggle('framed',$('t-'+t).classList.contains('frame'));
   store.set('tab',t);window.scrollTo(0,0);
 }
-document.querySelector('.tabbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();try{history.replaceState(null,'','#'+a.dataset.t)}catch(_){location.hash=a.dataset.t}show(a.dataset.t)});
+$('gSeg').addEventListener('click',e=>{const b=e.target.closest('.segb');if(b)showGame(b.dataset.g)});
+document.querySelector('.tabbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();try{history.replaceState(null,'','#'+a.dataset.t)}catch(_){}show(a.dataset.t)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
 show(location.hash.slice(1)||store.get('tab','heute'));
 }
