@@ -124,6 +124,7 @@ html,body{overscroll-behavior-y:contain}
 .chip{font:14px Inter,sans-serif;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:8px 12px;min-height:40px;cursor:pointer}
 .stat{display:block;background:var(--card);border-radius:16px;padding:16px;margin-bottom:12px;text-decoration:none;color:var(--ink);border:1.5px solid transparent}
 .stat:hover,.stat:focus-visible{border-color:var(--acc)}
+.stat.skel{opacity:.6}
 .vals{display:flex;flex-wrap:wrap;gap:6px 22px;margin:6px 0 2px}
 .vals div{display:flex;flex-direction:column}
 .who{font-size:13px;color:var(--mute)}
@@ -343,7 +344,11 @@ function spark(series,yr){
 }
 async function wb(code,countries){
   const url=`https://api.worldbank.org/v2/country/${countries.join(';')}/indicator/${code}?format=json&per_page=500&date=1990:2026`;
-  const j=await (await fetch(url,{signal:timeout(15000)})).json();
+  const ck='wb:'+code+':'+countries.join(';'),cache=store.get('wbc',{});let j;
+  if(cache[ck]&&Date.now()-cache[ck].t<864e5)j=cache[ck].j;
+  else{j=await (await fetch(url,{signal:timeout(45000)})).json();
+    if(Array.isArray(j)&&j[1]){cache[ck]={t:Date.now(),j:[{lastupdated:j[0].lastupdated},j[1].map(r=>({country:{id:r.country.id},countryiso3code:r.countryiso3code,date:r.date,value:r.value}))]};
+      const ks=Object.keys(cache);if(ks.length>30)ks.sort((a,b)=>cache[a].t-cache[b].t).slice(0,ks.length-30).forEach(k=>delete cache[k]);store.set('wbc',cache)}}
   if(!Array.isArray(j)||!j[1])return null;
   const by={};for(const r of j[1]){for(const c of countries){if(r.country.id===c||r.countryiso3code===c)(by[c]=by[c]||[]).push({y:+r.date,v:r.value})}}
   for(const k in by)by[k].sort((a,b)=>a.y-b.y);
@@ -359,23 +364,27 @@ async function searchStats(q){
   const p=parseQ(q);let note='';
   if(!p.c.length){p.c=['DE'];note='Kein Land erkannt, ich zeige Deutschland. '}
   if(!p.ind.length){out.innerHTML=`<p class="sub">Dazu habe ich in den Weltbank-Daten nichts Passendes gefunden. Probier ein Thema wie Geburtenrate, Inflation, Arbeitslosigkeit, CO₂ oder Lebenserwartung, oder such in den Quellen unten.</p>${extCards(q)}`;return}
-  out.innerHTML=`<p class="sub">${esc(note)}Suche läuft …</p>`;
-  const yr=p.y[0];
-  const cards=await Promise.all(p.ind.map(async r=>{
-    try{const d=await wb(r[0],p.c);if(!d)return '';
-      const rows=p.c.map(c=>{const s=d.by[c]||[];const hit=yr?s.find(x=>x.y===yr&&x.v!=null):[...s].reverse().find(x=>x.v!=null);return {c,s,hit}}).filter(x=>x.s.length);
-      if(!rows.length||!rows.some(x=>x.hit))return '';
-      const link=`https://data.worldbank.org/indicator/${r[0]}?locations=${p.c.map(c=>({WLD:'1W',EUU:'EU'})[c]||c).join('-')}`;
-      const main=rows[0];
-      return `<a class="stat" href="${esc(link)}" target="_blank" rel="noopener"><span class="cat">${esc(r[1])}</span>
-      <div class="vals">${rows.map(x=>`<div><span class="who">${esc(CNAME[x.c]||x.c)}${x.hit?' · '+x.hit.y:''}</span><b>${x.hit?fmt(x.hit.v,r[2]):'keine Daten'+(yr?' für '+yr:'')}</b></div>`).join('')}</div>
-      <span class="unit">${esc(r[2])}</span>${spark(main.s,main.hit&&main.hit.y)}
-      <span class="src">Weltbank, Stand ${esc(d.updated||'')} · Tippen zum Öffnen</span></a>`;
-    }catch(e){return 'ERR'}
+  const yr=p.y[0];const myId=Symbol();searchStats.cur=myId;
+  out.innerHTML=`<p class="sub" id="sStat">${esc(note)}Frage die Weltbank an. Das kann beim ersten Mal bis zu 20 Sekunden dauern …</p>${p.ind.map((r,i)=>`<div class="stat skel" id="sc${i}"><span class="cat">${esc(r[1])}</span><div class="vals"><div><span class="who">wird geladen …</span><b>&nbsp;</b></div></div></div>`).join('')}${extCards(q)}`;
+  let ok=0,err=0,done=0;
+  await Promise.all(p.ind.map(async(r,i)=>{
+    let html='';
+    try{const d=await wb(r[0],p.c);
+      if(d){const rows=p.c.map(c=>{const s=d.by[c]||[];const hit=yr?s.find(x=>x.y===yr&&x.v!=null):[...s].reverse().find(x=>x.v!=null);return {c,s,hit}}).filter(x=>x.s.length);
+      if(rows.length&&rows.some(x=>x.hit)){
+        const link=`https://data.worldbank.org/indicator/${r[0]}?locations=${p.c.map(c=>({WLD:'1W',EUU:'EU'})[c]||c).join('-')}`;
+        const main=rows.find(x=>x.hit)||rows[0];
+        html=`<a class="stat" href="${esc(link)}" target="_blank" rel="noopener"><span class="cat">${esc(r[1])}</span>
+        <div class="vals">${rows.map(x=>`<div><span class="who">${esc(CNAME[x.c]||x.c)}${x.hit?' · '+x.hit.y:''}</span><b>${x.hit?fmt(x.hit.v,r[2]):'keine Daten'+(yr?' für '+yr:'')}</b></div>`).join('')}</div>
+        <span class="unit">${esc(r[2])}</span>${spark(main.s,main.hit&&main.hit.y)}
+        <span class="src">Weltbank, Stand ${esc(d.updated||'')} · Tippen zum Öffnen</span></a>`;ok++}}
+    }catch(e){err++}
+    if(searchStats.cur!==myId)return;
+    const el=$('sc'+i);if(el){if(html)el.outerHTML=html;else el.remove()}
+    done++;
   }));
-  const ok=cards.filter(c=>c&&c!=='ERR');
-  const err=cards.some(c=>c==='ERR')&&!ok.length;
-  out.innerHTML=`<p class="sub">${esc(note)}${err?'Die Weltbank-Daten sind hier nicht abrufbar. In der App unter thethefault.github.io/Knxwld funktioniert die Suche.':ok.length+' passende Statistik'+(ok.length===1?'':'en')+(yr?' für '+yr:', jeweils der neueste Wert')+'.'}</p>${ok.join('')}${extCards(q)}`;
+  if(searchStats.cur!==myId)return;
+  $('sStat').textContent=note+(ok?ok+' passende Statistik'+(ok===1?'':'en')+(yr?' für '+yr+'':', jeweils der neueste Wert')+'.':err?'Die Weltbank hat nicht geantwortet. Versuch es gleich noch einmal.':'Für diese Auswahl hat die Weltbank keine Werte.');
 }
 const SAMPLES=["Geburtenrate China 2020","Inflation Deutschland","Arbeitslosigkeit Spanien Italien","CO2 pro Kopf USA China","Lebenserwartung Japan","Militärausgaben Polen"];
 $('sChips').innerHTML=SAMPLES.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');
