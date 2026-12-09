@@ -111,6 +111,10 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .pool{display:grid;gap:8px;margin-top:12px}
 .pc{text-align:left;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--acc);background:var(--bg);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;cursor:pointer}
 .pc p{margin:0}
+.pc{display:flex;gap:10px;align-items:flex-start}.pc .pn{flex:none;width:28px;height:28px;border-radius:50%;border:1.5px dashed var(--mute);display:grid;place-items:center;font:700 14px Inter,system-ui,sans-serif;color:var(--mute);margin-top:1px}
+.pc .pt{flex:1;min-width:0}.pc.on{border-style:solid;background:light-dark(#eef0ff,#1b1f3d)}.pc.on .pn{background:var(--acc);border:0;color:var(--bg)}
+.pc.ok{border:2px solid var(--good)}.pc.ok .pn{background:var(--good)}.pc.no{border:2px solid var(--bad)}.pc.no .pn{background:var(--bad)}.pc .fixn{font-size:13px;color:var(--bad);font-weight:600;display:block;margin-top:4px}.pc:disabled{cursor:default;opacity:1}
+.grp{font:700 calc(var(--fs,12px)*1.25) Inter,system-ui,sans-serif;text-anchor:middle;opacity:.75;pointer-events:none;letter-spacing:.02em}.hull{opacity:.07;pointer-events:none}
 .exres{font-weight:700;font-size:18px;margin:14px 0 0}.exres.ok{color:var(--good)}.exres.no{color:var(--bad)}
 </style>
 </head>
@@ -2224,11 +2228,10 @@ function exBody(c,x){
     <div class="row"><button class="btn pri" data-ck="1" ${x.fill.includes(null)?'disabled':''}>Prüfen</button></div>`}`;
   }
   if(x.ty==='ord'){
-    const used=new Set(x.seq);
-    return`<p class="lbl">Bring die Schritte der Lösung in die richtige Reihenfolge. Tippe sie nacheinander an.</p><div class="txt">${md(c.q)}</div>
-    <ol class="seqd">${x.seq.map((ci,pos)=>`<li class="${x.done?(ci===pos?'ok':'no'):''}">${md(x.ch[ci])}</li>`).join('')}</ol>
-    ${x.done?'':`<div class="pool">${x.perm.map(ci=>`<button class="pc" data-oc="${ci}" ${used.has(ci)?'hidden':''}>${md(x.ch[ci])}</button>`).join('')}</div>
-    <div class="row"><button class="btn" data-ou="1" ${x.seq.length?'':'disabled'}>Rückgängig</button><button class="btn pri" data-ck="1" ${x.seq.length<x.ch.length?'disabled':''}>Prüfen</button></div>`}`;
+    return`<p class="lbl">Bring die Schritte in die richtige Reihenfolge: Tippe sie in der Reihenfolge an, in der sie kommen. Nochmal tippen nimmt die Nummer wieder weg.</p><div class="txt">${md(c.q)}</div>
+    <div class="pool">${x.perm.map(ci=>{const k=x.seq.indexOf(ci);let cl=k>=0?' on':'';if(x.done)cl+=k===ci?' ok':' no';
+      return`<button class="pc${cl}" data-oc="${ci}" ${x.done?'disabled':''}><span class="pn">${k>=0?k+1:''}</span><span class="pt">${md(x.ch[ci])}${x.done&&k!==ci?`<span class="fixn">richtig: ${ci+1}</span>`:''}</span></button>`}).join('')}</div>
+    ${x.done?'':`<div class="row"><button class="btn" data-ou="1" ${x.seq.length?'':'disabled'}>Rückgängig</button><button class="btn pri" data-ck="1" ${x.seq.length<x.ch.length?'disabled':''}>Prüfen</button></div>`}`;
   }
 }
 function exCorrect(c,x){if(x.ty==='mc')return x.pick===c.id;if(x.ty==='gap')return x.ans.every((a,i)=>x.bank[x.fill[i]]===a);if(x.ty==='ord')return x.seq.every((v,i)=>v===i);return false}
@@ -2252,7 +2255,7 @@ function onEx(b){
   if(b.dataset.mc){x.pick=b.dataset.mc;x.done=true;return true}
   if(b.dataset.bk!==undefined){const i=x.fill.indexOf(null);if(i>=0)x.fill[i]=+b.dataset.bk;return true}
   if(b.dataset.gp!==undefined){x.fill[+b.dataset.gp]=null;return true}
-  if(b.dataset.oc!==undefined){x.seq.push(+b.dataset.oc);return true}
+  if(b.dataset.oc!==undefined){const ci=+b.dataset.oc,k=x.seq.indexOf(ci);if(k>=0)x.seq.splice(k,1);else x.seq.push(ci);return true}
   if(b.dataset.ou){x.seq.pop();return true}
   if(b.dataset.ck){x.done=true;return true}
   return false;
@@ -2284,11 +2287,14 @@ function layout(ids,links){
     const a=i*2.4;return{x:Math.cos(a)*40*Math.sqrt(i+1),y:Math.sin(a)*40*Math.sqrt(i+1)}})());
   const I=Object.fromEntries(ids.map((id,i)=>[id,i]));
   const L=links.map(e=>[I[e.a],I[e.b]]);
+  const mods=[...new Set(ids.map(id=>BY[id].mod.id))],R=mods.length>1?50+55*Math.sqrt(n):0;
+  const A=Object.fromEntries(mods.map((m,k)=>[m,{x:Math.cos(k*2*Math.PI/mods.length-Math.PI/2)*R,y:Math.sin(k*2*Math.PI/mods.length-Math.PI/2)*R}]));
+  const M=ids.map(id=>A[BY[id].mod.id]);
   for(let it=0;it<260;it++){
     const t=1-it/260, F=P.map(()=>({x:0,y:0}));
     for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d2=dx*dx+dy*dy+.01;if(d2>250000)continue;const f=1200/d2;F[i].x+=dx*f;F[i].y+=dy*f;F[j].x-=dx*f;F[j].y-=dy*f}
-    for(const[a,b]of L){const dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-95)*.15;F[a].x+=dx/d*f;F[a].y+=dy/d*f;F[b].x-=dx/d*f;F[b].y-=dy/d*f}
-    for(let i=0;i<n;i++){F[i].x-=P[i].x*.004;F[i].y-=P[i].y*.004;const m=Math.hypot(F[i].x,F[i].y),cap=24*t+1;if(m>cap){F[i].x*=cap/m;F[i].y*=cap/m}P[i].x+=F[i].x;P[i].y+=F[i].y}
+    for(const[a,b]of L){const same=M[a]===M[b],dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-(same?80:130))*(same?.15:.05);F[a].x+=dx/d*f;F[a].y+=dy/d*f;F[b].x-=dx/d*f;F[b].y-=dy/d*f}
+    for(let i=0;i<n;i++){F[i].x-=(P[i].x-M[i].x)*.03;F[i].y-=(P[i].y-M[i].y)*.03;const m=Math.hypot(F[i].x,F[i].y),cap=24*t+1;if(m>cap){F[i].x*=cap/m;F[i].y*=cap/m}P[i].x+=F[i].x;P[i].y+=F[i].y}
   }
   ids.forEach((id,i)=>POS[id]=P[i]);
 }
@@ -2304,7 +2310,12 @@ function Netz(){
   }
   layout(ids,links);
   const xs=ids.map(id=>POS[id].x),ys=ids.map(id=>POS[id].y);
-  const pad=70,minx=Math.min(...xs)-pad,maxx=Math.max(...xs)+pad,miny=Math.min(...ys)-pad,maxy=Math.max(...ys)+pad;
+  const usedMods=[...new Set(ids.map(id=>BY[id].mod.id))],HB=[];
+  let gr='';if(usedMods.length>1)for(const m of usedMods){const ps=ids.filter(id=>BY[id].mod.id===m).map(id=>POS[id]);
+    const cx=ps.reduce((a,p)=>a+p.x,0)/ps.length,cy=ps.reduce((a,p)=>a+p.y,0)/ps.length,r=Math.max(...ps.map(p=>Math.hypot(p.x-cx,p.y-cy)))+45;
+    HB.push([cx-r,cy-r,cx+r,cy+r]);gr+=`<circle class="hull" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" style="fill:${MCOL[m]}"/><text class="grp" x="${cx.toFixed(1)}" y="${(cy-r+18).toFixed(1)}" style="fill:${MCOL[m]}">${esc(MODS.find(x=>x.id===m).name)}</text>`}
+  const pad=70;let minx=Math.min(...xs)-pad,maxx=Math.max(...xs)+pad,miny=Math.min(...ys)-pad,maxy=Math.max(...ys)+pad;
+  for(const h of HB){minx=Math.min(minx,h[0]);miny=Math.min(miny,h[1]);maxx=Math.max(maxx,h[2]);maxy=Math.max(maxy,h[3])}
   GB=[minx,miny,maxx-minx,maxy-miny];VB=null;
   const selAdj=new Set(NSEL?(ADJ[NSEL]||[]).map(n=>n.o):[]);
   const lk=links.map(e=>{const a=POS[e.a],b=POS[e.b],hot=NSEL&&(e.a===NSEL||e.b===NSEL),soft=kind[e.a]!=='s'||kind[e.b]!=='s';
@@ -2314,12 +2325,12 @@ function Netz(){
     return`<g class="nd ${k}${sel?' sel':''}${dim?' dim':''}" data-n="${esc(id)}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.t)}">
       <circle r="22" class="hit"/>${sel?`<circle r="${r+6}" class="ring"/>`:''}<circle r="${r}" style="${k==='s'?`fill:${col(c)};stroke:${col(c)}`:`stroke:${col(c)}`}"/>
       <text y="${r+4}" dy="1em">${esc(short(c.t))}</text></g>`}).join('');
-  const usedMods=[...new Set(ids.map(id=>BY[id].mod.id))];
   V.innerHTML=`
   <div class="nethead"><h2>Wissensnetz</h2><span class="note">${saved.length} gemerkt · ${links.filter(e=>kind[e.a]==='s'&&kind[e.b]==='s').length} direkte Verbindungen</span></div>
-  <div class="netbox"><svg id="net" aria-label="Netz der gemerkten Begriffe">${lk}${nd}</svg>
+  <div class="netbox"><svg id="net" aria-label="Netz der gemerkten Begriffe">${gr}${lk}${nd}</svg>
     <div class="zoom"><button data-z="1.4" aria-label="Vergrößern">+</button><button data-z="0.71" aria-label="Verkleinern">−</button><button data-z="0" aria-label="Alles zeigen">⤢</button></div></div>
   <div class="leg">${usedMods.map(m=>`<span style="--c:${MCOL[m]}">${esc(MODS.find(x=>x.id===m).name)}</span>`).join('')}<span class="ghostleg">grau umrandet: noch nicht gemerkt, verbindet aber deine Begriffe</span></div>
+  <p class="note">Begriffe eines Bereichs liegen beieinander, eng verbundene näher zusammen. Mit zwei Fingern zoomen, mit einem verschieben.</p>
   <div id="detail">${NSEL?Detail(NSEL):'<p class="note">Tippe auf einen Punkt, um ihn mit seinen Zusammenhängen zu sehen.</p>'}</div>
   <div class="row"><button class="btn" data-practice="1" ${saved.length?'':'disabled'}>Gemerkte Karten üben (${saved.length})</button><button class="btn" data-relayout="1">Neu anordnen</button></div>`;
   applyView();bindPan();
@@ -2342,24 +2353,35 @@ function Detail(id){
 function applyView(){
   const s=$('net');if(!s||!GB)return;
   const W=s.clientWidth||600,H=s.clientHeight||420,fit=Math.min(W/GB[2],H/GB[3]);
-  if(!VB){const k=Math.min(1.3,Math.max(.5,fit));let cx=GB[0]+GB[2]/2,cy=GB[1]+GB[3]/2;const p=NSEL&&POS[NSEL];
+  if(!VB){const k=Math.min(1.3,Math.max(.3,fit));let cx=GB[0]+GB[2]/2,cy=GB[1]+GB[3]/2;const p=NSEL&&POS[NSEL];
     if(p&&(Math.abs(p.x-cx)>W/k/2-60||Math.abs(p.y-cy)>H/k/2-50)){cx=p.x;cy=p.y}VB=[cx-W/k/2,cy-H/k/2,W/k,H/k,k,fit]}
   const w=VB[2]/ZOOM,h=VB[3]/ZOOM,cx=VB[0]+VB[2]/2+PAN[0],cy=VB[1]+VB[3]/2+PAN[1];
   s.setAttribute('viewBox',`${cx-w/2} ${cy-h/2} ${w} ${h}`);
   const sc=W/w;s.style.setProperty('--fs',(12/Math.min(1,Math.max(sc,.45))).toFixed(1)+'px');
 }
 function bindPan(){
-  const s=$('net');if(!s)return;let st=null;
-  s.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,p:PAN.slice(),moved:false};});
-  s.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>6){st.moved=true;try{s.setPointerCapture(e.pointerId)}catch(_){}}
+  const s=$('net');if(!s)return;let st=null,pin=null;const pts=new Map();
+  const loc=e=>{const r=s.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+  const zoomAt=(nz,px,py)=>{nz=Math.min(4,Math.max(.08,nz));const sx=px/s.clientWidth-.5,sy=py/s.clientHeight-.5;
+    PAN=[PAN[0]+sx*(VB[2]/ZOOM-VB[2]/nz),PAN[1]+sy*(VB[3]/ZOOM-VB[3]/nz)];ZOOM=nz;applyView()};
+  s.addEventListener('pointerdown',e=>{pts.set(e.pointerId,loc(e));try{s.setPointerCapture(e.pointerId)}catch(_){}
+    if(pts.size===2){const[a,b]=[...pts.values()];pin={d:Math.hypot(a[0]-b[0],a[1]-b[1])||1,z:ZOOM,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};st=null}
+    else if(pts.size===1)st={x:e.clientX,y:e.clientY,p:PAN.slice(),moved:false,t:e.target}});
+  s.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,loc(e));
+    if(pin&&pts.size>=2){const[a,b]=[...pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1])||1,m=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+      const k=VB[2]/ZOOM/s.clientWidth;PAN=[PAN[0]-(m[0]-pin.m[0])*k,PAN[1]-(m[1]-pin.m[1])*k];pin.m=m;zoomAt(pin.z*d/pin.d,m[0],m[1]);return}
+    if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>6)st.moved=true;
     if(st.moved){const k=VB[2]/ZOOM/s.clientWidth;PAN=[st.p[0]-dx*k,st.p[1]-dy*k];applyView()}});
-  const end=e=>{if(st&&!st.moved){const g=e.target.closest&&e.target.closest('.nd');if(g)selectNode(g.dataset.n)}st=null};
-  s.addEventListener('pointerup',end);s.addEventListener('pointercancel',()=>{st=null});
+  const end=e=>{pts.delete(e.pointerId);if(pts.size<2)pin=null;
+    if(st&&!st.moved&&e.type==='pointerup'){const g=st.t.closest&&st.t.closest('.nd');st=null;if(g)selectNode(g.dataset.n);return}
+    if(pts.size===1){const r=s.getBoundingClientRect(),q=[...pts.values()][0];st={x:q[0]+r.left,y:q[1]+r.top,p:PAN.slice(),moved:true,t:s}}else st=null};
+  s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end);
+  s.addEventListener('wheel',e=>{e.preventDefault();const[x,y]=loc(e);zoomAt(ZOOM*Math.exp(-e.deltaY*.002),x,y)},{passive:false});
   s.addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectNode(g.dataset.n)}});
 }
 function selectNode(id){NSEL=NSEL===id?null:id;PAN=[0,0];Netz();tex(V);if(NSEL){const d=$('detail');d&&d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}}
 function onNetz(b){
-  if(b.dataset.z!==undefined&&b.closest('.zoom')){const z=+b.dataset.z;if(z===0){ZOOM=VB?Math.min(1,VB[5]/VB[4]):1;PAN=VB?[GB[0]+GB[2]/2-(VB[0]+VB[2]/2),GB[1]+GB[3]/2-(VB[1]+VB[3]/2)]:[0,0]}else ZOOM=Math.min(4,Math.max(.2,ZOOM*z));applyView();return'keep'}
+  if(b.dataset.z!==undefined&&b.closest('.zoom')){const z=+b.dataset.z;if(z===0){ZOOM=VB?Math.min(1,VB[5]/VB[4]):1;PAN=VB?[GB[0]+GB[2]/2-(VB[0]+VB[2]/2),GB[1]+GB[3]/2-(VB[1]+VB[3]/2)]:[0,0]}else ZOOM=Math.min(4,Math.max(.08,ZOOM*z));applyView();return'keep'}
   if(b.dataset.n&&b.classList.contains('relt')){NSEL=b.dataset.n;window.scrollTo(0,0);return true}
   if(b.dataset.relayout){POS={};ZOOM=1;PAN=[0,0];return true}
   if(b.dataset.demo){['a1-31','a1-9','a1-16'].forEach(id=>{S.net[id]={t:Date.now()}});NSEL='a1-31';save();return true}

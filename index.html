@@ -662,7 +662,7 @@ nextLand();
 
 /* Faktencheck (Gemini, Gratis-Tarif, Schlüssel nur lokal) */
 {
-const FCV='9.12. 23:45';
+const FCV='9.12. 23:59';
 const PREF=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
 let MODELS=(store.get('fcModels',null)||{}).list||PREF.slice(0,2);
 async function loadModels(key){
@@ -813,7 +813,7 @@ function show(t){
 $('gSeg').addEventListener('click',e=>{const b=e.target.closest('.segb');if(b)showGame(b.dataset.g)});
 document.querySelector('.tabbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();try{history.replaceState(null,'','#'+a.dataset.t)}catch(_){}show(a.dataset.t)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-show(location.hash.slice(1)||store.get('tab','spiele'));
+try{history.replaceState(null,'','#spiele')}catch(_){}show('spiele');
 }
 </script>
 </body>
