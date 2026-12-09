@@ -215,7 +215,7 @@ html,body{overscroll-behavior-y:contain}
 <label>Gemini-Schlüssel<input id="fcKey" type="password" autocomplete="off" spellcheck="false" placeholder="AQ.… oder AIza…"></label>
 <label>Tageslimit pro Modell (siehe AI Studio)<input id="fcLim" type="number" min="1" max="2000" inputmode="numeric"></label>
 <button class="btn ghost" type="button" id="fcSave">Speichern</button>
-<p class="sub">Der Schlüssel bleibt nur in diesem Browser auf deinem Gerät. Fragen gehen direkt an Google, im Gratis-Tarif darf Google sie zur Verbesserung seiner Produkte nutzen.</p>
+<p class="sub" id="fcVer"></p><p class="sub">Der Schlüssel bleibt nur in diesem Browser auf deinem Gerät. Fragen gehen direkt an Google, im Gratis-Tarif darf Google sie zur Verbesserung seiner Produkte nutzen.</p>
 </details>
 </div>
 <div id="f-stat" hidden>
@@ -588,6 +588,7 @@ nextLand();
 
 /* Faktencheck (Gemini, Gratis-Tarif, Schlüssel nur lokal) */
 {
+const FCV='9.12. 15:05';
 const PREF=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
 let MODELS=(store.get('fcModels',null)||{}).list||PREF.slice(0,2);
 async function loadModels(key){
@@ -625,7 +626,7 @@ function showQuota(){
   const key=store.get('fcKey','');const el=$('fcQuota');
   if(!key){el.innerHTML='';return}
   const x=q(),used=MODELS.reduce((s,m)=>s+(x.n[m]||0),0),rest=MODELS.reduce((s,m)=>s+left(m),0),tot=lim()*MODELS.length;
-  el.innerHTML=`Heute noch etwa <b>${rest} von ${tot}</b> Faktenchecks frei (${used} genutzt). Neues Kontingent ab ${resetAt()} Uhr. <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">Genaue Nutzung bei Google</a>`;
+  el.innerHTML=`Heute noch etwa <b>${rest} von ${tot}</b> Faktenchecks frei (${used} genutzt). Neues Kontingent ab ${resetAt()} Uhr. <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">Genaue Nutzung bei Google</a> · Version ${FCV}`;
 }
 function setup(){
   $('fcOut').innerHTML=`<div class="fc"><h3>Einmalig einrichten, kostenlos</h3>
@@ -634,7 +635,7 @@ function setup(){
   <li>Tippe auf „API-Schlüssel erstellen“ (Englisch: „Create API key“). Keine Kreditkarte nötig.</li>
   <li>Öffne den Schlüssel, tippe auf „Copy key“ (der vollständige Schlüssel beginnt mit „AQ.“ oder „AIza“) und füge ihn hier ein.</li></ol>
   <div class="search" style="margin:6px 0 10px"><input id="fcKey2" type="password" autocomplete="off" spellcheck="false" placeholder="Schlüssel hier einfügen" aria-label="Gemini-Schlüssel"><button class="btn" type="button" id="fcSave2">Speichern</button></div>
-  <p class="sub">Solange du kein Abrechnungskonto hinterlegst, kostet es nichts. Ist das Tageskontingent leer, kommt einfach eine Meldung. Ändern kannst du den Schlüssel später ganz unten unter „Einstellungen“.</p></div>`;
+  <p class="sub">Solange du kein Abrechnungskonto hinterlegst, kostet es nichts. Ist das Tageskontingent leer, kommt einfach eine Meldung. Ändern kannst du den Schlüssel später ganz unten unter „Einstellungen“. Version ${FCV}</p></div>`;
   $('fcSave2').addEventListener('click',()=>{const k=$('fcKey2').value.trim();if(!k)return;store.set('fcKey',k);store.set('fcModels',null);$('fcKey').value=k;$('fcOut').innerHTML='<div class="fc"><h3>Schlüssel gespeichert</h3><p>Tippe oben eine Frage ein oder wähle ein Beispiel.</p></div>';showQuota()});
 }
 const VCLS={'Stimmt':'ok','Stimmt größtenteils':'ok','Falsch':'no','Eher falsch':'no','Teils, teils':'mix','Ansichtssache':'mix','Unklar':'mix'};
@@ -681,11 +682,11 @@ async function check(qq){
       let r,noS=false;try{r=await ask(m,qq,key);
         if((r.status===400||r.status===429)&&/search|ground|tool/i.test(JSON.stringify(r.j.error||''))){r=await ask(m,qq,key,false);noS=true}
       }catch(e){err=e.name==='AbortError'?'Google hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.':'Keine Verbindung zu Google. Der Faktencheck funktioniert nur in der App unter thethefault.github.io, nicht in der Claude-Vorschau.';break}
-      if(r.status===404){MODELS=MODELS.filter(x=>x!==m);store.set('fcModels',{day:ptDay(),list:MODELS});err='Google kennt das Modell '+m+' für deinen Schlüssel nicht.';continue}
+      if(r.status===404){MODELS=MODELS.filter(x=>x!==m);store.set('fcModels',{day:ptDay(),list:MODELS});err='Google kennt das Modell '+m+' für deinen Schlüssel nicht (404: '+((r.j.error&&r.j.error.message)||'ohne Text')+').';continue}
       if(r.status===429){exhaust(m);err='Das heutige Gratis-Kontingent ist aufgebraucht. Ab '+resetAt()+' Uhr geht es wieder.';continue}
       if(r.status===400||r.status===403){const msg=(r.j.error&&r.j.error.message)||'';err=/key/i.test(msg)?'Der Schlüssel wurde nicht akzeptiert. Prüfe ihn unter Einstellungen.':'Google hat die Anfrage abgelehnt: '+msg;if(/key/i.test(msg))$('fcSet').open=true;break}
       if(r.status>=500){err='Google ist gerade überlastet. Versuch es gleich noch einmal.';bump(m);continue}
-      if(r.status!==200){err='Unerwartete Antwort von Google ('+r.status+').';break}
+      if(r.status!==200){err='Unerwartete Antwort von Google ('+r.status+', Modell '+m+'): '+((r.j.error&&r.j.error.message)||'ohne Text');break}
       bump(m);
       const c=(r.j.candidates||[])[0]||{};const text=((c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');
       if(!text){err='Google hat keine Antwort geliefert (vielleicht gesperrtes Thema). Formuliere die Frage etwas anders.';break}
@@ -694,7 +695,7 @@ async function check(qq){
       const res={q:qq,text,src,m,noS,sugg:(gm.searchEntryPoint&&gm.searchEntryPoint.renderedContent)||'',at:new Date().toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
       store.set('fcLast',res);render(res);err='';break;
     }
-    if(err)$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc(err)}</p></div>`;
+    if(err)$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc(err)}</p><p class="sub">Versuchte Modelle: ${esc(MODELS.join(', ')||'keine')} · App-Version ${FCV}</p></div>`;
     else if(!$('fcOut').querySelector('article')&&!MODELS.some(left))$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc('Das heutige Gratis-Kontingent ist aufgebraucht. Ab '+resetAt()+' Uhr geht es wieder.')}</p></div>`;
   }finally{busy=false;showQuota()}
 }
@@ -708,7 +709,7 @@ $('fcKey').value=store.get('fcKey','');$('fcLim').value=lim();
 $('fcSave').addEventListener('click',()=>{store.set('fcKey',$('fcKey').value.trim());store.set('fcModels',null);store.set('fcLim',Math.max(1,+$('fcLim').value||20));$('fcSet').open=false;showQuota();
   const last=store.get('fcLast',null);if(!store.get('fcKey',''))setup();else if(last)render(last);else $('fcOut').innerHTML=''});
 if(!store.get('fcKey',''))setup();else{const last=store.get('fcLast',null);if(last)render(last)}
-showQuota();
+showQuota();$('fcVer').textContent='App-Version '+FCV;
 }
 
 /* Tabs */
