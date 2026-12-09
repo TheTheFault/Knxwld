@@ -180,7 +180,7 @@ html,body{overscroll-behavior-y:contain}
 </div></div>
 </div>
 </section>
-<section class="tab wrap" id="t-statistik" hidden>
+<section class="tab wrap" id="t-fakten" hidden>
 <p class="sub">Frag nach Thema, Land und Jahr, zum Beispiel „Geburtenrate China 2020“ oder „Arbeitslosigkeit Deutschland Spanien“.</p>
 <form class="search" id="sSearch" role="search" autocomplete="off"><input id="sQ" type="search" placeholder="Was willst du wissen?" enterkeyhint="search" aria-label="Statistik suchen"><button class="btn" type="submit">Suchen</button></form>
 <div class="chips" id="sChips"></div>
@@ -189,7 +189,7 @@ html,body{overscroll-behavior-y:contain}
 </section>
 <section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
 </main>
-<nav class="tabbar" aria-label="Bereiche"><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#statistik" data-t="statistik"><svg viewBox="0 0 24 24"><path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/></svg><span>Statistik</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a></nav>
+<nav class="tabbar" aria-label="Bereiche"><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#fakten" data-t="fakten"><svg viewBox="0 0 24 24"><path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/></svg><span>Fakten</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a></nav>
 
 <script id="newsData" type="application/json">
 {"date":"2026-12-09","stand":"9. Dezember, 05:45 Uhr","items":[
@@ -550,7 +550,7 @@ nextLand();
 /* Tabs */
 const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','merkfeld.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
 function trim(f){try{const css=TRIM[f.dataset.src];const d=f.contentDocument;if(css&&d&&!d.getElementById('shellTrim')){const s=d.createElement('style');s.id='shellTrim';s.textContent=css+'body{padding-top:0!important}';d.head.appendChild(s)}}catch(e){}}
-const TABS=['heute','spiele','statistik','mathe'];
+const TABS=['heute','spiele','fakten','mathe'];
 const GAMES=['quiz','merkfeld','laender'];
 let game=store.get('game','quiz');if(!GAMES.includes(game))game='quiz';
 function showGame(g){
@@ -561,6 +561,7 @@ function showGame(g){
   const f=$('g-'+g);if(f.tagName==='IFRAME'&&!f.src){f.addEventListener('load',()=>trim(f));f.src=f.dataset.src}
 }
 function show(t){
+  if(t==='statistik')t='fakten';
   if(GAMES.includes(t)){game=t;t='spiele'}
   if(!TABS.includes(t))t='heute';
   TABS.forEach(k=>{$('t-'+k).hidden=k!==t});
