@@ -632,6 +632,7 @@ function showOpts(note){
   const f=$('lForm');if(f){f.querySelectorAll('input,button').forEach(x=>x.disabled=true)}
   $('lSkip').hidden=true;
   $('lOpts').innerHTML=`<p class="msg" style="color:var(--bad)">${note}</p><div class="opts">${k.opts.map(n=>`<button class="opt lopt" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+  const nb=$('lNext');if(nb){const w=document.createElement('div');w.className='lrow';w.style.marginTop='10px';w.appendChild(nb);$('lOpts').appendChild(w)}
 }
 const isMatch=(v,k)=>matches(v,[k.code,k.name])||(dn&&norm(dn.of(k.code))===norm(v));
 lb.addEventListener('submit',e=>{
@@ -661,7 +662,7 @@ nextLand();
 
 /* Faktencheck (Gemini, Gratis-Tarif, Schlüssel nur lokal) */
 {
-const FCV='9.12. 23:35';
+const FCV='9.12. 23:45';
 const PREF=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
 let MODELS=(store.get('fcModels',null)||{}).list||PREF.slice(0,2);
 async function loadModels(key){

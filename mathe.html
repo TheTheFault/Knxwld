@@ -94,6 +94,24 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .relt i{width:10px;height:10px;border-radius:50%;flex:none}.relt small{font-weight:400;color:var(--mute);font-size:13px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
 .mini{background:none;border:0;color:var(--acc);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:10px 0;min-height:44px}
+.exopts{display:grid;gap:8px;margin-top:14px}
+.exo{text-align:left;min-height:50px;padding:10px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer}
+.exo.ok{border-color:var(--good);color:var(--good)}.exo.no{border-color:var(--bad);color:var(--bad)}.exo.dim{opacity:.5}
+.exq{border-left:3px solid var(--acc);padding-left:12px}
+.gap{display:inline-block;min-width:4.5em;min-height:34px;margin:2px 2px;padding:3px 8px;border:0;border-bottom:2px solid var(--acc);border-radius:6px 6px 0 0;background:light-dark(#eef0ff,#1b1f3d);color:var(--ink);font:inherit;cursor:pointer;vertical-align:baseline}
+.gap.ok{border-color:var(--good)}.gap.no{border-color:var(--bad);text-decoration:line-through}
+.fix{color:var(--good);font-weight:600}
+.exa{margin-top:12px;padding:12px;border:1px dashed var(--line);border-radius:12px}
+.bank{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bk{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--acc);background:var(--bg);color:var(--ink);font:500 15px Inter,system-ui,sans-serif;cursor:pointer}
+.bk:disabled{opacity:.3}
+.seqd{margin:14px 0 0;padding-left:1.4em;display:grid;gap:6px}
+.seqd li{padding:8px 10px;border-radius:10px;background:light-dark(#eef0ff,#1b1f3d);font-size:16px}
+.seqd li p{margin:0}.seqd li.ok{outline:2px solid var(--good)}.seqd li.no{outline:2px solid var(--bad)}
+.pool{display:grid;gap:8px;margin-top:12px}
+.pc{text-align:left;padding:10px 12px;border-radius:12px;border:1.5px dashed var(--acc);background:var(--bg);color:var(--ink);font:400 16px/1.45 Inter,system-ui,sans-serif;cursor:pointer}
+.pc p{margin:0}
+.exres{font-weight:700;font-size:18px;margin:14px 0 0}.exres.ok{color:var(--good)}.exres.no{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -2071,7 +2089,7 @@ function order(P){
   const rest=shuffle(P.filter(c=>S.c[c.id]&&!due(c))).sort((a,b)=>box(a)-box(b));
   return[...d,...nw,...rest].map(c=>c.id);
 }
-const startQ=(ids,n,label)=>{Q={ids:ids.slice(0,n),i:0,open:false,res:[0,0,0],n,label,src:ids,again:new Set(),rated:new Set()};window.scrollTo(0,0)};
+const startQ=(ids,n,label)=>{Q={ids:ids.slice(0,n),i:0,open:false,res:[0,0,0],n,label,src:ids,again:new Set(),rated:new Set(),ex:null};Q.ty=Q.ids.map(id=>pickType(BY[id]));window.scrollTo(0,0)};
 function Abfrage(){
   if(Q&&Q.i<Q.ids.length)return Karte();
   if(Q&&Q.ids.length)return Fertig();
@@ -2084,13 +2102,17 @@ function Abfrage(){
     <div class="chips">${MODS.map(m=>`<button class="chip${S.mods.includes(m.id)?' on':''}" data-m="${esc(m.id)}" aria-pressed="${S.mods.includes(m.id)}">${esc(m.name)}</button>`).join('')}</div>
     <p class="lbl">Art</p>
     <div class="chips">${Object.entries(TYP).map(([k,l])=>`<button class="chip${S.typ===k?' on':''}" data-t="${k}" aria-pressed="${S.typ===k}">${l}</button>`).join('')}</div>
+    <p class="lbl">Übungsform</p>
+    <div class="chips">${Object.entries(FORM).map(([k,l])=>`<button class="chip${S.form===k?' on':''}" data-f="${k}" aria-pressed="${S.form===k}">${l}</button>`).join('')}</div>
     <p class="note">${P.length} Karten gewählt · <b>${nd}</b> heute fällig · ${nn} neu</p>
     <div class="row"><button class="btn pri" data-go="10" ${P.length?'':'disabled'}>10 Karten starten</button><button class="btn" data-go="25" ${P.length?'':'disabled'}>25 Karten</button></div>
   </article>
-  <p class="note">Fällige Wiederholungen kommen zuerst, dann neue Karten. Was du sicher weißt, kommt nach 1, 3, 7, 16 und 35 Tagen wieder. Was du nicht verstehst, merkst du dir mit „Ins Netz merken“.</p>`;
+  <p class="note">Gemischt wechselt zwischen Begriff erkennen, Lückentext und Schritte ordnen; richtig gelöst zählt wie „Gewusst“. Fällige Wiederholungen kommen zuerst, dann neue Karten. Was du sicher weißt, kommt nach 1, 3, 7, 16 und 35 Tagen wieder. Was du nicht verstehst, merkst du dir mit „Ins Netz merken“.</p>`;
 }
 function Karte(){
   const c=BY[Q.ids[Q.i]];
+  const ty=(Q.ty&&Q.ty[Q.i])||'karte';
+  if(ty!=='karte'){if(!Q.ex||Q.ex.at!==Q.i)Q.ex=Object.assign(mkEx(c,ty),{at:Q.i});return KarteEx(c,Q.ex)}
   V.innerHTML=`
   <div class="prog" aria-hidden="true"><i style="width:${Q.i/Q.ids.length*100}%"></i></div>
   <article class="paper flip">
@@ -2114,6 +2136,8 @@ function Fertig(){
   </div></article>`;
 }
 function onAbfrage(b){
+  if(Q&&Q.ex&&Q.ex.at===Q.i&&Q.i<Q.ids.length&&onEx(b))return true;
+  if(b.dataset.f){S.form=b.dataset.f;return true}
   if(b.dataset.m){const id=b.dataset.m;S.mods=S.mods.includes(id)?S.mods.filter(x=>x!==id):[...S.mods,id];if(!S.mods.length)S.mods=[id]}
   else if(b.dataset.t)S.typ=b.dataset.t;
   else if(b.dataset.go)startQ(order(pool()),+b.dataset.go);
@@ -2122,16 +2146,116 @@ function onAbfrage(b){
   else if(b.dataset.r){
     const r=+b.dataset.r, id=Q.ids[Q.i], x=S.c[id]||[0,0];
     let nb;
-    if(r===0){nb=1;if(!Q.again.has(id)){Q.again.add(id);Q.ids.push(id)}}
+    if(r===0){nb=1;if(!Q.again.has(id)){Q.again.add(id);Q.ids.push(id);if(Q.ty)Q.ty.push(pickType(BY[id]))}}
     else if(r===1)nb=Math.max(1,Math.min(x[0],2));
     else nb=Math.min(x[0]+1,5);
     S.c[id]=[nb,TODAY+(r===0?0:r===1?1:GAP[nb])];
     if(!Q.rated.has(id)){Q.rated.add(id);Q.res[r]++}
-    Q.i++;Q.open=false;window.scrollTo(0,0);
+    Q.i++;Q.open=false;Q.ex=null;window.scrollTo(0,0);
   }
   else if(b.dataset.stop)Q=null;
   else return false;
   return true;
+}
+
+/* ---------- Interaktive Übungsformen (Felix-Wunsch 9.12.: Mischung aus Auswahl, Lückentext, Ordnen) ---------- */
+const FORM={mix:'Gemischt',mc:'Begriff erkennen',gap:'Lückentext',ord:'Schritte ordnen',karte:'Karteikarte'};
+if(!FORM[S.form])S.form='mix';
+const prot=(s,f)=>{const keep=[];const t=s.replace(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g,m=>{keep.push(m);return'\u0001'+(keep.length-1)+'\u0002'});return f(t).map(x=>x.replace(/\u0001(\d+)\u0002/g,(_,i)=>keep[+i]))};
+function chunks(a){
+  const out=[];for(const p of a.trim().split(/\n\s*\n/)){
+    const lines=p.split('\n');
+    if(lines.every(l=>l.startsWith('- ')||!l.trim())){lines.forEach(l=>{const x=l.slice(2).trim();if(x)out.push(x)});continue}
+    prot(p.replace(/\n- /g,'\n'),t=>t.split(/(?<=[.!?:])\s+(?=[A-ZÄÖÜ„(\u0001])/)).forEach(x=>{x=x.replace(/\n/g,' ').trim();if(x)out.push(x)});
+  }
+  const sh=x=>x.replace(/\$[^$]*\$/g,'M').length<18;const m=[];let carry='';
+  for(const x of out){if(sh(x)){if(m.length)m[m.length-1]+=' '+x;else carry+=(carry?' ':'')+x}else{m.push(carry?carry+' '+x:x);carry=''}}
+  if(carry){if(m.length)m[m.length-1]+=' '+carry;else m.push(carry)}
+  return m;
+}
+const gapCands=a=>{const r=[];a.replace(/\*\*(.+?)\*\*/g,(m,x)=>{if(x.length<=60)r.push({t:x,k:'b',m})});
+  (a.match(/\$\$[\s\S]+?\$\$|\$[^$\n]+?\$/g)||[]).forEach(m=>{if(m.startsWith('$$'))return;const x=m.slice(1,-1);if(x.trim().length>=2&&x.length<=40)r.push({t:x,k:'f',m})});return r};
+const POOLC={};const poolOf=(mod,k)=>{const key=mod+k;if(!POOLC[key]){const s=new Set();ALL.filter(c=>c.mod.id===mod).forEach(c=>gapCands(c.a).forEach(g=>{if(g.k===k)s.add(g.t)}));POOLC[key]=[...s]}return POOLC[key]};
+const canOrd=c=>(c.k==='A'||c.k==='V'||c.k==='S')&&(n=>n>=3&&n<=7)(chunks(c.a).length);
+const canGap=c=>gapCands(c.a).length>0;
+function pickType(c){
+  if(S.form==='karte')return'karte';
+  const ok=['mc'];if(canGap(c))ok.push('gap');if(canOrd(c))ok.push('ord');
+  if(S.form!=='mix')return ok.includes(S.form)?S.form:(ok.includes('gap')?'gap':'mc');
+  if(ok.includes('ord')&&Math.random()<.45)return'ord';
+  return ok[Math.floor(Math.random()*ok.length)];
+}
+const plain=s=>s.replace(/\*\*/g,'');
+function mkEx(c,ty){
+  if(ty==='mc'){
+    const same=t=>shuffle(ALL.filter(x=>x.id!==c.id&&t(x)&&x.t!==c.t));
+    let o=same(x=>x.mod.id===c.mod.id&&x.top===c.top&&x.k===c.k);
+    for(const t of [x=>x.mod.id===c.mod.id&&x.k===c.k,x=>x.mod.id===c.mod.id,x=>true])if(o.length<3)o=o.concat(same(t).filter(x=>!o.includes(x)&&!o.some(y=>y.t===x.t)));
+    const first=c.a.trim().split(/\n\s*\n/).slice(0,2).join('\n\n');
+    let txt=first.length>520?first.slice(0,500).replace(/\s\S*$/,'')+' …':first;
+    const words=c.t.split(/[\s\-–(),]+/).filter(w=>w.length>=5).map(w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));
+    if(words.length)txt=prot(txt,t=>[t.replace(new RegExp('('+words.join('|')+')\\w*','gi'),'▢▢▢')])[0];
+    return{ty,txt,opts:shuffle([c.id,...o.slice(0,3).map(x=>x.id)]),pick:null,done:false};
+  }
+  if(ty==='gap'){
+    const g=gapCands(c.a);const pref=g.filter(x=>x.k==='b');const chosen=shuffle(pref.length?pref:g).slice(0,Math.min(2,g.length));
+    let raw=c.a;chosen.forEach((x,i)=>{raw=raw.replace(x.m,'⟦'+i+'⟧')});
+    const ds=new Set(chosen.map(x=>x.t));const dis=[];
+    for(const x of chosen)shuffle(poolOf(c.mod.id,x.k).filter(t=>!ds.has(t)&&!dis.includes(t))).slice(0,2).forEach(t=>dis.push(t));
+    const kind=Object.fromEntries([...chosen.map(x=>[x.t,x.k]),...dis.map(t=>[t,poolOf(c.mod.id,'b').includes(t)?'b':'f'])]);
+    return{ty,raw,ans:chosen.map(x=>x.t),bank:shuffle([...ds,...dis]),kind,fill:chosen.map(()=>null),done:false};
+  }
+  if(ty==='ord'){const ch=chunks(c.a);let p;do{p=shuffle(ch.map((_,i)=>i))}while(p.every((v,i)=>v===i));return{ty,ch,perm:p,seq:[],done:false}}
+  return{ty:'karte'};
+}
+const showOpt=(t,k)=>k==='f'?'$'+t+'$':esc(t);
+function exBody(c,x){
+  if(x.ty==='mc'){
+    return`<p class="lbl">Welcher Begriff oder Satz wird hier beschrieben?</p><div class="txt exq">${md(x.txt)}</div>
+    <div class="exopts">${x.opts.map(id=>{let cl='';if(x.done){cl=id===c.id?' ok':id===x.pick?' no':' dim'}return`<button class="exo${cl}" data-mc="${esc(id)}" ${x.done?'disabled':''}>${esc(BY[id].t)}</button>`}).join('')}</div>`;
+  }
+  if(x.ty==='gap'){
+    let h=md(x.raw);
+    x.ans.forEach((a,i)=>{const f=x.fill[i];const v=f===null?'':x.bank[f];let cl='gap';if(x.done)cl+=v===a?' ok':' no';
+      h=h.replace('⟦'+i+'⟧',`<button class="${cl}" data-gp="${i}" ${x.done?'disabled':''}>${f===null?'&nbsp;'.repeat(6):showOpt(v,x.kind[v])}</button>${x.done&&v!==a?` <span class="fix">→ ${showOpt(a,x.kind[a])}</span>`:''}`)});
+    const used=new Set(x.fill.filter(v=>v!==null));
+    return`<p class="lbl">Setz die passenden Bausteine in die Lücken der Antwort.</p><div class="txt">${md(c.q)}</div><div class="txt exa">${h}</div>
+    ${x.done?'':`<div class="bank">${x.bank.map((t,i)=>`<button class="bk" data-bk="${i}" ${used.has(i)?'disabled':''}>${showOpt(t,x.kind[t])}</button>`).join('')}</div>
+    <div class="row"><button class="btn pri" data-ck="1" ${x.fill.includes(null)?'disabled':''}>Prüfen</button></div>`}`;
+  }
+  if(x.ty==='ord'){
+    const used=new Set(x.seq);
+    return`<p class="lbl">Bring die Schritte der Lösung in die richtige Reihenfolge. Tippe sie nacheinander an.</p><div class="txt">${md(c.q)}</div>
+    <ol class="seqd">${x.seq.map((ci,pos)=>`<li class="${x.done?(ci===pos?'ok':'no'):''}">${md(x.ch[ci])}</li>`).join('')}</ol>
+    ${x.done?'':`<div class="pool">${x.perm.map(ci=>`<button class="pc" data-oc="${ci}" ${used.has(ci)?'hidden':''}>${md(x.ch[ci])}</button>`).join('')}</div>
+    <div class="row"><button class="btn" data-ou="1" ${x.seq.length?'':'disabled'}>Rückgängig</button><button class="btn pri" data-ck="1" ${x.seq.length<x.ch.length?'disabled':''}>Prüfen</button></div>`}`;
+  }
+}
+function exCorrect(c,x){if(x.ty==='mc')return x.pick===c.id;if(x.ty==='gap')return x.ans.every((a,i)=>x.bank[x.fill[i]]===a);if(x.ty==='ord')return x.seq.every((v,i)=>v===i);return false}
+function KarteEx(c,x){
+  const ok=x.done&&exCorrect(c,x);
+  V.innerHTML=`
+  <div class="prog" aria-hidden="true"><i style="width:${Q.i/Q.ids.length*100}%"></i></div>
+  <article class="paper flip">
+    <div class="kick"><span class="tag${KC[c.k]}">${KN[c.k]}</span><span>${esc(c.mod.name)} · ${esc(FORM[x.ty])}</span><span style="margin-left:auto">${Q.i+1} / ${Q.ids.length}</span></div>
+    ${x.ty==='mc'&&!x.done?'':`<h2>${esc(c.t)}</h2>`}
+    ${exBody(c,x)}
+    ${x.done?`<p class="exres ${ok?'ok':'no'}">${ok?'Richtig!':'Nicht ganz.'}</p>
+      <div class="fold"><h3>${c.k==='A'?'Vollständige Lösung':'Vollständige Antwort'}</h3>${x.ty==='mc'?`<div class="txt">${md(c.q)}</div>`:''}<div class="txt">${md(c.a)}</div>${srcLine(c)}</div>
+      <div class="pinrow">${netBtn(c.id)}<span class="note">${(ADJ[c.id]||[]).length} Zusammenhänge</span></div>
+      <div class="row"><button class="btn pri" data-r="${ok?2:0}">Weiter</button>${ok?'<button class="btn m" data-r="1">War geraten</button>':''}</div>`:''}
+  </article>
+  <button class="mini" data-stop="1">Abfrage beenden</button>`;
+}
+function onEx(b){
+  const c=BY[Q.ids[Q.i]],x=Q.ex;if(!x||x.done)return false;
+  if(b.dataset.mc){x.pick=b.dataset.mc;x.done=true;return true}
+  if(b.dataset.bk!==undefined){const i=x.fill.indexOf(null);if(i>=0)x.fill[i]=+b.dataset.bk;return true}
+  if(b.dataset.gp!==undefined){x.fill[+b.dataset.gp]=null;return true}
+  if(b.dataset.oc!==undefined){x.seq.push(+b.dataset.oc);return true}
+  if(b.dataset.ou){x.seq.pop();return true}
+  if(b.dataset.ck){x.done=true;return true}
+  return false;
 }
 
 /* ---------- Wissensnetz ---------- */
