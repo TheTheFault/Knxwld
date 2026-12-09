@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mein Tag kompakt</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mein Tag">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d0e18" media="(prefers-color-scheme: dark)">
+
+<meta name="claude:search" content="Eine persönliche Tages-App fürs Handy mit Tab-Leiste unten. Der Tab Heute zeigt die wichtigsten Nachrichten mit Quellen, dazu kommen ein Allgemeinwissen-Quiz, das Gedächtnisspiel Merkfeld mit aufleuchtenden Feldern und ein Länderquiz mit Flaggen, Karte und Steckbriefen sowie ein Mathe-Trainer. Schlichter Zeitungsstil in Weiß und Ultramarin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ruhig, sachlich, wie ein Morgenblatt, das man in drei Minuten durch hat
+   IDEA: die Titelseite einer kleinen Tageszeitung, nur für eine Person
+   PICTURE: das Gedächtnisbrett als einziges großes Bildelement, Nachrichten als Spalte
+   COLOUR and TYPE: Weiß, Tinte #14110f, Ultramarin #1d2bd8; Spectral für Titel, Inter für Text
+   LAYOUT: eine Spalte fürs iPhone, ab 900px Nachrichten links, Spiele rechts */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eceaf2);--mute:light-dark(#5d5a66,#a3a1b3);--line:light-dark(#e3e1ea,#262838);--acc:light-dark(#1d2bd8,#8f99ff);--card:light-dark(#f4f4fa,#161828);--good:light-dark(#0b7a3e,#5fd394);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+header{padding:calc(14px + env(safe-area-inset-top)) 0 12px;border-bottom:3px double var(--ink)}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+h1{font-size:clamp(34px,8vw,52px)}
+.date{color:var(--mute);font-size:15px}
+section.tab{padding:22px max(4vw,16px) calc(96px + env(safe-area-inset-bottom))}
+section.tab.wrap{max-width:760px}
+section.frame{padding:0;position:fixed;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom)) 0;z-index:3;background:var(--bg)}
+section.frame iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px env(safe-area-inset-bottom)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;border-radius:12px}
+.tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a.on{color:var(--acc)}
+.tabbar a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
+body.framed header{display:none}
+h2{font-size:30px;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 16px}
+.news{list-style:none;margin:0;padding:0}
+.news li{padding:14px 0;border-top:1px solid var(--line)}
+.news li:first-child h3{font-size:24px}
+.cat{font-size:13px;font-weight:600;color:var(--acc)}
+.news h3{font-size:19px;margin:2px 0 6px}
+.news p{margin:0 0 6px}
+.src{font-size:13px;color:var(--mute)}
+.src a{margin-right:10px}
+.warn{background:var(--card);border-left:4px solid var(--bad);padding:10px 12px;font-size:14px;margin-bottom:12px}
+.panel{background:var(--card);border-radius:18px;padding:18px}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:12px}
+.stats b{color:var(--ink);font-size:20px;font-family:Spectral,serif;margin-left:4px}
+.board{display:grid;gap:6px;width:min(100%,420px);aspect-ratio:1;margin:0 auto;touch-action:manipulation}
+.tile{border:0;border-radius:8px;background:light-dark(#d9dcf5,#252a52);padding:0;cursor:pointer;transition:background .15s}
+.tile.on{background:var(--acc)}
+.tile.hit{background:var(--acc)}
+.tile.miss{background:var(--bad)}
+.board.show .tile{cursor:default}
+.msg{text-align:center;min-height:26px;margin:12px 0 8px;font-weight:600}
+.btn{font:600 16px Inter,sans-serif;border:0;border-radius:12px;padding:12px 20px;min-height:44px;background:var(--acc);color:light-dark(#fff,#0d0e18);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+.btn:focus-visible,.opt:focus-visible,.tile:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.center{text-align:center}
+.qhead{display:flex;justify-content:space-between;font-size:14px;color:var(--mute);margin-bottom:8px}
+.q{font-family:Spectral,serif;font-size:22px;line-height:1.25;margin:0 0 14px}
+.opts{display:grid;gap:8px}
+.opt{font:16px Inter,sans-serif;text-align:left;padding:12px 14px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.opt.right{border-color:var(--good);background:light-dark(#e3f5ea,#123222)}
+.opt.wrong{border-color:var(--bad);background:light-dark(#fbe7e5,#3a1716)}
+.opt:disabled{cursor:default}
+.dots{display:flex;gap:6px;margin-top:14px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.r{background:var(--good)}.dots i.w{background:var(--bad)}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin-bottom:12px}
+.segb{flex:1;font:600 15px Inter,sans-serif;border:0;border-radius:9px;min-height:40px;background:transparent;color:var(--ink);cursor:pointer}
+.segb.act{background:var(--acc);color:light-dark(#fff,#0d0e18)}
+.bigflag{font-size:clamp(96px,30vw,150px);line-height:1.1;text-align:center;margin:0 0 12px}
+.map{aspect-ratio:4/3;background:light-dark(#dfe7f5,#0f1a33);border-radius:12px;overflow:hidden;margin-bottom:12px;display:grid;place-items:center}
+.map svg{width:100%;height:100%;display:block}
+.map .land{fill:light-dark(#fff,#2a2f4a);stroke:light-dark(#b9bfd6,#4a5070);stroke-width:.4}
+.map .tgt{fill:var(--bad);stroke:var(--ink);stroke-width:.5}
+.map #ring{stroke:var(--bad);stroke-width:2;vector-effect:non-scaling-stroke}
+.prof{background:var(--bg);border-radius:14px;padding:16px;border:1px solid var(--line)}
+.prof h3{font-size:24px;display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.pf{font-size:34px}
+.prof dl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr);gap:6px 12px;margin:0 0 8px;font-size:15px}
+.prof dt{color:var(--mute)}.prof dd{margin:0}
+@media(max-width:420px){.prof dl{grid-template-columns:minmax(0,1fr)}.prof dd{margin-bottom:6px}}
+.lform{display:flex;gap:8px;margin-bottom:8px}
+.lform input{flex:1;font:16px Inter,sans-serif;padding:12px 14px;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.lform input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.lform input.ok{border-color:var(--good)}.lform input.no{border-color:var(--bad)}
+.link{background:none;border:0;color:var(--acc);font:14px Inter,sans-serif;padding:8px 0;min-height:44px;cursor:pointer;text-decoration:underline}
+.qres{display:flex;gap:8px;margin:8px 0;font-size:15px}
+footer{border-top:1px solid var(--line);padding:18px 0 40px;font-size:13px;color:var(--mute)}
+@media(prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<header><div class="wrap mast"><h1>Mein Tag</h1><span class="date" id="today">Heute</span></div></header>
+<main>
+<section class="tab wrap" id="t-heute">
+<h2>Das Wichtigste heute</h2>
+<p class="sub" id="newsStand">Stand wird geladen</p>
+<div id="newsWarn"></div>
+<ul class="news" id="news"></ul>
+<p class="foot">Nachrichten werden täglich von Claude per Websuche zusammengestellt, die Quellen sind verlinkt. Spielstände bleiben nur auf diesem Gerät.</p>
+</section>
+<section class="tab frame" id="t-quiz" hidden><iframe data-src="quiz.html" title="Wissensquiz"></iframe></section>
+<section class="tab frame" id="t-merkfeld" hidden><iframe data-src="merkfeld.html" title="Merkfeld"></iframe></section>
+<section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
+<section class="tab wrap" id="t-laender" hidden>
+<h2>Länder der Welt</h2>
+<p class="sub">Erst selbst eintippen. Liegst du daneben, bekommst du vier ähnliche Länder zur Auswahl. Danach gibt es einen Steckbrief.</p>
+<div class="panel" id="landBox"></div>
+</section>
+</main>
+<nav class="tabbar" aria-label="Bereiche"><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#quiz" data-t="quiz"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .8-1 1.5v.7 M12 17h.01"/></svg><span>Quiz</span></a><a href="#merkfeld" data-t="merkfeld"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg><span>Merkfeld</span></a><a href="#laender" data-t="laender"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18 M12 3c2.5 2.6 3.7 5.6 3.7 9s-1.2 6.4-3.7 9c-2.5-2.6-3.7-5.6-3.7-9S9.5 5.6 12 3"/></svg><span>Länder</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a></nav>
+
+<script id="newsData" type="application/json">
+{"date":"2026-12-09","stand":"9. Dezember, 05:45 Uhr","items":[
+{"cat":"Deutschland","title":"Siegmund ist erster AfD-Ministerpräsident","text":"Im ersten Wahlgang im Magdeburger Landtag fehlte Ulrich Siegmund mit 41 Stimmen noch eine zur absoluten Mehrheit, im zweiten wurde er laut France 24 gewählt. Bei seiner Vereidigung drehten Abgeordnete ihm den Rücken zu, vor dem Landtag protestierten laut Veranstaltern rund 1.500 Menschen.","src":[["ZDFheute","https://www.zdfheute.de/politik/deutschland/sachsen-anhalt-wahl-ministerpraesident-siegmund-afd-100.html"],["France 24 (via Whatfinger)","https://worldnews.whatfinger.com/2026/12/08/dark-day-for-democracy-far-right-party-to-lead-a-german-state-for-first-time-since-nazi-era"]]},
+{"cat":"Bundestag","title":"Merz stellt sich heute der Regierungsbefragung","text":"Um 13 Uhr beantwortet der Kanzler Fragen der Abgeordneten, es ist der erste Auftritt nach der Wahl in Sachsen-Anhalt. Am Morgen legt außerdem das DIW seine Konjunkturprognose bis 2028 vor.","src":[["dpa-AFX via finanzen.net","https://www.finanzen.net/nachricht/aktien/tagesvorschau-termine-am-9-dezember-2026-16108317"]]},
+{"cat":"Wirtschaft","title":"US-Notenbank entscheidet heute Abend über den Leitzins","text":"Die Fed gibt ihre Entscheidung um 20 Uhr deutscher Zeit bekannt. Die Wall Street schloss am Dienstag im Plus, angeführt vom Nasdaq.","src":[["The Standard","https://www.thestandard.com.hk/news/article/350843/Morning-Recap-December-9-2026"],["finanzen.net","https://www.finanzen.net/nachricht/aktien/tagesvorschau-termine-am-9-dezember-2026-16108317"]]},
+{"cat":"EU","title":"Urteil zu Meta-Werbung und Streit ums Verbrenner-Aus","text":"Das EU-Gericht urteilt heute über Metas Nutzung persönlicher Daten für zielgerichtete Werbung. Die EU-Staaten wollen sich außerdem auf das Autopaket einigen, bei dem es um das geplante Verbrenner-Aus geht.","src":[["finanzen.net","https://www.finanzen.net/nachricht/aktien/tagesvorschau-termine-am-9-dezember-2026-16108317"]]},
+{"cat":"Schweiz","title":"Parlament wählt Bundespräsidenten und neues Regierungsmitglied","text":"Die Bundesversammlung in Bern bestimmt heute, wer 2027 Bundespräsident wird, und besetzt einen Sitz im Bundesrat neu.","src":[["finanzen.net","https://www.finanzen.net/nachricht/aktien/tagesvorschau-termine-am-9-dezember-2026-16108317"]]},
+{"cat":"Technik","title":"USA werfen Chinesen Schmuggel von Nvidia-Servern vor","text":"Das US-Justizministerium beschuldigt einen chinesischen Geschäftsmann, mit der Firma Megaspeed aus Singapur Server mit Nvidia-Chips nach China umgeleitet zu haben. Veröffentlichte Protokolle zeigen zudem Widersprüche zwischen Nvidia-Chef Jensen Huang und der Rechtsabteilung.","src":[["The Standard","https://www.thestandard.com.hk/news/article/350843/Morning-Recap-December-9-2026"]]},
+{"cat":"KI","title":"Anthropic verbietet KI-Hilfe beim Knacken von Verschlüsselung","text":"Kunden dürfen die Modelle des Unternehmens nicht mehr nutzen, um neue Techniken zum Brechen von Codes zu entwickeln. Zuvor hatten NATO und NSA vor KI-Risiken für Verschlüsselung gewarnt.","src":[["The Standard","https://www.thestandard.com.hk/news/article/350843/Morning-Recap-December-9-2026"]]},
+{"cat":"Sport","title":"Saudisches Konsortium prüft Kauf von Manchester United","text":"Laut Medienberichten geht es um eine Bewertung von 8 bis 10 Milliarden Dollar. Die Aktie des Klubs stieg am Dienstag um 12 Prozent.","src":[["The Standard","https://www.thestandard.com.hk/news/article/350843/Morning-Recap-December-9-2026"]]}
+]}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('mt_'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('mt_'+k,JSON.stringify(v))}catch(e){}}};
+const now=new Date();
+const pad=n=>String(n).padStart(2,'0');
+const dayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+$('today').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+
+/* Nachrichten */
+let nd={items:[]};
+try{nd=JSON.parse($('newsData').textContent)}catch(e){}
+$('newsStand').textContent='Stand: '+(nd.stand||'unbekannt')+' · '+nd.items.length+' Meldungen';
+if(nd.date&&nd.date!==dayKey){$('newsWarn').innerHTML='<div class="warn">Diese Meldungen sind vom '+esc(new Date(nd.date+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}))+'. Das heutige Update kommt noch.</div>'}
+$('news').innerHTML=nd.items.map(it=>`<li><span class="cat">${esc(it.cat)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p><div class="src">${(it.src||[]).filter(s=>/^https:\/\//.test(s[1])).map(s=>`<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join('')}</div></li>`).join('')||'<li>Noch keine Meldungen.</li>';
+
+/* Länder-Quiz */
+const C=[
+["DE","Deutschland","Berlin","83,6 Mio.","Deutsch","Euro","Bundespräsident Frank-Walter Steinmeier","Bundeskanzler Friedrich Merz (CDU)","Koalition aus CDU/CSU und SPD.","1871 gegründet; 1949 Bundesrepublik und DDR; Wiedervereinigung am 3. Oktober 1990.","Neun Nachbarländer, so viele wie kaum ein anderes Land Europas."],
+["AT","Österreich","Wien","9,2 Mio.","Deutsch","Euro","Bundespräsident Alexander Van der Bellen","Bundeskanzler Christian Stocker (ÖVP)","Dreierkoalition aus ÖVP, SPÖ und NEOS.","Bis 1918 Kern der Habsburgermonarchie; seit dem Staatsvertrag 1955 souverän und neutral.","Rund zwei Drittel der Fläche liegen in den Alpen."],
+["CH","Schweiz","Bern (Bundesstadt)","9 Mio.","Deutsch, Französisch, Italienisch, Rätoromanisch","Franken","Bundesrat, Bundespräsident 2026: Guy Parmelin","Der siebenköpfige Bundesrat gemeinsam","Konkordanz: SVP, SP, FDP und Mitte teilen sich die sieben Bundesratssitze.","Rütlischwur 1291 als Gründungsmythos; Bundesstaat seit 1848.","Bern ist offiziell keine Hauptstadt, sondern „Bundesstadt“."],
+["FR","Frankreich","Paris","68,6 Mio.","Französisch","Euro","Präsident Emmanuel Macron","Premierminister Sébastien Lecornu","Keine stabile Mehrheit in der Nationalversammlung; Lecornu führt eine Minderheitsregierung der Mitte.","Revolution 1789; seit 1958 Fünfte Republik.","Meistbesuchtes Land der Welt mit rund 100 Mio. ausländischen Gästen im Jahr."],
+["GB","Vereinigtes Königreich","London","69 Mio.","Englisch","Pfund Sterling","König Charles III.","Premierminister Andy Burnham (Labour)","Labour hat seit 2024 die absolute Mehrheit im Unterhaus.","Austritt aus der EU am 31. Januar 2020.","Es gibt keine Verfassung in einem einzigen geschriebenen Dokument."],
+["IE","Irland","Dublin","5,4 Mio.","Irisch, Englisch","Euro","Präsidentin Catherine Connolly","Taoiseach Micheál Martin (Fianna Fáil)","Koalition aus Fianna Fáil und Fine Gael mit Unabhängigen.","Irischer Freistaat 1922, Republik seit 1949.","Das Staatswappen zeigt eine Harfe."],
+["NL","Niederlande","Amsterdam (Regierungssitz Den Haag)","18 Mio.","Niederländisch","Euro","König Willem-Alexander","Premierminister Rob Jetten (D66)","Von D66 geführte Koalition nach der Wahl im Oktober 2025.","1648 im Westfälischen Frieden als unabhängige Republik anerkannt.","Rund ein Viertel des Landes liegt unter dem Meeresspiegel."],
+["BE","Belgien","Brüssel","11,9 Mio.","Niederländisch, Französisch, Deutsch","Euro","König Philippe","Premierminister Bart De Wever (N-VA)","Fünf-Parteien-Koalition „Arizona“ unter Führung der flämischen N-VA.","Unabhängig seit 1830.","Brüssel ist Sitz der EU-Kommission und der NATO."],
+["ES","Spanien","Madrid","49 Mio.","Spanisch, regional Katalanisch, Baskisch, Galicisch","Euro","König Felipe VI.","Ministerpräsident Pedro Sánchez (PSOE)","Minderheitsregierung aus PSOE und Sumar, angewiesen auf Regionalparteien.","Nach Francos Tod 1975 Übergang zur Demokratie, Verfassung 1978.","An der Sagrada Família in Barcelona wird seit 1882 gebaut."],
+["PT","Portugal","Lissabon","10,6 Mio.","Portugiesisch","Euro","Präsident António José Seguro","Premierminister Luís Montenegro (PSD)","Minderheitsregierung des Mitte-rechts-Bündnisses AD.","Die Nelkenrevolution am 25. April 1974 beendete die Diktatur.","Größter Korkproduzent der Welt, etwa die Hälfte der Weltproduktion."],
+["IT","Italien","Rom","59 Mio.","Italienisch","Euro","Präsident Sergio Mattarella","Ministerpräsidentin Giorgia Meloni (Fratelli d'Italia)","Rechtskoalition aus Fratelli d'Italia, Lega und Forza Italia.","Einigung 1861; Republik seit der Volksabstimmung 1946.","Mit Vatikan und San Marino liegen zwei Staaten mitten im Land."],
+["GR","Griechenland","Athen","10,4 Mio.","Griechisch","Euro","Präsident Konstantinos Tasoulas","Ministerpräsident Kyriakos Mitsotakis (Nea Dimokratia)","Nea Dimokratia regiert mit absoluter Mehrheit.","Unabhängig vom Osmanischen Reich 1830; Demokratie seit dem Ende der Militärdiktatur 1974.","Rund 6.000 Inseln, gut 200 davon bewohnt."],
+["PL","Polen","Warschau","37 Mio.","Polnisch","Złoty","Präsident Karol Nawrocki","Ministerpräsident Donald Tusk (KO)","Mitte-Koalition unter Tusk; der PiS-nahe Präsident blockiert oft per Veto.","1795 von der Landkarte getilgt, 1918 wieder unabhängig, 1989 friedliche Wende.","Marie Curie wurde in Warschau geboren."],
+["CZ","Tschechien","Prag","10,9 Mio.","Tschechisch","Krone","Präsident Petr Pavel","Ministerpräsident Andrej Babiš (ANO)","Koalition aus ANO, SPD und Motoristen.","1993 friedliche Trennung von der Slowakei.","Höchster Bierkonsum pro Kopf der Welt."],
+["HU","Ungarn","Budapest","9,5 Mio.","Ungarisch","Forint","Präsident András Baka","Ministerpräsident Péter Magyar (Tisza)","Die Tisza-Partei gewann im April 2026 klar und beendete 16 Jahre Orbán.","Volksaufstand 1956 gegen die sowjetische Herrschaft.","Der Zauberwürfel wurde 1974 von Ernő Rubik erfunden."],
+["DK","Dänemark","Kopenhagen","6 Mio.","Dänisch","Krone","König Frederik X.","Ministerpräsidentin Mette Frederiksen (Sozialdemokraten)","Frederiksen blieb nach der Wahl im März 2026 im Amt, trotz des schwächsten Ergebnisses ihrer Partei seit 1903.","Eine der ältesten Monarchien der Welt, über 1.000 Jahre alt.","Grönland und die Färöer gehören zum Königreich."],
+["SE","Schweden","Stockholm","10,6 Mio.","Schwedisch","Krone","König Carl XVI. Gustaf","Ulf Kristersson (geschäftsführend)","Der Mitte-links-Block gewann die Wahl im September 2026 knapp; Kristersson amtiert bis zur neuen Regierung.","Seit 1814 in keinen Krieg verwickelt; NATO-Mitglied seit 2024.","Jedermannsrecht: Fast überall in der Natur darf man wandern und zelten."],
+["NO","Norwegen","Oslo","5,6 Mio.","Norwegisch","Krone","König Haakon VIII.","Ministerpräsident Jonas Gahr Støre (Arbeiterpartei)","Minderheitsregierung der Arbeiterpartei.","Unabhängig von Schweden seit 1905; lehnte die EU zweimal per Volksabstimmung ab (1972, 1994).","Der Staatsfonds aus Öleinnahmen ist der größte der Welt."],
+["FI","Finnland","Helsinki","5,6 Mio.","Finnisch, Schwedisch","Euro","Präsident Alexander Stubb","Ministerpräsident Petteri Orpo (Nationale Sammlungspartei)","Mitte-rechts-Koalition.","Unabhängig von Russland seit 1917; NATO-Mitglied seit 2023.","Rund 188.000 Seen."],
+["IS","Island","Reykjavík","0,39 Mio.","Isländisch","Krone","Präsidentin Halla Tómasdóttir","Ministerpräsidentin Kristrún Frostadóttir (Sozialdemokratische Allianz)","Mitte-links-Koalition aus drei Parteien.","Das Althing, gegründet 930, gilt als eines der ältesten Parlamente der Welt.","Island hat keine eigene Armee."],
+["UA","Ukraine","Kyjiw","rund 33 Mio. (kriegsbedingt unsicher)","Ukrainisch","Hrywnja","Präsident Wolodymyr Selenskyj","Ministerpräsident Serhij Korezkyj","Die Partei „Diener des Volkes“ hat die Mehrheit; wegen des Kriegsrechts finden keine Wahlen statt.","Unabhängig seit 1991; seit Februar 2022 Abwehr der russischen Vollinvasion.","Flächenmäßig größtes Land, das ganz in Europa liegt."],
+["RU","Russland","Moskau","146 Mio.","Russisch","Rubel","Präsident Wladimir Putin","Ministerpräsident Michail Mischustin","„Einiges Russland“ dominiert, eine freie Opposition gibt es nicht.","Zerfall der Sowjetunion 1991.","Erstreckt sich über elf Zeitzonen."],
+["TR","Türkei","Ankara","86 Mio.","Türkisch","Lira","Präsident Recep Tayyip Erdoğan","Der Präsident selbst (Präsidialsystem seit 2018)","Erdoğans AKP regiert mit der nationalistischen MHP.","1923 von Mustafa Kemal Atatürk als Republik gegründet.","Istanbul liegt auf zwei Kontinenten."],
+["IL","Israel","Jerusalem (international umstritten)","10 Mio.","Hebräisch","Schekel","Präsident Isaac Herzog","Ministerpräsident Benjamin Netanjahu (Likud)","Rechtsgerichtete Koalition; Oppositionsführer Gadi Eisenkot versucht im Dezember 2026, Netanjahu abzulösen.","Staatsgründung am 14. Mai 1948.","Das Tote Meer ist mit über 430 m unter dem Meeresspiegel der tiefste Punkt an Land."],
+["IR","Iran","Teheran","91 Mio.","Persisch","Rial","Oberster Führer Modschtaba Chamenei","Präsident Massud Peseschkian","Islamische Republik, die Macht liegt beim Obersten Führer; das Land ist im Krieg mit den USA.","Die Islamische Revolution 1979 stürzte den Schah.","Persepolis war vor rund 2.500 Jahren Residenz der persischen Großkönige."],
+["SA","Saudi-Arabien","Riad","35 Mio.","Arabisch","Riyal","König Salman","Ministerpräsident Kronprinz Mohammed bin Salman","Absolute Monarchie ohne gewähltes Parlament.","1932 von Ibn Saud gegründet.","Das Land hat keinen einzigen dauerhaft fließenden Fluss."],
+["EG","Ägypten","Kairo","107 Mio.","Arabisch","Ägyptisches Pfund","Präsident Abdel Fattah al-Sisi","Ministerpräsident Mostafa Madbuli","Präsidial geführt, das Parlament wird von Sisi-treuen Parteien dominiert.","Pharaonenreich ab etwa 3000 v. Chr.; Suezkanal seit 1869.","Rund 95 % der Menschen leben im schmalen Niltal und Delta."],
+["MA","Marokko","Rabat","37 Mio.","Arabisch, Tamazight","Dirham","König Mohammed VI.","Ministerpräsident Aziz Akhannouch (RNI)","Konstitutionelle Monarchie mit starker Rolle des Königs; Koalition unter der liberalen RNI.","Unabhängig von Frankreich 1956.","Die Universität al-Qarawiyyin in Fès (gegründet 859) gilt als älteste bestehende Universität."],
+["NG","Nigeria","Abuja","230 Mio.","Englisch (Amtssprache), Hausa, Yoruba, Igbo","Naira","Präsident Bola Tinubu","Der Präsident selbst","Regierungspartei ist Tinubus APC.","Unabhängig von Großbritannien 1960.","Bevölkerungsreichstes Land Afrikas; „Nollywood“ dreht mehr Filme pro Jahr als Hollywood."],
+["KE","Kenia","Nairobi","56 Mio.","Swahili, Englisch","Schilling","Präsident William Ruto","Der Präsident selbst","Regierungsbündnis um Rutos Partei UDA.","Unabhängig von Großbritannien 1963.","Berühmt für Langstreckenläufer und die große Gnu-Wanderung in der Masai Mara."],
+["ET","Äthiopien","Addis Abeba","130 Mio.","Amharisch und viele weitere","Birr","Präsident Taye Atske Selassie","Ministerpräsident Abiy Ahmed (Wohlstandspartei)","Die Wohlstandspartei dominiert das Parlament.","Wurde nie dauerhaft kolonisiert, nur 1936 bis 1941 von Italien besetzt.","Eigener Kalender: Das Jahr hat 13 Monate."],
+["ZA","Südafrika","Pretoria (Regierungssitz)","63 Mio.","12 Amtssprachen","Rand","Präsident Cyril Ramaphosa","Der Präsident selbst","Regierung der nationalen Einheit aus ANC, DA und weiteren Parteien.","Ende der Apartheid 1994, Nelson Mandela wurde erster schwarzer Präsident.","Drei Hauptstädte: Pretoria, Kapstadt und Bloemfontein."],
+["IN","Indien","Neu-Delhi","1,45 Mrd.","Hindi, Englisch und 20 weitere anerkannte Sprachen","Rupie","Präsidentin Droupadi Murmu","Premierminister Narendra Modi (BJP)","Das BJP-geführte Bündnis NDA regiert.","Unabhängig von Großbritannien 1947.","Seit 2023 das bevölkerungsreichste Land der Welt."],
+["PK","Pakistan","Islamabad","250 Mio.","Urdu, Englisch","Rupie","Präsident Asif Ali Zardari","Premierminister Shehbaz Sharif (PML-N)","Koalition aus PML-N und PPP; das Militär hat großen Einfluss.","Entstand 1947 bei der Teilung Britisch-Indiens.","Der K2, zweithöchster Berg der Erde, liegt an der Grenze zu China."],
+["CN","China","Peking","1,41 Mrd.","Chinesisch (Mandarin)","Renminbi (Yuan)","Staatspräsident Xi Jinping","Ministerpräsident Li Qiang","Einparteienstaat der Kommunistischen Partei.","1949 rief Mao Zedong die Volksrepublik aus.","Im ganzen Land gilt offiziell nur eine Zeitzone."],
+["JP","Japan","Tokio","124 Mio.","Japanisch","Yen","Kaiser Naruhito","Premierministerin Sanae Takaichi (LDP)","Die LDP regiert mit Unterstützung der Ishin-Partei; Takaichi ist die erste Frau im Amt.","Öffnung zur Welt mit der Meiji-Restauration 1868.","Rund 14.000 Inseln."],
+["KR","Südkorea","Seoul","51 Mio.","Koreanisch","Won","Präsident Lee Jae-myung","Der Präsident führt die Regierung","Die Demokratische Partei hat die Mehrheit im Parlament.","Seit dem Koreakrieg 1950 bis 1953 vom Norden getrennt.","Hat die niedrigste Geburtenrate der Welt."],
+["ID","Indonesien","Jakarta","280 Mio.","Indonesisch","Rupiah","Präsident Prabowo Subianto","Der Präsident selbst","Breite Koalition um Prabowos Partei Gerindra.","Unabhängigkeit von den Niederlanden 1945 ausgerufen.","Über 17.000 Inseln; die neue Hauptstadt Nusantara entsteht auf Borneo."],
+["TH","Thailand","Bangkok","66 Mio.","Thai","Baht","König Vajiralongkorn (Rama X.)","Ministerpräsident Anutin Charnvirakul (Bhumjaithai)","Regierung unter Führung der Bhumjaithai-Partei.","Wurde nie von einer europäischen Macht kolonisiert.","Bangkoks voller zeremonieller Name ist einer der längsten Ortsnamen der Welt."],
+["VN","Vietnam","Hanoi","101 Mio.","Vietnamesisch","Đồng","Präsident und Parteichef Tô Lâm","Ministerpräsident Lê Minh Hưng","Einparteienstaat der Kommunistischen Partei.","Der Vietnamkrieg endete 1975 mit der Wiedervereinigung.","Zweitgrößter Kaffeeproduzent der Welt."],
+["PH","Philippinen","Manila","115 Mio.","Filipino, Englisch","Peso","Präsident Ferdinand „Bongbong“ Marcos Jr.","Der Präsident selbst","Das Marcos-Lager regiert, im offenen Bruch mit der Familie Duterte.","Über 300 Jahre spanische Kolonie, dann US-Herrschaft; unabhängig seit 1946.","Über 7.600 Inseln."],
+["AU","Australien","Canberra","27 Mio.","Englisch","Australischer Dollar","König Charles III. (vertreten durch Generalgouverneurin Sam Mostyn)","Premierminister Anthony Albanese (Labor)","Labor regiert seit der Wahl 2025 mit klarer Mehrheit.","Bundesstaat seit 1901.","Es gibt mehr Kängurus als Menschen."],
+["NZ","Neuseeland","Wellington","5,3 Mio.","Englisch, Māori, Gebärdensprache","Neuseeland-Dollar","König Charles III. (vertreten durch Generalgouverneurin Cindy Kiro)","Premierminister Christopher Luxon (National)","Mitte-rechts-Regierung unter National nach der knappen Wahl im November 2026.","Führte 1893 als erstes Land das nationale Frauenwahlrecht ein.","Über vier Schafe pro Einwohner."],
+["CA","Kanada","Ottawa","41 Mio.","Englisch, Französisch","Kanadischer Dollar","König Charles III. (vertreten durch Generalgouverneurin Louise Arbour)","Premierminister Mark Carney (Liberale)","Die Liberale Partei regiert.","Bundesstaat seit 1867.","Längste Küstenlinie der Welt."],
+["US","USA","Washington, D.C.","340 Mio.","Englisch","US-Dollar","Präsident Donald Trump","Der Präsident selbst","Republikanischer Präsident; die Demokraten gewannen bei den Zwischenwahlen im November 2026 beide Kammern des Kongresses.","Unabhängigkeitserklärung am 4. Juli 1776.","Alaska wurde 1867 für 7,2 Mio. Dollar von Russland gekauft."],
+["MX","Mexiko","Mexiko-Stadt","131 Mio.","Spanisch und 68 indigene Sprachen","Peso","Präsidentin Claudia Sheinbaum","Die Präsidentin selbst","Sheinbaums Partei Morena hat große Mehrheiten.","Unabhängig von Spanien 1821.","Mexiko-Stadt steht auf dem Grund eines früheren Sees und sinkt jedes Jahr ein Stück."],
+["CU","Kuba","Havanna","10 Mio.","Spanisch","Peso","Präsident Miguel Díaz-Canel","Ministerpräsident Manuel Marrero Cruz","Einparteienstaat der Kommunistischen Partei.","Revolution 1959 unter Fidel Castro.","Oldtimer aus den 1950er-Jahren prägen bis heute die Straßen."],
+["BR","Brasilien","Brasília","212 Mio.","Portugiesisch","Real","Präsident Luiz Inácio Lula da Silva","Der Präsident selbst","Lula wurde im Oktober 2026 für eine vierte Amtszeit gewählt; im Kongress braucht er wechselnde Bündnisse.","Unabhängig von Portugal 1822.","Rund 60 % des Amazonas-Regenwalds liegen in Brasilien."],
+["AR","Argentinien","Buenos Aires","46 Mio.","Spanisch","Peso","Präsident Javier Milei","Der Präsident selbst","Mileis Partei La Libertad Avanza, gestärkt seit den Parlamentswahlen 2025.","Unabhängig von Spanien 1816.","Der Aconcagua ist mit 6.961 m der höchste Berg Amerikas."],
+["CL","Chile","Santiago de Chile","20 Mio.","Spanisch","Peso","Präsident José Antonio Kast","Der Präsident selbst","Rechtsgerichtete Regierung unter Kast seit März 2026.","Militärdiktatur unter Pinochet 1973 bis 1990.","Die Atacama ist die trockenste Wüste außerhalb der Polargebiete."],
+["PE","Peru","Lima","34 Mio.","Spanisch, Quechua, Aymara","Sol","Präsidentin Keiko Fujimori","Die Präsidentin selbst","Fujimoris rechte Partei Fuerza Popular stellt die Präsidentin, der Kongress ist zersplittert.","Machu Picchu wurde im 15. Jahrhundert von den Inka erbaut.","Heimat von über 3.000 Kartoffelsorten."],
+["CO","Kolumbien","Bogotá","53 Mio.","Spanisch","Peso","Präsident Abelardo de la Espriella","Der Präsident selbst","Rechtsgerichteter Präsident seit August 2026, mit harter Linie gegen bewaffnete Gruppen.","Unabhängigkeitskampf unter Simón Bolívar, 1819 entscheidender Sieg.","Land mit den meisten Vogelarten der Welt."],
+["MN","Mongolei","Ulaanbaatar","3,5 Mio.","Mongolisch","Tögrög","Präsident Uchnaagiin Chürelsüch","Ministerpräsident Nyam-Osoryn Uchral","Die Mongolische Volkspartei dominiert.","Dschingis Khan gründete 1206 das Mongolische Reich.","Am dünnsten besiedelter souveräner Staat der Welt."],
+["KZ","Kasachstan","Astana","20 Mio.","Kasachisch, Russisch","Tenge","Präsident Qassym-Schomart Toqajew","Ministerpräsident Oljas Bektenow","Präsidialsystem, die Partei Amanat dominiert.","Erklärte 1991 als letzte Sowjetrepublik die Unabhängigkeit.","Größtes Binnenland der Welt; hier liegt der Weltraumbahnhof Baikonur."]
+];
+const flag=c=>String.fromCodePoint(...[...c].map(x=>0x1F1E6+x.charCodeAt(0)-65));
+const NEAR={DE:["Belgien","Österreich","Niederlande","Polen","Tschechien","Dänemark"],AT:["Lettland","Schweiz","Ungarn","Slowenien","Slowakei","Tschechien"],CH:["Dänemark","Österreich","Liechtenstein","Frankreich"],FR:["Niederlande","Italien","Belgien","Luxemburg","Spanien"],GB:["Irland","Island","Norwegen","Neuseeland","Australien"],IE:["Italien","Elfenbeinküste","Vereinigtes Königreich","Island"],NL:["Luxemburg","Frankreich","Belgien","Deutschland"],BE:["Deutschland","Niederlande","Luxemburg","Frankreich"],ES:["Portugal","Andorra","Frankreich","Italien"],PT:["Spanien","Marokko","Andorra","Italien"],IT:["Irland","Mexiko","Ungarn","Frankreich","San Marino","Malta"],GR:["Zypern","Uruguay","Albanien","Nordmazedonien","Bulgarien","Türkei"],PL:["Indonesien","Monaco","Tschechien","Slowakei","Litauen"],CZ:["Slowakei","Polen","Philippinen","Österreich"],HU:["Italien","Bulgarien","Slowakei","Rumänien","Österreich"],DK:["Norwegen","Schweden","Finnland","Schweiz"],SE:["Norwegen","Finnland","Dänemark","Island"],NO:["Schweden","Dänemark","Island","Finnland"],FI:["Schweden","Estland","Island","Norwegen"],IS:["Norwegen","Irland","Dänemark","Färöer"],UA:["Belarus","Moldau","Rumänien","Polen"],RU:["Belarus","Ukraine","Kasachstan","Slowenien","Serbien"],TR:["Tunesien","Griechenland","Syrien","Aserbaidschan","Georgien"],IL:["Libanon","Jordanien","Syrien","Zypern"],IR:["Irak","Afghanistan","Turkmenistan","Tadschikistan"],SA:["Jemen","Oman","Vereinigte Arabische Emirate","Jordanien","Irak"],EG:["Libyen","Sudan","Jemen","Syrien","Irak"],MA:["Algerien","Tunesien","Mauretanien","Libyen"],NG:["Niger","Kamerun","Benin","Tschad","Ghana"],KE:["Tansania","Uganda","Äthiopien","Somalia","Südsudan"],ET:["Eritrea","Somalia","Sudan","Kenia","Ghana"],ZA:["Namibia","Botswana","Simbabwe","Mosambik","Lesotho"],IN:["Pakistan","Bangladesch","Nepal","Sri Lanka","Niger"],PK:["Indien","Afghanistan","Iran","Bangladesch","Turkmenistan"],CN:["Vietnam","Mongolei","Nordkorea","Kirgisistan","Taiwan"],JP:["Südkorea","Bangladesch","Palau","Nordkorea","Taiwan"],KR:["Nordkorea","Japan","Taiwan","China"],ID:["Monaco","Polen","Malaysia","Singapur","Philippinen","Papua-Neuguinea"],TH:["Kambodscha","Laos","Myanmar","Costa Rica","Malaysia"],VN:["China","Laos","Kambodscha","Thailand"],PH:["Indonesien","Malaysia","Taiwan","Tschechien"],AU:["Neuseeland","Papua-Neuguinea","Fidschi","Indonesien"],NZ:["Australien","Fidschi","Samoa","Tonga"],CA:["USA","Peru","Mexiko","Island"],US:["Kanada","Mexiko","Liberia","Kuba"],MX:["Guatemala","Italien","USA","Belize","Honduras"],CU:["Jamaika","Dominikanische Republik","Haiti","Bahamas","Puerto Rico"],BR:["Argentinien","Kolumbien","Venezuela","Peru","Bolivien","Paraguay"],AR:["Uruguay","Chile","Paraguay","Bolivien"],CL:["Argentinien","Peru","Bolivien","Uruguay"],PE:["Ecuador","Bolivien","Kolumbien","Chile","Kanada"],CO:["Venezuela","Ecuador","Panama","Peru"],MN:["China","Kasachstan","Russland","Kirgisistan"],KZ:["Usbekistan","Kirgisistan","Turkmenistan","Mongolei","Russland"]};
+const ALIAS={GB:["Großbritannien","England","UK","Britannien","United Kingdom","Vereinigtes Koenigreich"],US:["Vereinigte Staaten","Amerika","USA","US","Vereinigte Staaten von Amerika","United States"],CZ:["Tschechische Republik","Tschechei","Czechia"],NL:["Holland"],KR:["Korea","Republik Korea"],IR:["Persien"],CN:["Volksrepublik China"],RU:["Russische Föderation"],ZA:["Südafrika"],SA:["Saudiarabien","Saudi Arabien"],DE:["BRD"],CH:["Schweizerische Eidgenossenschaft"],AU:["Australia"],NZ:["New Zealand"],IS:["Iceland"],MN:["Mongolia"],KZ:["Kasachstan","Kazakhstan"],PH:["Philippinen","Phillipinen"],EG:["Aegypten"],ET:["Aethiopien"]};
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/ae/g,'a').replace(/oe/g,'o').replace(/ue/g,'u').replace(/[^a-z]/g,'');
+const lev=(a,b)=>{const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+function matches(input,c){const x=norm(input);if(!x)return false;return [c[1],...(ALIAS[c[0]]||[])].map(norm).some(n=>{if(n===x)return true;const tol=n.length>=9?2:n.length>=5?1:0;return lev(n,x)<=tol})}
+const L={mode:store.get('landMode','flag'),cur:null,recent:[],right:0,helped:0,total:0,run:0,best:store.get('landBest',0),world:null,mapReady:null};
+const lb=$('landBox');
+function loadMap(){
+  if(L.mapReady)return L.mapReady;
+  L.mapReady=new Promise((res,rej)=>{
+    window.jsVectorMap={addMap:(n,m)=>{L.world=m;res(m)}};
+    const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsvectormap@1.5.3/dist/maps/world.js';
+    s.onerror=()=>rej();document.body.appendChild(s);setTimeout(()=>rej(),15000);
+  });
+  return L.mapReady;
+}
+function nextLand(){
+  let i;do{i=Math.floor(Math.random()*C.length)}while(L.recent.includes(i));
+  L.recent.push(i);if(L.recent.length>20)L.recent.shift();
+  const c=C[i],pool=(NEAR[c[0]]||[]).filter(n=>n!==c[1]).sort(()=>Math.random()-.5).slice(0,3);
+  while(pool.length<3){const n=C[Math.floor(Math.random()*C.length)][1];if(n!==c[1]&&!pool.includes(n))pool.push(n)}
+  L.cur={i,opts:[c[1],...pool].sort(()=>Math.random()-.5),phase:'type'};renderLand();
+}
+function statsHTML(){return `<span>Gewusst<b>${L.right}</b></span><span>Mit Hilfe<b>${L.helped}</b></span><span>Serie<b>${L.run}</b></span><span>Rekord<b>${L.best}</b></span>`}
+function profile(c){
+  const rows=[["Hauptstadt",c[2]],["Einwohner",c[3]],["Sprache",c[4]],["Währung",c[5]],["Staatsoberhaupt",c[6]],["Regierungschef",c[7]],["Politische Lage",c[8]],["Geschichte",c[9]],["Kurios",c[10]]];
+  return `<div class="prof"><h3><span class="pf">${flag(c[0])}</span>${esc(c[1])}</h3><dl>${rows.map(r=>`<dt>${r[0]}</dt><dd>${esc(r[1])}</dd>`).join('')}</dl><p class="src">Ämter: Stand 7. Dezember 2026. Zahlen gerundet.</p></div>`;
+}
+function renderLand(){
+  const k=L.cur,c=C[k.i];
+  const stage=L.mode==='flag'?`<div class="bigflag" aria-label="Flagge">${flag(c[0])}</div>`:`<div class="map" id="map"><p class="sub center">Karte wird geladen …</p></div>`;
+  lb.innerHTML=`<div class="seg" role="tablist"><button class="segb${L.mode==='flag'?' act':''}" data-m="flag">Flaggen</button><button class="segb${L.mode==='map'?' act':''}" data-m="map">Karte</button></div>
+  <div class="stats" id="lStats">${statsHTML()}</div>
+  <p class="q">${L.mode==='flag'?'Zu welchem Land gehört diese Flagge?':'Welches Land ist markiert?'}</p>${stage}
+  <form id="lForm" class="lform" autocomplete="off"><input id="lIn" type="text" placeholder="Land eintippen" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Land"><button class="btn" type="submit">Prüfen</button></form>
+  <button class="link" id="lSkip" type="button">Weiß ich nicht, zeig mir Möglichkeiten</button>
+  <div id="lOpts"></div><div id="profBox"></div>`;
+  if(L.mode==='map')drawMap(c[0]);
+}
+function drawMap(code){
+  loadMap().then(w=>{
+    const m=$('map');if(!m)return;
+    const paths=w.paths||{};
+    if(!paths[code]){m.innerHTML='<p class="sub center">Dieses Land fehlt in der Karte.</p>';return}
+    m.innerHTML=`<svg viewBox="0 0 900 440" preserveAspectRatio="xMidYMid meet">${Object.keys(paths).map(k=>`<path d="${esc(typeof paths[k]==='string'?paths[k]:paths[k].path||'')}" class="${k===code?'tgt':'land'}"/>`).join('')}<circle id="ring" r="0" fill="none"/></svg>`;
+    const svg=m.firstChild,t=svg.querySelector('.tgt'),bb=t.getBBox();
+    const cx=bb.x+bb.width/2,cy=bb.y+bb.height/2;
+    let wv=Math.max(bb.width*3.2,bb.height*3.2*4/3,110),hv=wv*.75;
+    svg.setAttribute('viewBox',`${cx-wv/2} ${cy-hv/2} ${wv} ${hv}`);
+    const ring=svg.querySelector('#ring');ring.setAttribute('cx',cx);ring.setAttribute('cy',cy);ring.setAttribute('r',Math.max(bb.width,bb.height)/2+wv*.04);
+  }).catch(()=>{const m=$('map');if(m)m.innerHTML='<p class="sub center">Die Karte konnte nicht geladen werden. Probier die Flaggen.</p>'});
+}
+function finish(ok,typed){
+  const k=L.cur,c=C[k.i];k.phase='done';L.total++;
+  if(ok&&typed){L.right++;L.run++;if(L.run>L.best){L.best=L.run;store.set('landBest',L.best)}}
+  else{if(ok)L.helped++;L.run=0}
+  $('lStats').innerHTML=statsHTML();
+  const f=$('lForm');if(f){f.querySelectorAll('input,button').forEach(x=>x.disabled=true)}
+  const sk=$('lSkip');if(sk)sk.hidden=true;
+  const msg=ok?(typed?'Richtig!':'Richtig, mit Hilfe.'):'Leider falsch. Gesucht war '+esc(c[1])+'.';
+  $('profBox').innerHTML=`<p class="msg" style="color:var(${ok?'--good':'--bad'})">${msg}</p>${profile(c)}<div class="center" style="margin-top:14px"><button class="btn" id="lNext">Nächstes Land</button></div>`;
+  $('profBox').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function showOpts(note){
+  const k=L.cur;k.phase='opts';
+  const f=$('lForm');if(f){f.querySelectorAll('input,button').forEach(x=>x.disabled=true)}
+  $('lSkip').hidden=true;
+  $('lOpts').innerHTML=`<p class="msg" style="color:var(--bad)">${note}</p><div class="opts">${k.opts.map(n=>`<button class="opt lopt" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>`;
+}
+lb.addEventListener('submit',e=>{
+  e.preventDefault();if(L.cur.phase!=='type')return;
+  const v=$('lIn').value.trim();if(!v)return;$('lIn').blur();
+  if(matches(v,C[L.cur.i])){$('lIn').classList.add('ok');finish(true,true)}
+  else{$('lIn').classList.add('no');showOpts('„'+esc(v)+'“ stimmt nicht. Eine dieser vier ist es:')}
+});
+lb.addEventListener('click',e=>{
+  const s=e.target.closest('.segb');
+  if(s){L.mode=s.dataset.m;store.set('landMode',L.mode);nextLand();return}
+  if(e.target.id==='lNext'){nextLand();$('laender').scrollIntoView({behavior:'smooth'});return}
+  if(e.target.id==='lSkip'&&L.cur.phase==='type'){showOpts('Eine dieser vier ist es:');return}
+  const b=e.target.closest('.lopt');if(!b||L.cur.phase!=='opts')return;
+  const c=C[L.cur.i],ok=b.dataset.n===c[1];
+  lb.querySelectorAll('.lopt').forEach(x=>{x.disabled=true;if(x.dataset.n===c[1])x.classList.add('right')});
+  if(!ok)b.classList.add('wrong');
+  finish(ok,false);
+});
+nextLand();
+
+/* Tabs */
+const TABS=['heute','quiz','merkfeld','laender','mathe'];
+function show(t){
+  if(!TABS.includes(t))t='heute';
+  TABS.forEach(k=>{$('t-'+k).hidden=k!==t});
+  document.querySelectorAll('.tabbar a').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+  document.querySelectorAll('.tabbar a').forEach(a=>a.setAttribute('aria-current',a.dataset.t===t?'page':'false'));
+  const f=$('t-'+t).querySelector('iframe');if(f&&!f.src)f.src=f.dataset.src;
+  document.body.classList.toggle('framed',!!f);
+  store.set('tab',t);window.scrollTo(0,0);
+}
+document.querySelector('.tabbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();try{history.replaceState(null,'','#'+a.dataset.t)}catch(_){location.hash=a.dataset.t}show(a.dataset.t)});
+window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
+show(location.hash.slice(1)||store.get('tab','heute'));
+}
+</script>
+</body>
+</html>

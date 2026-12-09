@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merkfeld</title>
+<meta name="claude:search" content="Merkfeld ist ein visuelles Gedächtnisspiel für das Handy. Auf einem Raster leuchten kurz einige Felder auf, die man sich merkt und danach antippt; mit jedem Level werden es mehr Felder und das Raster wächst. Kräftiger Korallen-Hintergrund, helle Kacheln, Rekorde werden lokal gespeichert. Ähnlich einem Pattern- oder Visual-Memory-Test.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday game, quick daily ritual, confident and playful
+   IDEA a signal-lamp board: a panel of square lamps that flash a pattern you repeat
+   PICTURE the board itself, large and square, filling the phone width
+   COLOUR coral ground, deep ink tiles, white lit lamps, mint for correct, near-black for misses
+   TYPE Archivo 900 for level number and title, Archivo 500 text
+   LAYOUT phone: title+stats row, board, prompt, records below; wide: board left, records right */
+:root{color-scheme:light dark;--bg:light-dark(#ff5a36,#2a0d07);--ink:light-dark(#2a0d07,#ffe9e2);--tile:light-dark(#c63a1c,#4a1a10);--tileEdge:light-dark(#a82e14,#5e2416);--lit:#fff8f2;--ok:#9df2c8;--bad:light-dark(#1d0602,#000);--card:light-dark(#ff7a5c,#3a140b);--mute:light-dark(#5a1d0e,#e6a998)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1040px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:20px}
+@media(min-width:820px){.wrap{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;padding-top:40px}}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-weight:900;font-size:clamp(32px,8vw,48px);line-height:1.05;letter-spacing:-.02em;margin:0}
+.stats{display:flex;gap:18px}
+.stat{text-align:right}
+.stat b{display:block;font-weight:900;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:13px;color:var(--mute)}
+.lives{display:flex;gap:6px;justify-content:flex-end;height:28px;align-items:center}
+.lives i{width:16px;height:16px;border-radius:50%;background:var(--lit);box-shadow:0 0 0 2px var(--tileEdge)}
+.lives i.off{background:transparent}
+.boardBox{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.board{position:absolute;inset:0;display:grid;gap:var(--g,8px)}
+.t{border:0;padding:0;border-radius:14%;background:var(--tile);box-shadow:inset 0 -4px 0 var(--tileEdge);cursor:pointer;transition:background .18s,transform .12s,box-shadow .18s}
+.t:focus-visible{outline:3px solid var(--lit);outline-offset:2px}
+.t.lit{background:var(--lit);box-shadow:0 0 22px 2px color-mix(in srgb,var(--lit) 60%,transparent),inset 0 -4px 0 #f0d9cc}
+.t.ok{background:var(--ok);box-shadow:inset 0 -4px 0 #6fd3a5}
+.t.bad{background:var(--bad);box-shadow:none;transform:scale(.92)}
+.t.miss{background:color-mix(in srgb,var(--lit) 45%,var(--tile));box-shadow:inset 0 0 0 3px var(--lit)}
+.board.flash .t{transform:scale(.97)}
+.prompt{text-align:center;font-weight:700;font-size:17px;min-height:26px;margin:12px 0 0}
+.cover{position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:14px;text-align:center;background:color-mix(in srgb,var(--bg) 82%,transparent);border-radius:18px;padding:20px}
+.cover[hidden]{display:none}
+.cover .big{font-weight:900;font-size:clamp(48px,16vw,88px);line-height:1}
+.cover p{margin:0;max-width:30ch}
+button.go{font:inherit;font-weight:900;font-size:18px;border:0;border-radius:999px;padding:14px 30px;min-height:52px;background:var(--ink);color:var(--bg);cursor:pointer}
+button.go:active{transform:scale(.97)}
+button.go:focus-visible{outline:3px solid var(--lit);outline-offset:3px}
+aside{display:grid;gap:16px}
+.panel{background:var(--card);border-radius:18px;padding:18px}
+.panel h2{font-size:18px;font-weight:900;margin:0 0 10px;letter-spacing:-.01em}
+.recs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.recs div b{display:block;font-weight:900;font-size:clamp(28px,7vw,40px);line-height:1.05;font-variant-numeric:tabular-nums}
+.recs div span{font-size:13px;color:var(--mute)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:90px;margin-top:6px}
+.spark div{flex:1;background:var(--ink);border-radius:4px 4px 0 0;opacity:.85;position:relative}
+.spark div.today{background:var(--lit);opacity:1}
+.spark:empty::before{content:"Noch keine Runden gespielt.";font-size:14px;color:var(--mute);align-self:center}
+ul.log{list-style:none;margin:0;padding:0;font-size:15px}
+ul.log li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 18%,transparent)}
+ul.log li:first-child{border-top:0}
+ul.log li b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.how{font-size:15px;margin:0}
+.small{font-size:13px;color:var(--mute);margin:8px 0 0}
+.reset{font:inherit;font-size:14px;background:none;border:0;color:var(--mute);text-decoration:underline;padding:10px 0;min-height:44px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.t{transition:none}.board.flash .t{transform:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <main>
+    <header>
+      <h1>Merkfeld</h1>
+      <div class="stats">
+        <div class="stat"><b id="lvl">1</b><span>Level</span></div>
+        <div class="stat"><div class="lives" id="lives"></div><span>Leben</span></div>
+      </div>
+    </header>
+    <div style="height:16px"></div>
+    <div class="boardBox">
+      <div class="board" id="board"></div>
+      <div class="cover" id="cover">
+        <div class="big" id="coverBig">Bereit?</div>
+        <p id="coverText">Felder leuchten kurz auf. Merk sie dir und tippe sie danach an.</p>
+        <button class="go" id="go" type="button">Spiel starten</button>
+      </div>
+    </div>
+    <p class="prompt" id="prompt" aria-live="polite"></p>
+  </main>
+  <aside>
+    <section class="panel">
+      <h2>Deine Rekorde</h2>
+      <div class="recs">
+        <div><b id="rBest">0</b><span>Bestes Level</span></div>
+        <div><b id="rToday">0</b><span>Heute</span></div>
+        <div><b id="rAvg">0</b><span>Schnitt (10)</span></div>
+      </div>
+      <div class="spark" id="spark" aria-label="Beste Level der letzten 14 Tage"></div>
+      <p class="small">Beste Level der letzten 14 Tage, heute hell.</p>
+    </section>
+    <section class="panel">
+      <h2>Letzte Runden</h2>
+      <ul class="log" id="log"></ul>
+    </section>
+    <section class="panel">
+      <h2>So geht's</h2>
+      <p class="how">Level 1 zeigt 3 Felder, jedes Level eins mehr. Das Raster wächst mit. Drei Fehltipps in einem Level kosten ein Leben, und das Level startet neu. Nach drei verlorenen Leben ist die Runde vorbei.</p>
+      <button class="reset" id="reset" type="button">Rekorde löschen</button>
+    </section>
+  </aside>
+</div>
+<script>
+{
+const KEY='merkfeld.v1';
+const $=id=>document.getElementById(id);
+const board=$('board'),cover=$('cover'),prompt=$('prompt');
+let store={runs:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.runs))store=s}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const dayKey=d=>{d=new Date(d);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+let st={level:1,lives:3,phase:'idle',targets:[],hit:[],miss:0};
+const sizeFor=l=>l<=2?3:l<=4?4:l<=7?5:l<=11?6:l<=16?7:8;
+const countFor=l=>l+2;
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+function drawLives(){$('lives').innerHTML=[0,1,2].map(i=>`<i class="${i<st.lives?'':'off'}"></i>`).join('');$('lvl').textContent=st.level}
+
+function build(){
+  const n=sizeFor(st.level);
+  board.style.gridTemplateColumns=`repeat(${n},minmax(0,1fr))`;
+  board.style.setProperty('--g',(n>6?5:n>4?7:10)+'px');
+  board.innerHTML=Array.from({length:n*n},(_,i)=>`<button class="t" type="button" data-i="${i}" aria-label="Feld ${i+1}"></button>`).join('');
+  const pool=[...Array(n*n).keys()];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  st.targets=pool.slice(0,countFor(st.level));st.hit=[];st.miss=0;
+}
+const tile=i=>board.children[i];
+
+async function playLevel(){
+  build();drawLives();cover.hidden=true;
+  st.phase='show';prompt.textContent=`Merk dir ${st.targets.length} Felder`;
+  await sleep(600);
+  st.targets.forEach(i=>tile(i).classList.add('lit'));
+  await sleep(900+st.targets.length*60);
+  st.targets.forEach(i=>tile(i).classList.remove('lit'));
+  await sleep(200);
+  st.phase='input';prompt.textContent='Jetzt antippen';
+}
+
+async function tap(i){
+  if(st.phase!=='input')return;
+  const el=tile(i);if(!el||el.classList.contains('ok')||el.classList.contains('bad'))return;
+  if(st.targets.includes(i)){
+    el.classList.add('ok');st.hit.push(i);
+    prompt.textContent=`${st.hit.length} von ${st.targets.length}`;
+    if(st.hit.length===st.targets.length){
+      st.phase='wait';board.classList.add('flash');prompt.textContent='Richtig!';
+      await sleep(550);board.classList.remove('flash');
+      st.level++;playLevel();
+    }
+  }else{
+    el.classList.add('bad');st.miss++;
+    if(st.miss>=3){
+      st.phase='wait';st.lives--;drawLives();
+      st.targets.filter(t=>!st.hit.includes(t)).forEach(t=>tile(t).classList.add('miss'));
+      prompt.textContent=st.lives>0?'Leben verloren. Neues Muster, gleiches Level.':'Runde vorbei';
+      await sleep(1500);
+      st.lives>0?playLevel():gameOver();
+    }else prompt.textContent=`Daneben (${st.miss} von 3)`;
+  }
+}
+
+function gameOver(){
+  st.phase='idle';
+  const reached=st.level;
+  const prevBest=store.runs.reduce((m,r)=>Math.max(m,r.level),0);
+  store.runs.push({level:reached,at:Date.now()});
+  if(store.runs.length>500)store.runs=store.runs.slice(-500);
+  save();renderStats();
+  $('coverBig').textContent='Level '+reached;
+  $('coverText').textContent=reached>prevBest&&prevBest>0?'Neuer Rekord!':reached>prevBest?'Erster Rekord gesetzt.':`Dein Rekord: Level ${prevBest}`;
+  $('go').textContent='Nochmal';cover.hidden=false;prompt.textContent='';
+}
+
+function renderStats(){
+  const runs=store.runs,today=dayKey(Date.now());
+  $('rBest').textContent=runs.reduce((m,r)=>Math.max(m,r.level),0);
+  $('rToday').textContent=runs.filter(r=>dayKey(r.at)===today).reduce((m,r)=>Math.max(m,r.level),0);
+  const last=runs.slice(-10);
+  $('rAvg').textContent=last.length?(last.reduce((a,r)=>a+r.level,0)/last.length).toFixed(1).replace('.',','):'0';
+  const days=[];for(let k=13;k>=0;k--){const d=new Date();d.setDate(d.getDate()-k);days.push(dayKey(d))}
+  const best=days.map(d=>runs.filter(r=>dayKey(r.at)===d).reduce((m,r)=>Math.max(m,r.level),0));
+  const max=Math.max(...best,1);
+  $('spark').innerHTML=runs.length?best.map((v,i)=>`<div class="${days[i]===today?'today':''}" style="height:${v?Math.max(6,v/max*100):2}%" title="${days[i]}: ${v||'–'}"></div>`).join(''):'';
+  $('log').innerHTML=runs.length?runs.slice(-6).reverse().map(r=>{const d=new Date(r.at);return `<li><span>${d.toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'})}, ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}</span><b>Level ${r.level}</b></li>`}).join(''):'<li><span>Noch keine Runden. Spiel eine, um loszulegen.</span></li>';
+}
+
+board.addEventListener('pointerdown',e=>{const b=e.target.closest('.t');if(b){e.preventDefault();tap(+b.dataset.i)}});
+board.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('t')){e.preventDefault();tap(+e.target.dataset.i)}});
+$('go').addEventListener('click',()=>{st={level:1,lives:3,phase:'idle',targets:[],hit:[],miss:0};playLevel()});
+let armed=false;
+$('reset').addEventListener('click',e=>{if(!armed){armed=true;e.target.textContent='Wirklich löschen? Nochmal tippen';setTimeout(()=>{armed=false;e.target.textContent='Rekorde löschen'},3000);return}store={runs:[]};save();renderStats();armed=false;e.target.textContent='Gelöscht'});
+
+/* Startbild: ein Beispielmuster unter dem Startknopf */
+build();drawLives();st.targets.forEach(i=>tile(i).classList.add('lit'));
+renderStats();
+}
+</script>
+</body>
+</html>

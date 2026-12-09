@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Mathe-Trainer</title>
+<meta name="claude:search" content="Ein Mathe-Trainer fürs Handy mit Karteikarten zu Analysis 1 und 2, Linearer Algebra 1 und 2 und Beweismethoden: Definitionen, Sätze, Übungsaufgaben mit aufdeckbarer Lösung und Wiederholung nach Lernstand. Ein Wissensnetz zeigt gemerkte Begriffe als Graph mit erklärten Zusammenhängen. Dazu täglich ein Knobelrätsel auf Olympiade-Niveau. Karopapier-Optik in Weiß und Ultramarin.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<style>
+/* VOICE: ruhig und genau, wie ein gutes Übungsblatt; ermutigt, ohne zu schwatzen
+   IDEA: der Karoblock aus der Vorlesung: jede Aufgabe ein Zettel, Lösung zum Umblättern
+   PICTURE: das Rätsel des Tages als großer Karozettel ganz oben, Formeln groß gesetzt
+   COLOUR and TYPE: Weiß, Tinte, Ultramarin wie die Hülle; Spectral für Titel, Inter für Text
+   LAYOUT: eine Spalte bis 680px, Segmentwahl oben, Daumen-Knöpfe unter der Karte */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eceaf2);--mute:light-dark(#5d5a66,#a3a1b3);--line:light-dark(#e3e1ea,#262838);--acc:light-dark(#1d2bd8,#8f99ff);--card:light-dark(#f4f4fa,#161828);--grid:light-dark(#dfe3fb,#1f2340);--good:light-dark(#0b7a3e,#5fd394);--mid:light-dark(#a35a00,#ffc46b);--bad:light-dark(#b3261e,#ff8a80);--c1:light-dark(#1d2bd8,#8f99ff);--c2:light-dark(#00838f,#4dd0d9);--c3:light-dark(#c25e00,#ffab5c);--c4:light-dark(#9c27b0,#e48af5);--c5:light-dark(#3d3a46,#c9c6d4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:680px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) max(4vw,16px) 40px}
+.mast{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;border-bottom:3px double var(--ink);padding-bottom:10px}
+h1{font-size:clamp(34px,8vw,46px)}
+.date{color:var(--mute);font-size:15px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:16px 0 20px}
+.seg button{min-height:44px;border:0;border-radius:10px;background:none;color:var(--mute);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:0 2px}
+.seg button.on{background:var(--bg);color:var(--acc);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+button:focus-visible,.chip:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.paper{position:relative;border:1px solid var(--line);border-radius:6px 6px 16px 6px;padding:22px 20px 20px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:20px 20px;background-position:-1px -1px;box-shadow:0 1px 0 var(--line),0 8px 24px -16px rgba(20,17,60,.35)}
+.paper::before{content:"";position:absolute;left:0;right:0;top:0;height:8px;border-radius:6px 6px 0 0;background:var(--acc)}
+.kick{display:flex;gap:8px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:14px;margin-bottom:8px}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--acc);color:var(--bg);font-weight:600;font-size:13px}
+.tag.s{background:var(--good)}.tag.a{background:var(--mid)}
+.paper h2{font-size:clamp(25px,6vw,32px);margin-bottom:12px}
+.txt{font-size:17px}.txt p{margin:0 0 .7em}.txt p:last-child{margin-bottom:0}.txt ul{margin:0 0 .7em;padding-left:1.2em}
+.katex{font-size:1.06em}.katex-display{overflow-x:auto;overflow-y:hidden;padding:4px 0;margin:.5em 0}
+.fold{margin-top:16px;border-top:1px dashed var(--mute);padding-top:14px}
+.fold h3{font-size:19px;margin-bottom:6px;color:var(--acc)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.btn{flex:1 1 140px;min-height:48px;border-radius:12px;border:1.5px solid var(--acc);background:var(--bg);color:var(--acc);font:600 16px Inter,system-ui,sans-serif;padding:8px 12px;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--bg)}
+.btn.g{border-color:var(--good);color:var(--good)}.btn.m{border-color:var(--mid);color:var(--mid)}.btn.b{border-color:var(--bad);color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:default}
+.note{color:var(--mute);font-size:14px;margin:10px 0 0}
+.stats{display:flex;gap:18px;flex-wrap:wrap;margin:14px 0 4px;color:var(--mute);font-size:14px}.stats b{color:var(--ink);font-size:20px;font-family:Spectral,Georgia,serif;margin-right:4px}
+.sec{margin-top:28px}.sec>h2{font-size:24px;margin-bottom:10px}
+.arch{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.arch li{border-bottom:1px solid var(--line)}
+.arch button{width:100%;display:flex;justify-content:space-between;gap:10px;min-height:48px;background:none;border:0;color:var(--ink);font:16px Inter,system-ui,sans-serif;text-align:left;cursor:pointer;padding:8px 2px}
+.arch small{color:var(--mute);white-space:nowrap}
+.lbl{font-weight:600;font-size:14px;color:var(--mute);margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:8px 14px;border-radius:99px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.chip.on{border-color:var(--acc);background:var(--acc);color:var(--bg)}
+.bar{height:10px;border-radius:99px;background:var(--card);overflow:hidden;display:flex;margin:8px 0 6px}
+.bar i{display:block;height:100%}
+.mod{padding:14px 0;border-bottom:1px solid var(--line)}
+.mod h3{font-size:21px}
+.leg{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.leg span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;background:var(--c)}
+.topics{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.prog{height:4px;background:var(--card);border-radius:99px;margin:0 0 14px;overflow:hidden}.prog i{display:block;height:100%;background:var(--acc);transition:width .3s}
+.done{text-align:center;padding:30px 10px}
+.paper.flip{animation:in .28s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.paper.flip{animation:none}.prog i{transition:none}}
+.pin{min-height:40px;padding:6px 14px;border-radius:99px;border:1.5px dashed var(--acc);background:var(--bg);color:var(--acc);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.pin.on{border-style:solid;background:var(--acc);color:var(--bg)}
+.pinrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+.src{font-size:13px;color:var(--mute);margin:10px 0 0}
+.tag.v{background:var(--c5)}
+.meth{margin-top:14px}.mrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:6px 0;border-top:1px solid var(--line)}
+.nethead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}.nethead h2{font-size:26px}
+.netbox{position:relative;height:min(62vh,520px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background-color:var(--bg);background-image:radial-gradient(var(--grid) 1.2px,transparent 1.3px);background-size:20px 20px}
+#net{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.lk{stroke:var(--mute);stroke-opacity:.45;stroke-width:1.6}.lk.soft{stroke-dasharray:4 4;stroke-opacity:.35}.lk.hot{stroke:var(--acc);stroke-opacity:.9;stroke-width:2.6}
+.nd{cursor:pointer}.nd .hit{fill:transparent;stroke:none}.nd circle:not(.hit):not(.ring){stroke-width:2.5;fill:var(--bg)}
+.nd.b circle:not(.hit):not(.ring),.nd.g circle:not(.hit):not(.ring){stroke-dasharray:3 2}
+.nd .ring{fill:none;stroke:var(--acc);stroke-width:2.5}
+.nd text{font:600 var(--fs,12px) Inter,system-ui,sans-serif;fill:var(--ink);text-anchor:middle;paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.nd.b text,.nd.g text{fill:var(--mute);font-weight:400}
+.nd.dim{opacity:.42}.nd:focus-visible .hit{stroke:var(--acc);stroke-width:3}
+.zoom{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 20px Inter,system-ui,sans-serif;cursor:pointer}
+.leg .ghostleg::before{background:none;border:1.5px dashed var(--mute)}
+#detail{margin-top:16px}
+details.ans{margin-top:12px;border-top:1px dashed var(--mute);padding-top:10px}details.ans summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:32px}
+textarea{width:100%;font:16px/1.4 Inter,system-ui,sans-serif;border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);color:var(--ink);resize:vertical}
+textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
+.rel{list-style:none;margin:0;padding:0}.rel li{border-top:1px solid var(--line);padding:10px 0}
+.rel p{margin:4px 0 0;font-size:15px}
+.relt{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:none;border:0;padding:4px 0;min-height:36px;color:var(--ink);font:600 16px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+.relt i{width:10px;height:10px;border-radius:50%;flex:none}.relt small{font-weight:400;color:var(--mute);font-size:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.mini{background:none;border:0;color:var(--acc);font:600 14px Inter,system-ui,sans-serif;cursor:pointer;padding:10px 0;min-height:44px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast"><h1>Mathe</h1><span class="date" id="date"></span></div>
+  <div class="seg" role="tablist" aria-label="Bereich">
+    <button data-v="raetsel" role="tab">Rätsel</button>
+    <button data-v="abfrage" role="tab">Abfrage</button>
+    <button data-v="netz" role="tab">Netz</button>
+    <button data-v="stand" role="tab">Stand</button>
+  </div>
+  <main id="view"><p class="note">Lädt…</p></main>
+</div>
+
+<script type="text/plain" id="data">
+#M a1 | Analysis 1 | Zahlen, Folgen, Reihen, Stetigkeit, Differentialrechnung (Skript Schnaubelt + Tao)
+@D | Grundlagen | Supremum | a1-1 | Skript Ana 1, Def. 1.13
+? Was ist das Supremum einer nach oben beschränkten Menge $M\subseteq\mathbb R$? Gib auch die ε-Charakterisierung an.
+! Das Supremum ist die **kleinste obere Schranke** von $M$.
+
+$s=\sup M$ gilt genau dann, wenn
+- $x\le s$ für alle $x\in M$ (obere Schranke) und
+- für jedes $\varepsilon>0$ ein $x\in M$ existiert mit $x>s-\varepsilon$.
+@D | Grundlagen | Vollständigkeitsaxiom | a1-2 | Skript Ana 1, Def. 1.17
+? Wie lautet das Vollständigkeitsaxiom (Supremumsaxiom) der reellen Zahlen?
+! Jede **nichtleere, nach oben beschränkte** Teilmenge $M\subseteq\mathbb R$ besitzt ein Supremum in $\mathbb R$.
+
+In $\mathbb Q$ gilt das nicht: $\{x\in\mathbb Q: x^2<2\}$ hat kein Supremum in $\mathbb Q$.
+@D | Folgen | Konvergenz einer Folge | a1-3 | Skript Ana 1, Def. 2.2
+? Wann heißt eine Folge $(a_n)$ reeller Zahlen konvergent gegen $a\in\mathbb R$?
+! $$\forall\varepsilon>0\;\exists N\in\mathbb N\;\forall n\ge N:\;|a_n-a|<\varepsilon.$$
+Man schreibt $\lim_{n\to\infty}a_n=a$. Der Grenzwert ist eindeutig.
+@D | Folgen | Cauchy-Folge | a1-4 | Skript Ana 1, Def. 2.26
+? Wann heißt $(a_n)$ eine Cauchy-Folge?
+! $$\forall\varepsilon>0\;\exists N\;\forall m,n\ge N:\;|a_n-a_m|<\varepsilon.$$
+Die Folgenglieder kommen sich also beliebig nahe, ohne dass ein Grenzwert genannt wird.
+@D | Folgen | Häufungspunkt einer Folge | a1-5 | Skript Ana 1, Def. 2.19, Satz 2.20
+? Wann heißt $a$ Häufungspunkt der Folge $(a_n)$? Nenne zwei äquivalente Formulierungen.
+! - Es gibt eine Teilfolge $(a_{n_k})$ mit $a_{n_k}\to a$.
+- Für jedes $\varepsilon>0$ gilt $|a_n-a|<\varepsilon$ für **unendlich viele** $n$.
+
+Beispiel: $(-1)^n$ hat die Häufungspunkte $1$ und $-1$, konvergiert aber nicht.
+@D | Folgen | Limes superior | a1-6 | Skript Ana 1, (2.7), Thm. 2.24 b)
+? Definiere $\limsup_{n\to\infty}a_n$ für eine beschränkte Folge.
+! $$\limsup_{n\to\infty}a_n=\lim_{n\to\infty}\,\sup_{k\ge n}a_k.$$
+Das ist der **größte Häufungspunkt** der Folge. Die Folge konvergiert genau dann, wenn $\limsup=\liminf$.
+@D | Reihen | Konvergenz einer Reihe | a1-7 | Skript Ana 1, Def. 3.1, 3.10
+? Wann heißt die Reihe $\sum_{k=1}^\infty a_k$ konvergent, wann absolut konvergent?
+! Konvergent, wenn die Folge der Partialsummen $s_n=\sum_{k=1}^n a_k$ konvergiert.
+
+Absolut konvergent, wenn $\sum_{k=1}^\infty |a_k|$ konvergiert. Absolute Konvergenz impliziert Konvergenz.
+@D | Stetigkeit | Stetigkeit (ε-δ) | a1-8 | Skript Ana 1, Def. 4.8, Satz 4.15
+? Wann heißt $f:D\to\mathbb R$ stetig in $x_0\in D$? Gib das ε-δ-Kriterium und das Folgenkriterium an.
+! ε-δ: $$\forall\varepsilon>0\;\exists\delta>0\;\forall x\in D:\;|x-x_0|<\delta\Rightarrow|f(x)-f(x_0)|<\varepsilon.$$
+Folgen: Für jede Folge $x_n\to x_0$ in $D$ gilt $f(x_n)\to f(x_0)$.
+@D | Stetigkeit | Gleichmäßige Stetigkeit | a1-9 | Skript Ana 1, Def. 4.16
+? Wann heißt $f:D\to\mathbb R$ gleichmäßig stetig, und worin liegt der Unterschied zur Stetigkeit?
+! $$\forall\varepsilon>0\;\exists\delta>0\;\forall x,y\in D:\;|x-y|<\delta\Rightarrow|f(x)-f(y)|<\varepsilon.$$
+Das $\delta$ hängt nur von $\varepsilon$ ab, **nicht von der Stelle**. Bei bloßer Stetigkeit darf $\delta$ von $x_0$ abhängen.
+@D | Stetigkeit | Lipschitz-Stetigkeit | a1-10
+? Wann heißt $f$ Lipschitz-stetig?
+! Es gibt ein $L\ge0$ mit $$|f(x)-f(y)|\le L\,|x-y|\quad\text{für alle }x,y\in D.$$
+Lipschitz-stetig ⇒ gleichmäßig stetig ⇒ stetig. Beispiel: $\sqrt x$ ist auf $[0,1]$ gleichmäßig stetig, aber nicht Lipschitz.
+@D | Differenzierbarkeit | Differenzierbarkeit | a1-11 | Skript Ana 1, Def. 5.1
+? Wann heißt $f$ in $x_0$ differenzierbar? Nenne auch die Formulierung mit linearer Approximation.
+! Wenn der Grenzwert $$f'(x_0)=\lim_{h\to0}\frac{f(x_0+h)-f(x_0)}{h}$$ existiert.
+
+Äquivalent: $f(x_0+h)=f(x_0)+c\,h+r(h)$ mit $\frac{r(h)}{h}\to0$; dann ist $c=f'(x_0)$. Differenzierbar ⇒ stetig.
+@D | Funktionenfolgen | Gleichmäßige Konvergenz | a1-12 | Skript Ana 1, Def. 4.38
+? Wann konvergiert eine Funktionenfolge $f_n:D\to\mathbb R$ gleichmäßig gegen $f$?
+! $$\sup_{x\in D}|f_n(x)-f(x)|\xrightarrow{n\to\infty}0,$$
+also $\forall\varepsilon\;\exists N\;\forall n\ge N\;\forall x\in D: |f_n(x)-f(x)|<\varepsilon$. Bei punktweiser Konvergenz darf $N$ von $x$ abhängen.
+@D | Potenzreihen | Konvergenzradius | a1-13 | Skript Ana 1, Def. 3.28, Thm. 3.29
+? Was ist der Konvergenzradius einer Potenzreihe $\sum a_n(x-x_0)^n$?
+! Die Zahl $R\in[0,\infty]$ mit: Die Reihe konvergiert absolut für $|x-x_0|<R$ und divergiert für $|x-x_0|>R$. Auf dem Rand $|x-x_0|=R$ ist alles möglich.
+@D | Potenzreihen | Exponentialfunktion | a1-15 | Skript Ana 1, Abschnitt 3.3, Kor. 3.34
+? Wie ist $\exp$ als Reihe definiert, und welche Funktionalgleichung gilt?
+! $$\exp(x)=\sum_{n=0}^\infty\frac{x^n}{n!},\quad x\in\mathbb R\ (\text{oder }\mathbb C).$$
+Konvergenzradius $\infty$. Funktionalgleichung: $\exp(x+y)=\exp(x)\exp(y)$; außerdem $\exp'=\exp$.
+@D | Grundlagen | Kompaktheit in ℝ | a1-16 | Skript Ana 1, Def. 4.18; Ana 2, Def. 2.41
+? Wann heißt $K\subseteq\mathbb R$ (folgen-)kompakt, und wie charakterisiert man das in $\mathbb R$?
+! Jede Folge in $K$ hat eine Teilfolge, die gegen einen Punkt **in $K$** konvergiert.
+
+In $\mathbb R$ (Heine-Borel): $K$ kompakt ⇔ $K$ abgeschlossen und beschränkt.
+@D | Differenzierbarkeit | Taylorpolynom | a1-17 | Skript Ana 1, Abschnitt 5.3
+? Wie lautet das Taylorpolynom $n$-ten Grades von $f$ im Punkt $x_0$?
+! $$T_n(x)=\sum_{k=0}^n\frac{f^{(k)}(x_0)}{k!}(x-x_0)^k.$$
+Es stimmt mit $f$ in $x_0$ bis zur $n$-ten Ableitung überein.
+@S | Grundlagen | Bernoulli-Ungleichung | a1-18 | Skript Ana 1, Satz 1.8
+? Formuliere die Bernoulli-Ungleichung.
+! Für $x\ge-1$ und $n\in\mathbb N$ gilt $$(1+x)^n\ge1+nx.$$
+Beweis per Induktion: $(1+x)^{n+1}\ge(1+nx)(1+x)=1+(n+1)x+nx^2\ge1+(n+1)x$.
+@S | Folgen | Satz von Bolzano-Weierstraß | a1-19 | Skript Ana 1, Thm. 2.24
+? Was besagt der Satz von Bolzano-Weierstraß?
+! Jede **beschränkte** Folge reeller Zahlen besitzt eine **konvergente Teilfolge** (äquivalent: mindestens einen Häufungspunkt).
+@S | Folgen | Monotone Konvergenz | a1-20 | Skript Ana 1, Thm. 2.14
+? Was gilt für monotone Folgen?
+! Jede monotone und beschränkte Folge konvergiert. Bei wachsender Folge ist der Grenzwert $\sup_n a_n$, bei fallender $\inf_n a_n$.
+@S | Folgen | Cauchy-Kriterium | a1-21 | Skript Ana 1, Thm. 2.27
+? Wie hängen Konvergenz und Cauchy-Eigenschaft in $\mathbb R$ zusammen?
+! In $\mathbb R$ gilt: $(a_n)$ konvergiert ⇔ $(a_n)$ ist eine Cauchy-Folge.
+
+„⇒“ gilt in jedem metrischen Raum, „⇐“ ist die Vollständigkeit von $\mathbb R$ (in $\mathbb Q$ falsch).
+@S | Folgen | Sandwich-Lemma | a1-22 | Skript Ana 1, Satz 2.10
+? Formuliere das Einschließungskriterium (Sandwich-Lemma).
+! Gilt $a_n\le b_n\le c_n$ für fast alle $n$ und $a_n\to L$, $c_n\to L$, so folgt $b_n\to L$.
+@S | Reihen | Leibniz-Kriterium | a1-23 | Skript Ana 1, Satz 3.8
+? Wie lautet das Leibniz-Kriterium?
+! Ist $(a_n)$ eine **monoton fallende Nullfolge**, so konvergiert $\sum_{n=1}^\infty(-1)^n a_n$.
+
+Fehlerabschätzung: $|s-s_n|\le a_{n+1}$.
+@S | Reihen | Quotientenkriterium | a1-24 | Skript Ana 1, Satz 3.14
+? Formuliere das Quotientenkriterium.
+! Gibt es $q<1$ mit $\left|\frac{a_{n+1}}{a_n}\right|\le q$ für fast alle $n$, so konvergiert $\sum a_n$ absolut.
+
+Gilt $\left|\frac{a_{n+1}}{a_n}\right|\ge1$ für fast alle $n$, so divergiert die Reihe. Bei $\lim\left|\frac{a_{n+1}}{a_n}\right|=1$ keine Aussage (z.B. $\sum\frac1n$ und $\sum\frac1{n^2}$).
+@S | Reihen | Wurzelkriterium | a1-25 | Skript Ana 1, Satz 3.16
+? Formuliere das Wurzelkriterium.
+! Ist $\limsup_{n\to\infty}\sqrt[n]{|a_n|}<1$, so konvergiert $\sum a_n$ absolut; ist er $>1$, so divergiert die Reihe. Bei $=1$ keine Aussage.
+@S | Reihen | Majorantenkriterium | a1-26 | Skript Ana 1, Satz 3.12
+? Was sagen Majoranten- und Minorantenkriterium?
+! Majorante: $|a_n|\le b_n$ für fast alle $n$ und $\sum b_n$ konvergent ⇒ $\sum a_n$ absolut konvergent.
+
+Minorante: $0\le b_n\le a_n$ und $\sum b_n$ divergent ⇒ $\sum a_n$ divergent.
+@S | Reihen | Umordnungssatz | a1-27 | Skript Ana 1, Satz 3.23
+? Was passiert beim Umordnen von Reihen?
+! - Ist $\sum a_n$ **absolut** konvergent, so konvergiert jede Umordnung gegen denselben Wert.
+- Riemannscher Umordnungssatz: Ist $\sum a_n$ konvergent, aber nicht absolut, so gibt es zu jedem $S\in\mathbb R\cup\{\pm\infty\}$ eine Umordnung mit Summe $S$.
+@S | Reihen | Cauchy-Produkt | a1-28 | Skript Ana 1, Satz 3.24
+? Was besagt der Satz über das Cauchy-Produkt?
+! Sind $\sum a_n$ und $\sum b_n$ absolut konvergent, so konvergiert auch $\sum c_n$ mit $c_n=\sum_{k=0}^n a_k b_{n-k}$ absolut, und $$\sum c_n=\Big(\sum a_n\Big)\Big(\sum b_n\Big).$$
+@S | Stetigkeit | Zwischenwertsatz | a1-29 | Skript Ana 1, Thm. 4.27, Kor. 4.28
+? Wie lautet der Zwischenwertsatz?
+! Ist $f:[a,b]\to\mathbb R$ stetig und $y$ zwischen $f(a)$ und $f(b)$, so gibt es ein $\xi\in[a,b]$ mit $f(\xi)=y$.
+
+Beweisidee: Intervallhalbierung oder $\xi=\sup\{x: f(x)\le y\}$.
+@S | Stetigkeit | Satz vom Maximum | a1-30 | Skript Ana 1, Thm. 4.24
+? Was besagt der Satz vom Maximum und Minimum (Weierstraß)?
+! Eine stetige Funktion $f:[a,b]\to\mathbb R$ auf einem kompakten Intervall ist beschränkt und **nimmt Maximum und Minimum an**.
+@S | Stetigkeit | Satz von Heine | a1-31 | Skript Ana 1, Thm. 4.19
+? Wann ist eine stetige Funktion automatisch gleichmäßig stetig?
+! Jede stetige Funktion auf einer **kompakten** Menge (z.B. $[a,b]$) ist gleichmäßig stetig.
+
+Gegenbeispiele ohne Kompaktheit: $x^2$ auf $\mathbb R$, $\frac1x$ auf $(0,1]$.
+@S | Differenzierbarkeit | Satz von Rolle | a1-32 | Skript Ana 1, Satz 5.18, Thm. 5.21
+? Formuliere den Satz von Rolle.
+! Ist $f$ stetig auf $[a,b]$, differenzierbar auf $(a,b)$ und $f(a)=f(b)$, so gibt es $\xi\in(a,b)$ mit $f'(\xi)=0$.
+@S | Differenzierbarkeit | Mittelwertsatz | a1-33 | Skript Ana 1, Thm. 5.21
+? Formuliere den Mittelwertsatz der Differentialrechnung.
+! Ist $f$ stetig auf $[a,b]$ und differenzierbar auf $(a,b)$, so gibt es $\xi\in(a,b)$ mit $$f'(\xi)=\frac{f(b)-f(a)}{b-a}.$$
+Folgerung: $f'\ge0$ ⇒ $f$ monoton wachsend; $f'=0$ ⇒ $f$ konstant.
+@S | Differenzierbarkeit | Regel von L'Hospital | a1-34 | Skript Ana 1, Thm. 5.28
+? Was besagt die Regel von L'Hospital?
+! Seien $f,g$ differenzierbar nahe $x_0$, $g'\ne0$, und gelte $f,g\to0$ (oder $|g|\to\infty$) für $x\to x_0$. Existiert $\lim\frac{f'(x)}{g'(x)}=L$, so ist auch $$\lim_{x\to x_0}\frac{f(x)}{g(x)}=L.$$
+@S | Differenzierbarkeit | Taylor mit Restglied | a1-35 | Skript Ana 1, Thm. 5.36
+? Wie lautet der Satz von Taylor mit Lagrange-Restglied?
+! Ist $f$ $(n+1)$-mal differenzierbar, so gibt es $\xi$ zwischen $x_0$ und $x$ mit $$f(x)=T_n(x)+\frac{f^{(n+1)}(\xi)}{(n+1)!}(x-x_0)^{n+1}.$$
+@S | Differenzierbarkeit | Hinreichendes Kriterium für Extrema | a1-36 | Skript Ana 1, Kor. 5.23
+? Wann hat $f$ in $x_0$ sicher ein lokales Minimum?
+! Ist $f$ zweimal differenzierbar mit $f'(x_0)=0$ und $f''(x_0)>0$, so hat $f$ in $x_0$ ein strenges lokales Minimum ($f''(x_0)<0$: Maximum).
+@S | Funktionenfolgen | Stetigkeit des Grenzwerts | a1-39 | Skript Ana 1, Thm. 4.41
+? Was weiß man über den Grenzwert einer Folge stetiger Funktionen?
+! Konvergiert $f_n\to f$ **gleichmäßig** und sind alle $f_n$ stetig, so ist $f$ stetig.
+
+Bei nur punktweiser Konvergenz falsch: $x^n$ auf $[0,1]$.
+@S | Potenzreihen | Cauchy-Hadamard | a1-40 | Skript Ana 1, Def. 3.28
+? Wie berechnet man den Konvergenzradius nach Cauchy-Hadamard?
+! $$R=\frac{1}{\limsup_{n\to\infty}\sqrt[n]{|a_n|}}$$ mit $\frac10=\infty$ und $\frac1\infty=0$. Falls existent, auch $R=\lim\left|\frac{a_n}{a_{n+1}}\right|$.
+@A | Grundlagen | Induktion: Quadratsumme | a1-41
+? Zeige per Induktion: $$\sum_{k=1}^n k^2=\frac{n(n+1)(2n+1)}{6}.$$
+! Anfang $n=1$: $1=\frac{1\cdot2\cdot3}{6}$.
+
+Schritt: $\frac{n(n+1)(2n+1)}6+(n+1)^2=\frac{(n+1)\big(n(2n+1)+6(n+1)\big)}6=\frac{(n+1)(2n^2+7n+6)}6=\frac{(n+1)(n+2)(2n+3)}6.$
+@A | Folgen | Grenzwert mit Wurzel | a1-42
+? Berechne $\lim_{n\to\infty}\big(\sqrt{n^2+n}-n\big)$.
+! Erweitern mit $\sqrt{n^2+n}+n$: $$\frac{n}{\sqrt{n^2+n}+n}=\frac{1}{\sqrt{1+\frac1n}+1}\to\frac12.$$
+@A | Reihen | Teleskopreihe | a1-43
+? Bestimme $\sum_{n=1}^\infty\frac{1}{n(n+1)}$.
+! Partialbruch: $\frac1{n(n+1)}=\frac1n-\frac1{n+1}$. Die Partialsumme ist $s_N=1-\frac1{N+1}\to1$. Also Wert $1$.
+@A | Reihen | Konvergenz von n!/nⁿ | a1-44
+? Konvergiert $\sum_{n=1}^\infty\frac{n!}{n^n}$?
+! Quotientenkriterium: $$\frac{a_{n+1}}{a_n}=\frac{(n+1)!\,n^n}{(n+1)^{n+1}\,n!}=\Big(\frac{n}{n+1}\Big)^n\to\frac1e<1.$$ Also konvergent.
+@A | Differenzierbarkeit | Grenzwert mit Sinus | a1-45
+? Berechne $\lim_{x\to0}\frac{\sin x-x}{x^3}$.
+! Taylor: $\sin x=x-\frac{x^3}{6}+O(x^5)$, also ist der Grenzwert $-\frac16$. (Alternativ dreimal L'Hospital.)
+@A | Stetigkeit | x² nicht gleichmäßig stetig | a1-46
+? Zeige, dass $f(x)=x^2$ auf $\mathbb R$ nicht gleichmäßig stetig ist.
+! Wähle $\varepsilon=1$. Zu jedem $\delta>0$ nimm $x=\frac1\delta$, $y=x+\frac\delta2$. Dann ist $|x-y|<\delta$, aber $$|y^2-x^2|=\tfrac\delta2(2x+\tfrac\delta2)>\tfrac\delta2\cdot\tfrac2\delta=1.$$
+@A | Potenzreihen | Konvergenzradius bestimmen | a1-47
+? Bestimme den Konvergenzradius von $\sum_{n=1}^\infty\frac{n^2}{2^n}x^n$.
+! $\sqrt[n]{\frac{n^2}{2^n}}=\frac{(\sqrt[n]n)^2}{2}\to\frac12$, also $R=2$.
+@A | Differenzierbarkeit | Betragsfunktion | a1-49
+? Ist $f(x)=|x|$ in $0$ differenzierbar?
+! Nein. Der rechtsseitige Differenzenquotient $\frac{|h|}{h}$ ist $1$ für $h>0$, der linksseitige $-1$ für $h<0$. Der Grenzwert existiert nicht. $f$ ist aber stetig in $0$.
+@A | Stetigkeit | Polynome ungeraden Grades | a1-50
+? Zeige: Jedes reelle Polynom ungeraden Grades hat eine reelle Nullstelle.
+! O.B.d.A. Leitkoeffizient $1$. Dann $p(x)\to+\infty$ für $x\to\infty$ und $p(x)\to-\infty$ für $x\to-\infty$ (ungerader Grad). Es gibt also $a<b$ mit $p(a)<0<p(b)$; der Zwischenwertsatz liefert eine Nullstelle.
+@A | Reihen | Alternierende harmonische Reihe | a1-51
+? Konvergiert $\sum_{n=1}^\infty\frac{(-1)^n}{n}$? Absolut?
+! Konvergent nach Leibniz ($\frac1n$ fällt monoton gegen $0$), Wert $-\ln2$. Nicht absolut konvergent, da $\sum\frac1n$ divergiert.
+@A | Differenzierbarkeit | Ableitung von xˣ | a1-52
+? Leite $f(x)=x^x$ für $x>0$ ab.
+! $x^x=e^{x\ln x}$, also $$f'(x)=e^{x\ln x}(\ln x+1)=x^x(\ln x+1).$$
+@A | Differenzierbarkeit | Abschätzung der e-Funktion | a1-53
+? Zeige $e^x\ge1+x$ für alle $x\in\mathbb R$.
+! $g(x)=e^x-1-x$ hat $g'(x)=e^x-1$, also $g'<0$ für $x<0$ und $g'>0$ für $x>0$. Damit ist $g(0)=0$ globales Minimum, also $g\ge0$. (Alternativ: Konvexität, Tangente in $0$.)
+@A | Funktionenfolgen | xⁿ auf [0,1] | a1-54
+? Untersuche $f_n(x)=x^n$ auf $[0,1]$ auf punktweise und gleichmäßige Konvergenz.
+! Punktweise: $f(x)=0$ für $x<1$, $f(1)=1$. Nicht gleichmäßig, denn der Grenzwert ist unstetig, obwohl alle $f_n$ stetig sind. Direkt: $\sup_{x<1}|x^n-0|=1$ für alle $n$.
+@D | Grundlagen | Peano-Axiome | a1-peano | Tao, Kap. 2.1
+? Wie lauten die Peano-Axiome für die natürlichen Zahlen (nach Tao)?
+! - $0$ ist eine natürliche Zahl.
+- Mit $n$ ist auch der Nachfolger $n{+}{+}$ eine natürliche Zahl.
+- $0$ ist kein Nachfolger: $n{+}{+}\ne0$ für alle $n$.
+- Verschiedene Zahlen haben verschiedene Nachfolger: aus $n{+}{+}=m{+}{+}$ folgt $n=m$.
+- Induktion: Gilt $P(0)$ und folgt $P(n{+}{+})$ stets aus $P(n)$, so gilt $P(n)$ für alle $n$.
+
+Achtung: Tao startet bei $0$, dein Skript (Schnaubelt) setzt $\mathbb N=\{1,2,3,\dots\}$.
+@S | Grundlagen | Prinzip der vollständigen Induktion | a1-induk | Skript Ana 1, Abschnitt 0.2
+? Formuliere das Prinzip der vollständigen Induktion. Welche Variante gibt es noch?
+! Sei $A(n)$ eine Aussage für $n\ge n_0$. Gilt $A(n_0)$ (Induktionsanfang) und folgt für jedes $n\ge n_0$ aus $A(n)$ auch $A(n+1)$ (Induktionsschritt), so gilt $A(n)$ für alle $n\ge n_0$.
+
+Starke Induktion: Im Schritt darf man $A(n_0),\dots,A(n)$ alle voraussetzen.
+@D | Grundlagen | Geordneter Körper | a1-geok | Skript Ana 1, Def. 1.3
+? Was ist ein geordneter Körper?
+! Ein Körper $K$ mit einer Totalordnung $\le$, die mit den Rechenoperationen verträglich ist:
+- aus $x\le y$ folgt $x+z\le y+z$,
+- aus $0\le x$ und $0\le y$ folgt $0\le xy$.
+
+Beispiele: $\mathbb Q$, $\mathbb R$. $\mathbb C$ lässt sich nicht anordnen, da sonst $i^2=-1\ge0$ wäre.
+@S | Grundlagen | Archimedisches Prinzip | a1-archi | Skript Ana 1, Satz 1.20
+? Was besagt das archimedische Prinzip, und welche Folgerungen hat es?
+! Zu jedem $x\in\mathbb R$ gibt es ein $n\in\mathbb N$ mit $n>x$.
+
+Folgerungen: Zu jedem $\varepsilon>0$ gibt es $n$ mit $\frac1n<\varepsilon$. Zwischen zwei reellen Zahlen $a<b$ liegt immer eine rationale Zahl ($\mathbb Q$ ist dicht in $\mathbb R$).
+@D | Grundlagen | Gleichmächtigkeit | a1-gleichm | Skript Ana 1, Def. 1.23
+? Wann heißen zwei Mengen gleichmächtig, wann ist eine Menge endlich?
+! $M$ und $N$ sind gleichmächtig, wenn es eine Bijektion $f:M\to N$ gibt. $M$ ist endlich mit $\#M=n$, wenn $M$ zu $\{1,\dots,n\}$ gleichmächtig ist.
+@D | Grundlagen | Abzählbarkeit | a1-abz | Skript Ana 1, Def. 3.19; Tao, Kap. 8.1
+? Wann heißt eine Menge abzählbar unendlich, wann überabzählbar? Nenne Beispiele.
+! Abzählbar unendlich: gleichmächtig zu $\mathbb N$. Überabzählbar: unendlich, aber nicht abzählbar.
+
+$\mathbb Z$, $\mathbb N\times\mathbb N$ und $\mathbb Q$ sind abzählbar; $\mathbb R$ und jedes Intervall $[a,b]$ mit $a<b$ sind überabzählbar.
+@S | Grundlagen | ℝ ist überabzählbar | a1-ueberabz | Tao, Kap. 8.3
+? Skizziere den Beweis, dass $(0,1)$ überabzählbar ist.
+! Cantors Diagonalargument: Angenommen, $x_1,x_2,\dots$ zählt $(0,1)$ ab, in Dezimaldarstellung $x_n=0{,}d_{n1}d_{n2}\dots$. Bilde $y=0{,}e_1e_2\dots$ mit $e_n=5$, falls $d_{nn}\ne5$, sonst $e_n=4$. Dann unterscheidet sich $y$ von jedem $x_n$ an der $n$-ten Stelle, also fehlt $y$ in der Liste. Widerspruch.
+@S | Grundlagen | Existenz von Wurzeln | a1-wurzel | Skript Ana 1, Lemma 1.27
+? Warum besitzt jede Zahl $a>0$ genau eine positive $n$-te Wurzel?
+! Setze $M=\{x\ge0: x^n\le a\}$. $M$ ist nichtleer und beschränkt, hat also ein Supremum $w$. Man zeigt $w^n<a$ und $w^n>a$ jeweils zum Widerspruch (mit $w\pm\varepsilon$), also $w^n=a$. Eindeutig, da $x\mapsto x^n$ auf $[0,\infty)$ strikt wächst.
+@A | Grundlagen | √2 ist irrational | a1-wurzelirr | Tao, Kap. 4.4
+? Zeige: Es gibt keine rationale Zahl $q$ mit $q^2=2$.
+! Angenommen $q=\frac mn$ gekürzt mit $m^2=2n^2$. Dann ist $m^2$ gerade, also $m$ gerade, $m=2k$. Es folgt $4k^2=2n^2$, also $n^2=2k^2$ und $n$ gerade. Widerspruch zur Kürzung.
+
+Deshalb hat $\{q\in\mathbb Q:q^2<2\}$ kein Supremum in $\mathbb Q$.
+@D | Grundlagen | Konstruktion von ℝ (Tao) | a1-rcauchy | Tao, Kap. 5.1–5.3
+? Wie konstruiert Tao die reellen Zahlen aus $\mathbb Q$?
+! Eine reelle Zahl ist ein formaler Grenzwert $\mathrm{LIM}_{n\to\infty}a_n$ einer **rationalen Cauchy-Folge**. Zwei solche Folgen gelten als gleich (äquivalent), wenn $a_n-b_n\to0$. Addition und Multiplikation werden gliedweise erklärt; danach beweist man Ordnung und Supremumseigenschaft.
+@D | Komplexe Zahlen | Betrag und Konjugation | a1-cmplx | Skript Ana 1, Def. 1.30, Satz 1.31
+? Wie sind für $z=x+iy$ Realteil, Imaginärteil, Konjugation und Betrag definiert? Welche Regeln gelten?
+! $\operatorname{Re}z=x$, $\operatorname{Im}z=y$, $\bar z=x-iy$, $|z|=\sqrt{x^2+y^2}=\sqrt{z\bar z}$.
+
+Regeln: $|zw|=|z||w|$, $\overline{zw}=\bar z\bar w$, Dreiecksungleichung $|z+w|\le|z|+|w|$, und $\frac1z=\frac{\bar z}{|z|^2}$ für $z\ne0$.
+@S | Folgen | Konvergente Folgen sind beschränkt | a1-beschr | Skript Ana 1, Satz 2.4
+? Warum ist jede konvergente Folge beschränkt? Gilt die Umkehrung?
+! Mit $\varepsilon=1$ gilt $|a_n|\le|a|+1$ für $n\ge N$; die endlich vielen $a_1,\dots,a_{N-1}$ sind ohnehin beschränkt.
+
+Umkehrung falsch: $(-1)^n$ ist beschränkt, konvergiert aber nicht.
+@S | Folgen | Grenzwertsätze | a1-limsatz | Skript Ana 1, Satz 2.7
+? Welche Rechenregeln gelten für Grenzwerte, wenn $a_n\to a$ und $b_n\to b$?
+! $a_n\pm b_n\to a\pm b$, $\;a_nb_n\to ab$, $\;\lambda a_n\to\lambda a$, $\;|a_n|\to|a|$, und $\frac{a_n}{b_n}\to\frac ab$, falls $b\ne0$ (dann $b_n\ne0$ für große $n$).
+@A | Folgen | ε-N-Beweis | a1-epsN
+? Zeige mit der Definition: $\frac{n}{n+1}\to1$.
+! $\left|\frac n{n+1}-1\right|=\frac1{n+1}<\varepsilon$, sobald $n+1>\frac1\varepsilon$. Nach dem archimedischen Prinzip gibt es so ein $N$; für alle $n\ge N$ gilt die Abschätzung.
+@D | Folgen | Eulersche Zahl | a1-euler | Skript Ana 1, Beispiel 2.16
+? Über welche beiden Folgen wird $e$ eingeführt, und warum konvergieren sie?
+! $a_n=\big(1+\frac1n\big)^n$ und $b_n=\sum_{k=0}^n\frac1{k!}$. Beide wachsen und sind beschränkt (z.B. $b_n\le3$), konvergieren also nach dem Monotonieprinzip, und zwar gegen denselben Grenzwert $e\approx2{,}71828$.
+@A | Folgen | limsup und liminf bestimmen | a1-limsupA
+? Bestimme $\limsup$ und $\liminf$ von $a_n=(-1)^n+\frac1n$.
+! Die geraden Glieder $1+\frac1{2k}$ fallen gegen $1$, die ungeraden $-1+\frac1{2k+1}$ gegen $-1$. Häufungspunkte: $\pm1$. Also $\limsup a_n=1$, $\liminf a_n=-1$.
+@D | Folgen | Uneigentliche Konvergenz | a1-uneig | Skript Ana 1, Def. 3.36
+? Was bedeutet $\lim_{n\to\infty}x_n=+\infty$?
+! $$\forall M>0\;\exists N\;\forall n\ge N:\;x_n\ge M.$$
+Die Folge ist dann **divergent**, man spricht von uneigentlicher Konvergenz. Beispiel: $\sqrt n\to\infty$.
+@S | Reihen | Notwendiges Kriterium | a1-nullf | Skript Ana 1, Kor. 3.6
+? Was folgt aus der Konvergenz von $\sum a_k$ für die Glieder?
+! Die Glieder bilden eine **Nullfolge**: $a_k=s_k-s_{k-1}\to s-s=0$.
+
+Die Umkehrung ist falsch (harmonische Reihe). Als Test: Ist $a_k\not\to0$, divergiert die Reihe.
+@S | Reihen | Geometrische Reihe | a1-geom | Skript Ana 1, Abschnitt 3.1
+? Wann konvergiert $\sum_{k=0}^\infty q^k$, und gegen welchen Wert?
+! Für $|q|<1$ gilt $$\sum_{k=0}^\infty q^k=\frac1{1-q},$$ denn $s_n=\frac{1-q^{n+1}}{1-q}$. Für $|q|\ge1$ divergiert sie, da $q^k\not\to0$.
+@A | Reihen | Harmonische Reihe | a1-harm
+? Zeige, dass $\sum_{n=1}^\infty\frac1n$ divergiert.
+! Fasse Blöcke zusammen: $\frac13+\frac14\ge\frac12$, $\frac15+\dots+\frac18\ge\frac12$, allgemein $\sum_{k=2^{j}+1}^{2^{j+1}}\frac1k\ge2^j\cdot\frac1{2^{j+1}}=\frac12$. Also $s_{2^m}\ge1+\frac m2\to\infty$.
+@A | Reihen | Konvergenz von Σ1/n² | a1-sumsq
+? Zeige, dass $\sum_{n=1}^\infty\frac1{n^2}$ konvergiert.
+! Für $n\ge2$ ist $\frac1{n^2}\le\frac1{n(n-1)}=\frac1{n-1}-\frac1n$. Die Teleskopreihe rechts hat den Wert $1$, also ist sie eine konvergente Majorante. (Der Wert ist $\frac{\pi^2}6$.)
+@D | Funktionen | Grenzwert einer Funktion | a1-flim | Skript Ana 1, Def. 4.3, Satz 4.5
+? Was bedeutet $\lim_{z\to z_0}f(z)=w_0$ für einen Häufungspunkt $z_0$ von $D$?
+! Für jede Folge $(z_n)$ in $D\setminus\{z_0\}$ mit $z_n\to z_0$ gilt $f(z_n)\to w_0$.
+
+Äquivalent (Satz 4.5): $\forall\varepsilon>0\;\exists\delta>0\;\forall z\in D$ mit $0<|z-z_0|<\delta$: $|f(z)-w_0|<\varepsilon$.
+@D | Stetigkeit | Abgeschlossene Menge | a1-abg | Skript Ana 1, Def. 4.18
+? Wann heißt $D\subseteq\mathbb C$ abgeschlossen? Gib Beispiele.
+! Wenn Grenzwerte von Folgen in $D$ wieder in $D$ liegen: aus $z_n\in D$ und $z_n\to z$ folgt $z\in D$.
+
+Abgeschlossen: $[a,b]$, $[a,\infty)$, abgeschlossene Kreisscheiben. Nicht abgeschlossen: $(0,1]$, da $\frac1n\to0\notin(0,1]$.
+@S | Stetigkeit | Stetigkeit der Umkehrfunktion | a1-umk | Skript Ana 1, Thm. 4.34
+? Was weiß man über die Umkehrfunktion einer strikt monotonen Funktion auf einem Intervall?
+! Ist $I$ ein Intervall und $f:I\to\mathbb R$ strikt wachsend (fallend), so ist $f^{-1}:f(I)\to\mathbb R$ strikt wachsend (fallend) **und stetig** – auch wenn $f$ selbst nicht stetig ist.
+@S | Funktionenfolgen | Weierstraß-Kriterium | a1-weier | Skript Ana 1, Satz 4.43
+? Wie zeigt man gleichmäßige Konvergenz einer Funktionenreihe $\sum f_k$?
+! Konvergiert $\sum_k\|f_k\|_\infty$ (mit $\|f\|_\infty=\sup_D|f|$), so konvergiert $\sum f_k$ **gleichmäßig und absolut** auf $D$.
+@D | Elementare Funktionen | Logarithmus und allgemeine Potenz | a1-ln | Skript Ana 1, Def. 4.46, 4.47
+? Wie sind $\ln$ und $a^x$ definiert?
+! $\ln:(0,\infty)\to\mathbb R$ ist die Umkehrfunktion von $\exp:\mathbb R\to(0,\infty)$. Für $a>0$ und $x\in\mathbb R$: $$a^x:=\exp(x\ln a).$$
+Es gilt $\ln(xy)=\ln x+\ln y$, und für rationale $x$ stimmt das mit den Wurzeln aus Abschnitt 1.3 überein.
+@D | Elementare Funktionen | Sinus, Kosinus und π | a1-sincos | Skript Ana 1, Bsp. 3.32, Satz 3.33, Abschnitt 4.4
+? Wie werden $\sin$, $\cos$ und $\pi$ im Skript definiert? Wie hängen sie mit $\exp$ zusammen?
+! $$\cos z=\sum_{n=0}^\infty\frac{(-1)^nz^{2n}}{(2n)!},\qquad\sin z=\sum_{n=0}^\infty\frac{(-1)^nz^{2n+1}}{(2n+1)!}.$$
+Euler-Formel: $e^{iz}=\cos z+i\sin z$, daraus $\cos^2+\sin^2=1$ und die Additionstheoreme. $\frac\pi2$ ist die kleinste positive Nullstelle von $\cos$.
+@S | Differenzierbarkeit | Ableitungsregeln | a1-kettenr | Skript Ana 1, Satz 5.5, 5.7
+? Nenne Produkt-, Quotienten- und Kettenregel.
+! $(fg)'=f'g+fg'$, $\;\big(\frac fg\big)'=\frac{f'g-fg'}{g^2}$ (für $g\ne0$), $\;(g\circ f)'(x)=g'(f(x))\,f'(x)$.
+@S | Differenzierbarkeit | Ableitung der Umkehrfunktion | a1-umkabl | Skript Ana 1, Satz 5.10
+? Wie lautet die Ableitung der Umkehrfunktion?
+! Ist $f$ strikt monoton, stetig, in $x_0$ differenzierbar mit $f'(x_0)\ne0$, so ist $f^{-1}$ in $y_0=f(x_0)$ differenzierbar mit $$(f^{-1})'(y_0)=\frac1{f'(x_0)}=\frac1{f'(f^{-1}(y_0))}.$$
+Beispiel: $\ln'(y)=\frac1{\exp(\ln y)}=\frac1y$.
+@S | Potenzreihen | Gliedweises Differenzieren | a1-potdiff | Skript Ana 1, Thm. 5.12
+? Darf man Potenzreihen gliedweise ableiten?
+! Ja: Hat $f(x)=\sum a_nx^n$ Konvergenzradius $\rho>0$, so hat $\sum na_nx^{n-1}$ denselben Konvergenzradius, und für $|x|<\rho$ gilt $$f'(x)=\sum_{n=1}^\infty na_nx^{n-1}.$$ Insbesondere ist $f$ beliebig oft differenzierbar.
+@S | Differenzierbarkeit | Notwendige Bedingung für Extrema | a1-notw | Skript Ana 1, Satz 5.18
+? Was gilt an einer inneren lokalen Extremstelle einer differenzierbaren Funktion?
+! Hat $f:(a,b)\to\mathbb R$ in $x_0\in(a,b)$ ein lokales Extremum, so ist $f'(x_0)=0$.
+
+Beweis: Die Differenzenquotienten haben links und rechts von $x_0$ verschiedene Vorzeichen. Achtung: Randpunkte sind ausgenommen, und $f'(x_0)=0$ reicht nicht ($x^3$).
+@S | Differenzierbarkeit | Monotoniekriterium | a1-monot | Skript Ana 1, Satz 5.22
+? Wie hängen Monotonie und Ableitung zusammen?
+! Für differenzierbares $f$ auf einem Intervall $I$:
+- $f$ wächst ⇔ $f'\ge0$ auf $I$; $f$ konstant ⇔ $f'=0$.
+- $f'>0$ ⇒ $f$ strikt wachsend (Umkehrung falsch: $x^3$).
+@D | Differenzierbarkeit | Konvexität | a1-konvex | Skript Ana 1, Def. 5.25, Satz 5.26
+? Wann heißt $f$ konvex, und wie erkennt man das an Ableitungen?
+! $$f((1-t)x+ty)\le(1-t)f(x)+tf(y)\quad\forall x,y\in I,\ t\in[0,1].$$
+Für differenzierbares $f$: konvex ⇔ $f'$ wächst; für zweimal differenzierbares $f$: konvex ⇔ $f''\ge0$. Konvexe Funktionen liegen über ihren Tangenten.
+@S | Funktionenfolgen | Limes und Ableitung vertauschen | a1-gendiff | Skript Ana 1, Thm. 5.31
+? Wann darf man Limes und Ableitung vertauschen?
+! Sind $f_n\in C^1([a,b])$ mit $f_n\to f$ punktweise und $f_n'\to g$ **gleichmäßig**, so ist $f\in C^1([a,b])$ und $f'=g$.
+
+Gleichmäßige Konvergenz der $f_n$ allein reicht nicht: $f_n(x)=\frac{\sin(nx)}n\to0$ gleichmäßig, aber $f_n'(x)=\cos(nx)$ konvergiert nicht.
+@A | Differenzierbarkeit | Grenzwert (eˣ−1)/x | a1-expgl
+? Berechne $\lim_{x\to0}\frac{e^x-1}{x}$.
+! Aus der Reihe: $\frac{e^x-1}x=1+\frac x{2!}+\frac{x^2}{3!}+\dots\to1$. Gleichwertig: Das ist die Ableitung von $\exp$ in $0$, also $\exp(0)=1$.
+
+#M a2 | Analysis 2 | Integrale, metrische Räume, mehrdimensionale Differentialrechnung, Kurvenintegrale, Differentialgleichungen
+@D | Integralrechnung | Riemann-Integral | a1-14 | Skript Ana 2, Thm. 1.4, Def. 1.5; Tao, Kap. 11
+? Wie ist das Riemann-Integral in deinem Skript definiert? Wie bei Tao?
+! Für $f\in PC([a,b])$ gibt es eine Zahl $J$, sodass für **jede** Folge markierter Zerlegungen $Z_n$ mit Feinheit $|Z_n|\to0$ die Riemann-Summen $S(f,Z_n)\to J$ (Thm. 1.4). Dieses $J=\int_a^bf(x)\,dx$ ist das Integral.
+
+Tao (Darboux-Stil): Ober- und Unterintegral über stückweise konstante Majoranten bzw. Minoranten; integrierbar, wenn beide übereinstimmen. Für stückweise stetige Funktionen liefern beide Wege dasselbe.
+@S | Integralrechnung | Hauptsatz | a1-37 | Skript Ana 2, Lemma 1.9, Thm. 1.10
+? Formuliere den Hauptsatz der Differential- und Integralrechnung (beide Teile).
+! Sei $f:[a,b]\to\mathbb R$ stetig.
+- $F(x)=\int_a^x f(t)\,dt$ ist differenzierbar mit $F'=f$.
+- Ist $G$ irgendeine Stammfunktion von $f$, so gilt $\int_a^b f(x)\,dx=G(b)-G(a)$.
+@S | Integralrechnung | Partielle Integration und Substitution | a1-38 | Skript Ana 2, Satz 1.12, 1.15
+? Wie lauten partielle Integration und Substitutionsregel?
+! $$\int_a^b f'g\,dx=\big[fg\big]_a^b-\int_a^b fg'\,dx$$
+$$\int_a^b f(\varphi(t))\varphi'(t)\,dt=\int_{\varphi(a)}^{\varphi(b)}f(x)\,dx$$
+@A | Integralrechnung | Partielle Integration | a1-48
+? Berechne $\int_0^1 x\,e^x\,dx$.
+! Partiell mit $f'=e^x$, $g=x$: $\big[xe^x\big]_0^1-\int_0^1e^x\,dx=e-(e-1)=1$.
+@D | Integralrechnung | Riemann-Summe und Zerlegung | a2-rsum | Skript Ana 2, Def. 1.1
+? Was sind eine markierte Zerlegung, ihre Feinheit und die Riemann-Summe?
+! Markierte Zerlegung von $[a,b]$: Stellen $a=t_0<t_1<\dots<t_n=b$ und Zwischenstellen $\tau_k\in[t_{k-1},t_k]$. Feinheit $|Z|=\max_k(t_k-t_{k-1})$. Riemann-Summe: $$S(f,Z)=\sum_{k=1}^nf(\tau_k)(t_k-t_{k-1}).$$
+@D | Integralrechnung | Stückweise stetige Funktion | a2-pc | Skript Ana 2, Def. 1.2, Bem. 1.3
+? Wann heißt $f:[a,b]\to\mathbb R$ stückweise stetig?
+! Es gibt $a=\theta_0<\dots<\theta_N=b$, sodass $f$ auf jedem offenen Teilintervall $(\theta_{j-1},\theta_j)$ stetig ist und an den Rändern einseitige Grenzwerte hat. Menge: $PC([a,b])$. Solche Funktionen sind beschränkt, und $C([a,b])\subseteq PC([a,b])$.
+@S | Integralrechnung | Eigenschaften des Integrals | a2-intprop | Skript Ana 2, Satz 1.6
+? Welche Grundeigenschaften hat das Riemann-Integral?
+! Für $f,g\in PC([a,b])$:
+- linear: $\int(\alpha f+\beta g)=\alpha\int f+\beta\int g$,
+- monoton: $f\le g\Rightarrow\int f\le\int g$,
+- $\left|\int_a^bf\right|\le\int_a^b|f|\le(b-a)\|f\|_\infty$,
+- additiv: $\int_a^c f=\int_a^b f+\int_b^c f$.
+@D | Integralrechnung | Stammfunktion | a2-stamm | Skript Ana 2, Def. 1.8
+? Was ist eine Stammfunktion, und wie eindeutig ist sie?
+! $F$ heißt Stammfunktion von $f$, wenn $F$ differenzierbar ist mit $F'=f$. Auf einem Intervall unterscheiden sich zwei Stammfunktionen nur um eine Konstante (Mittelwertsatz).
+@S | Integralrechnung | Taylor mit Integralrestglied | a2-taylorint | Skript Ana 2, Satz 1.14
+? Wie lautet das Restglied der Taylorformel in Integralform?
+! Für $f\in C^{n+1}$: $$f(x)-T_{n,x_0}f(x)=\frac1{n!}\int_{x_0}^x(x-t)^nf^{(n+1)}(t)\,dt.$$
+@S | Integralrechnung | Potenzreihen integrieren | a2-potint | Skript Ana 2, Satz 1.18
+? Wie integriert man eine Potenzreihe?
+! Gliedweise: Für $|x|<\rho$ ist $$\int_0^x\sum_{n\ge0}a_nt^n\,dt=\sum_{n\ge0}\frac{a_n}{n+1}x^{n+1},$$ und der Konvergenzradius bleibt $\rho$. Beispiel: $\ln(1+x)=\sum_{n\ge1}\frac{(-1)^{n+1}}nx^n$ für $|x|<1$.
+@S | Integralrechnung | Limes und Integral vertauschen | a2-limint | Skript Ana 2, Satz 1.21
+? Wann gilt $\lim\int f_n=\int\lim f_n$?
+! Wenn $f_n\to f$ **gleichmäßig** auf $[a,b]$: $\left|\int f_n-\int f\right|\le(b-a)\|f_n-f\|_\infty\to0$.
+
+Bei punktweiser Konvergenz falsch: $f_n=n\,\mathbf 1_{(0,1/n)}$ geht punktweise gegen $0$, hat aber Integral $1$.
+@D | Integralrechnung | Uneigentliches Integral | a2-uneig | Skript Ana 2, Def. 1.22
+? Wie ist $\int_a^\infty f(x)\,dx$ definiert? Was gilt bei zwei kritischen Grenzen?
+! Ist $f$ auf jedem $[a,\beta]$ integrierbar, setzt man $\int_a^\infty f=\lim_{\beta\to\infty}\int_a^\beta f$, falls der Grenzwert existiert. Sind beide Grenzen kritisch, wählt man einen Punkt $c$ dazwischen und verlangt, dass **beide** Teilgrenzwerte unabhängig existieren.
+@S | Integralrechnung | Majorantenkriterium für Integrale | a2-majint | Skript Ana 2, Satz 1.25
+? Wie zeigt man die Existenz eines uneigentlichen Integrals durch Vergleich?
+! Gilt $|f|\le g$ auf $[a,b)$ und ist $g$ uneigentlich integrierbar, so auch $f$ und $|f|$, mit $\left|\int f\right|\le\int|f|\le\int g$. Minorante: $f\ge g\ge0$ und $\int g$ divergent ⇒ $\int f$ divergent.
+@S | Integralrechnung | Trennung der Variablen | a2-trennung | Skript Ana 2, Satz 1.31
+? Wie löst man $u'(t)=g(t)f(u(t))$, $u(0)=u_0$ mit $f(u_0)\ne0$?
+! Setze $H(u)=\int_{u_0}^u\frac{dx}{f(x)}$ und $G(t)=\int_0^tg(s)\,ds$. Dann ist $u=H^{-1}\circ G$ die (lokal eindeutige) Lösung, d.h. $$\int_{u_0}^{u(t)}\frac{dx}{f(x)}=\int_0^tg(s)\,ds.$$
+@A | Integralrechnung | Potenzen uneigentlich integrieren | a2-xalpha | Skript Ana 2, Bsp. 1.24
+? Für welche $\alpha$ existieren $\int_1^\infty x^{-\alpha}dx$ und $\int_0^1x^{\alpha}dx$?
+! $\int_1^\beta x^{-\alpha}dx=\frac{\beta^{1-\alpha}-1}{1-\alpha}$ für $\alpha\ne1$ und $\ln\beta$ für $\alpha=1$: konvergent genau für $\alpha>1$ (Wert $\frac1{\alpha-1}$).
+
+$\int_0^1x^\alpha dx$ existiert genau für $\alpha>-1$ (Wert $\frac1{\alpha+1}$).
+@A | Integralrechnung | Trennung der Variablen rechnen | a2-trennA
+? Löse $u'=tu^2$, $u(0)=1$.
+! $\int_1^u\frac{dx}{x^2}=\int_0^ts\,ds$ ergibt $1-\frac1u=\frac{t^2}2$, also $$u(t)=\frac{2}{2-t^2}\quad\text{für }|t|<\sqrt2.$$ Bei $t\to\sqrt2$ explodiert die Lösung.
+@A | Integralrechnung | Integral von sin² | a2-sin2A
+? Berechne $\int_0^{\pi/2}\sin^2x\,dx$.
+! $\sin^2x=\frac{1-\cos2x}2$, also $\left[\frac x2-\frac{\sin2x}4\right]_0^{\pi/2}=\frac\pi4$. (Alternativ partiell integrieren und $\sin^2+\cos^2=1$ nutzen.)
+@D | Normierte und metrische Räume | Norm und p-Normen | a2-norm | Skript Ana 2, Def. 2.1, Satz 2.4
+? Was ist eine Norm, und welche Standardnormen gibt es auf $\mathbb K^m$?
+! $\|x\|=0\Leftrightarrow x=0$, $\|\alpha x\|=|\alpha|\|x\|$, $\|x+y\|\le\|x\|+\|y\|$.
+
+$|x|_p=\big(\sum|x_j|^p\big)^{1/p}$ für $1\le p<\infty$, $|x|_\infty=\max_j|x_j|$. Auf $C([a,b])$: $\|f\|_\infty=\sup|f|$, $\|f\|_1=\int|f|$.
+@S | Normierte und metrische Räume | Äquivalenz der Normen | a2-aeqnorm | Skript Ana 2, Def. 2.6, Satz 2.7, 2.55
+? Wann heißen zwei Normen äquivalent, und was gilt in endlicher Dimension?
+! Wenn es $c,C>0$ gibt mit $c\|x\|\le|||x|||\le C\|x\|$ für alle $x$. Dann haben sie dieselben konvergenten Folgen, offenen Mengen usw.
+
+Auf einem **endlichdimensionalen** Raum sind alle Normen äquivalent (Satz 2.55), und er ist mit jeder Norm vollständig. Auf $C([a,b])$ sind $\|\cdot\|_\infty$ und $\|\cdot\|_1$ nicht äquivalent.
+@D | Normierte und metrische Räume | Banachraum und Hilbertraum | a2-banach | Skript Ana 2, Def. 2.11, Satz 2.13
+? Was ist ein Banachraum, was ein Hilbertraum? Beispiele?
+! Banachraum: normierter Raum, in dem jede Cauchyfolge konvergiert. Hilbertraum: Banachraum, dessen Norm von einem Skalarprodukt kommt.
+
+$(\mathbb K^m,|\cdot|_p)$ ist Banachraum, $|\cdot|_2$ Hilbertraum. $(C([a,b]),\|\cdot\|_\infty)$ ist Banachraum, mit $\|\cdot\|_1$ nicht.
+@D | Normierte und metrische Räume | Metrik | a2-metrik | Skript Ana 2, Def. 2.14
+? Was ist eine Metrik?
+! $d:M\times M\to\mathbb R$ mit $d(x,y)=0\Leftrightarrow x=y$, $d(x,y)=d(y,x)$ und $d(x,z)\le d(x,y)+d(y,z)$ (daraus $d\ge0$). Jede Norm liefert $d(x,y)=\|x-y\|$; jede Teilmenge eines metrischen Raums ist mit der Teilraummetrik wieder einer.
+@D | Topologie | Offene und abgeschlossene Mengen | a2-offen | Skript Ana 2, Def. 2.17, Satz 2.18, 2.20
+? Wann ist $O\subseteq M$ offen, wann $A$ abgeschlossen? Welche Regeln gelten?
+! $O$ offen: zu jedem $x\in O$ gibt es $r>0$ mit $B(x,r)\subseteq O$. $A$ abgeschlossen: $M\setminus A$ offen, äquivalent: Grenzwerte von Folgen in $A$ liegen in $A$.
+
+Beliebige Vereinigungen und endliche Durchschnitte offener Mengen sind offen (für abgeschlossene umgekehrt). $\bigcap_n(-\frac1n,\frac1n)=\{0\}$ zeigt: unendliche Durchschnitte offener Mengen müssen nicht offen sein.
+@D | Topologie | Inneres, Abschluss, Rand | a2-inner | Skript Ana 2, Def. 2.21, Satz 2.22
+? Definiere Inneres, Abschluss und Rand einer Menge $N$.
+! $N^\circ$: Vereinigung aller offenen Teilmengen von $N$ (größte offene Teilmenge). $\overline N$: Durchschnitt aller abgeschlossenen Obermengen (kleinste abgeschlossene Obermenge) = Menge aller Grenzwerte von Folgen in $N$. Rand $\partial N=\overline N\setminus N^\circ$.
+@D | Stetigkeit | Stetigkeit in metrischen Räumen | a2-stetM | Skript Ana 2, Def. 2.29, Satz 2.32
+? Wie charakterisiert man Stetigkeit zwischen metrischen Räumen?
+! $f:M\to N$ stetig in $x_0$ ⇔ ε-δ mit $d_M,d_N$ ⇔ Folgenkriterium.
+
+Global (Satz 2.32): $f$ stetig ⇔ Urbilder offener Mengen sind offen ⇔ Urbilder abgeschlossener Mengen sind abgeschlossen.
+@D | Stetigkeit | Operatornorm | a2-opnorm | Skript Ana 2, Satz 2.37
+? Was ist die Operatornorm einer linearen Abbildung $T:V\to W$, und welche Rolle spielt sie?
+! $$\|T\|=\sup_{\|x\|\le1}\|Tx\|.$$ Für endlichdimensionale $V,W$ ist jedes lineare $T$ Lipschitz-stetig: $\|Tx-Ty\|\le\|T\|\,\|x-y\|$. Außerdem $\|ST\|\le\|S\|\,\|T\|$.
+@S | Stetigkeit | Neumannreihe | a2-neumann | Skript Ana 2, Satz 2.39
+? Wann bleibt $T+S$ invertierbar, wenn $T$ invertierbar ist?
+! Wenn $\|S\|<\frac1{\|T^{-1}\|}$. Dann ist $$(T+S)^{-1}=\sum_{n=0}^\infty(-T^{-1}S)^nT^{-1}.$$ Speziell: $\|S\|<1\Rightarrow(I-S)^{-1}=\sum S^n$. Folgerung: Die invertierbaren Matrizen bilden eine offene Menge.
+@S | Stetigkeit | Banachscher Fixpunktsatz | a2-banachfp | Skript Ana 2, Thm. 2.40
+? Was besagt der Banachsche Fixpunktsatz?
+! Ist $M$ vollständig und $f:M\to M$ eine strikte Kontraktion ($d(f(x),f(y))\le q\,d(x,y)$, $q<1$), so hat $f$ **genau einen** Fixpunkt $x^\ast$. Für jedes $x_0$ konvergiert $x_{n+1}=f(x_n)$ gegen $x^\ast$, mit $d(x_n,x^\ast)\le\frac{q^n}{1-q}d(x_1,x_0)$.
+@D | Kompaktheit | Kompaktheit in metrischen Räumen | a2-kompakt | Skript Ana 2, Def. 2.41, Lemma 2.43
+? Wann heißt $K\subseteq M$ kompakt? Was folgt immer?
+! Jede Folge in $K$ hat eine Teilfolge, die gegen einen Punkt in $K$ konvergiert. Kompakte Mengen sind stets abgeschlossen und beschränkt, und abgeschlossene Teilmengen kompakter Mengen sind kompakt.
+@S | Kompaktheit | Heine-Borel in endlicher Dimension | a2-heineborel | Skript Ana 2, Thm. 2.44
+? Wann ist eine Teilmenge eines endlichdimensionalen normierten Raums kompakt?
+! Genau dann, wenn sie abgeschlossen und beschränkt ist. In unendlicher Dimension falsch: die Einheitskugel von $(C([0,1]),\|\cdot\|_\infty)$ ist nicht kompakt.
+@S | Kompaktheit | Überdeckungskompaktheit | a2-ueberd | Skript Ana 2, Thm. 2.46
+? Wie lautet die Überdeckungscharakterisierung der Kompaktheit?
+! $K\subseteq M$ ist genau dann kompakt, wenn jede offene Überdeckung $K\subseteq\bigcup_{i\in I}O_i$ eine **endliche Teilüberdeckung** besitzt.
+@S | Kompaktheit | Stetige Funktionen auf Kompakta | a2-kompstet | Skript Ana 2, Thm. 2.47, 2.49, 2.51
+? Was gilt für stetige Funktionen auf kompakten metrischen Räumen?
+! - Sie sind gleichmäßig stetig (Thm. 2.47).
+- Das Bild einer kompakten Menge ist kompakt (Thm. 2.49).
+- Reellwertige stetige Funktionen nehmen Maximum und Minimum an (Thm. 2.51).
+@D | Kompaktheit | Wegzusammenhang | a2-wegz | Skript Ana 2, Def. 2.57, Thm. 2.59
+? Wann heißt ein metrischer Raum wegzusammenhängend, und was gilt für stetige Bilder?
+! Wenn je zwei Punkte durch einen stetigen Weg $w:[0,1]\to M$ verbunden werden können. Stetige Bilder wegzusammenhängender Mengen sind wegzusammenhängend; für $f:M\to\mathbb R$ ist $f(M)$ ein Intervall (Zwischenwertsatz). Konvexe Mengen sind wegzusammenhängend.
+@A | Normierte und metrische Räume | Normen vergleichen | a2-normA | Skript Ana 2, Satz 2.8
+? Zeige $|x|_\infty\le|x|_2\le\sqrt m\,|x|_\infty$ für $x\in\mathbb R^m$.
+! $|x|_\infty^2=\max_j x_j^2\le\sum_j x_j^2=|x|_2^2$, und $\sum_j x_j^2\le m\max_j x_j^2$. Wurzel ziehen.
+@A | Topologie | ℚ in ℝ | a2-offenA
+? Ist $\mathbb Q\subseteq\mathbb R$ offen oder abgeschlossen? Bestimme Inneres, Abschluss und Rand.
+! Weder noch. Jede Kugel enthält rationale und irrationale Zahlen, also $\mathbb Q^\circ=\emptyset$, $\overline{\mathbb Q}=\mathbb R$ (dicht) und $\partial\mathbb Q=\mathbb R$.
+@A | Stetigkeit | Unstetig im Nullpunkt | a2-stetA
+? Ist $f(x,y)=\frac{xy}{x^2+y^2}$, $f(0,0)=0$, in $(0,0)$ stetig?
+! Nein. Längs der Achsen ist $f=0$, längs $y=x$ ist $f(x,x)=\frac12$. Die Folge $(\frac1n,\frac1n)\to0$ hat $f\to\frac12\ne0$.
+@A | Stetigkeit | Fixpunkt von cos | a2-fpA
+? Zeige mit dem Banachschen Fixpunktsatz: $\cos x=x$ hat genau eine Lösung in $[0,1]$.
+! $\cos$ bildet $[0,1]$ in $[\cos1,1]\subseteq[0,1]$ ab. Nach dem Mittelwertsatz ist $|\cos x-\cos y|\le\sin(1)\,|x-y|$ mit $\sin1<1$. $[0,1]$ ist vollständig, also gibt es genau einen Fixpunkt ($\approx0{,}739$).
+@D | Differentialrechnung | Partielle Ableitung | a2-partiell | Skript Ana 2, Def. 3.4
+? Was ist die partielle Ableitung $\partial_kf(x)$?
+! Die Ableitung in Koordinatenrichtung $e_k$: $$\partial_kf(x)=\lim_{t\to0}\frac{f(x+te_k)-f(x)}{t},$$ also die gewöhnliche Ableitung von $t\mapsto f(x_1,\dots,x_k+t,\dots,x_m)$.
+@D | Differentialrechnung | Totale Differenzierbarkeit | a2-total | Skript Ana 2, Def. 3.7, Satz 3.9
+? Wann ist $f:D\subseteq V\to W$ in $x_0$ (total) differenzierbar?
+! Wenn es eine lineare Abbildung $A=f'(x_0)$ gibt mit $$\lim_{h\to0}\frac{\|f(x_0+h)-f(x_0)-Ah\|}{\|h\|}=0.$$ Differenzierbar ⇒ stetig (sogar lokal Lipschitz in $x_0$).
+@S | Differentialrechnung | Jacobi-Matrix | a2-jacobi | Skript Ana 2, Thm. 3.13
+? Wie hängen totale und partielle Ableitungen zusammen?
+! Ist $f$ differenzierbar, existieren alle $\partial_kf_j$ und $f'(x)$ hat die Jacobi-Matrix $\big(\partial_kf_j(x)\big)_{j,k}$. Umgekehrt: Existieren alle partiellen Ableitungen und sind **stetig**, so ist $f$ stetig differenzierbar ($C^1$).
+@S | Differentialrechnung | Kettenregel | a2-kette | Skript Ana 2, Satz 3.11
+? Wie lautet die mehrdimensionale Kettenregel?
+! $$(g\circ f)'(x)=g'(f(x))\,f'(x),$$ als Verkettung linearer Abbildungen bzw. Produkt der Jacobi-Matrizen. Komponentenweise: $\partial_k(g\circ f)_i=\sum_j\partial_jg_i(f(x))\,\partial_kf_j(x)$.
+@D | Differentialrechnung | Gradient und Richtungsableitung | a2-grad | Skript Ana 2, Def. 3.17, 3.18, Satz 3.19
+? Was sind Gradient und Richtungsableitung, und wie hängen sie zusammen?
+! $\nabla f(x)=(\partial_1f(x),\dots,\partial_mf(x))^T$. Richtungsableitung: $\partial_vf(x)=\lim_{t\to0}\frac{f(x+tv)-f(x)}t$.
+
+Für $f\in C^1$ gilt $\partial_vf(x)=\langle\nabla f(x),v\rangle$. Daher zeigt $\nabla f$ in Richtung des steilsten Anstiegs und steht senkrecht auf den Niveaumengen.
+@S | Differentialrechnung | Mittelwertsatz und Schrankensatz | a2-mws | Skript Ana 2, Satz 3.21, 3.23
+? Was bleibt vom Mittelwertsatz in mehreren Dimensionen?
+! Für reellwertiges $f\in C^1$ und eine Strecke $[x,y]\subseteq D$: $f(y)-f(x)=\langle\nabla f(x+\tau(y-x)),y-x\rangle$ für ein $\tau\in(0,1)$.
+
+Vektorwertig nur als Ungleichung (Schrankensatz): $|f(x)-f(y)|\le\max_{z\in K}\|f'(z)\|\,|x-y|$ auf kompaktem, konvexem $K$.
+@S | Differentialrechnung | Satz von Schwarz | a2-schwarz | Skript Ana 2, Thm. 3.24
+? Wann darf man partielle Ableitungen vertauschen?
+! Existieren $\partial_jf$, $\partial_kf$ und $\partial_j\partial_kf$ und sind stetig nahe $x_0$, so existiert auch $\partial_k\partial_jf(x_0)$ und $$\partial_k\partial_jf(x_0)=\partial_j\partial_kf(x_0).$$ Insbesondere für $f\in C^2$.
+@D | Differentialrechnung | Hesse-Matrix | a2-hesse | Skript Ana 2, Abschnitt 3.2
+? Was ist die Hesse-Matrix?
+! Für $f\in C^2(D,\mathbb R)$: $\nabla^2f(x)=\big(\partial_j\partial_kf(x)\big)_{j,k}$. Nach Schwarz symmetrisch. Sie ist die Ableitung des Gradienten und beschreibt die Krümmung von $f$.
+@S | Differentialrechnung | Taylor in mehreren Variablen | a2-taylorm | Skript Ana 2, Thm. 3.27
+? Wie lautet die Taylorentwicklung zweiter Ordnung in mehreren Variablen?
+! $$f(x+h)=f(x)+\langle\nabla f(x),h\rangle+\tfrac12\langle\nabla^2f(x+\tau h)h,h\rangle$$ für ein $\tau\in(0,1)$. Beweis: Taylor aus Ana 1 für $\varphi(t)=f(x+th)$.
+@S | Differentialrechnung | Kritische Punkte | a2-krit | Skript Ana 2, Def. 3.28, Satz 3.29
+? Was gilt an einer lokalen Extremstelle von $f\in C^1(D,\mathbb R)$, $D$ offen?
+! $x_0$ ist ein **kritischer Punkt**: $\nabla f(x_0)=0$. Beweis: Jede Funktion $t\mapsto f(x_0+te_k)$ hat in $0$ ein Extremum.
+@D | Differentialrechnung | Definitheit | a2-defin | Skript Ana 2, Def. 3.31
+? Wann heißt eine symmetrische Matrix positiv definit, semidefinit, indefinit?
+! Positiv definit: $\langle Av,v\rangle>0$ für $v\ne0$; positiv semidefinit: $\ge0$; negativ analog; indefinit: $\langle Av,v\rangle$ nimmt positive und negative Werte an. Positiv definit ⇒ es gibt $\alpha>0$ mit $\langle Av,v\rangle\ge\alpha|v|^2$.
+@S | Differentialrechnung | Hinreichendes Kriterium für Extrema | a2-extrem | Skript Ana 2, Thm. 3.33
+? Wie entscheidet man an einem kritischen Punkt über Extrema?
+! Sei $f\in C^2$, $\nabla f(x)=0$.
+- $\nabla^2f(x)$ positiv definit ⇒ striktes lokales Minimum; negativ definit ⇒ Maximum.
+- $\nabla^2f(x)$ indefinit ⇒ kein Extremum (Sattelpunkt).
+- Nur semidefinit ⇒ keine Aussage.
+@S | Differentialrechnung | Umkehrsatz | a2-umkehr | Skript Ana 2, Thm. 3.36, Kor. 3.37
+? Was besagt der Satz über die Umkehrfunktion?
+! Ist $f\in C^1(D,\mathbb R^m)$ und $f'(x_0)$ invertierbar, so gibt es offene $U\ni x_0$, $V\ni f(x_0)$, sodass $f:U\to V$ bijektiv ist und $f^{-1}\in C^1(V)$ mit $$(f^{-1})'(f(x))=f'(x)^{-1}.$$ Beweis mit dem Banachschen Fixpunktsatz.
+@S | Differentialrechnung | Satz über implizite Funktionen | a2-impl | Skript Ana 2, Thm. 3.40
+? Wann lässt sich $f(x,y)=0$ lokal nach $y$ auflösen?
+! Sei $f\in C^1(D,\mathbb R^l)$, $D\subseteq\mathbb R^{n+l}$, $f(x_0,y_0)=0$ und $\partial_yf(x_0,y_0)$ invertierbar. Dann gibt es Umgebungen und ein $g\in C^1$ mit $f(x,y)=0\Leftrightarrow y=g(x)$ nahe $(x_0,y_0)$, und $$g'(x)=-\partial_yf(x,g(x))^{-1}\,\partial_xf(x,g(x)).$$
+@S | Differentialrechnung | Lagrange-Multiplikatoren | a2-lagrange | Skript Ana 2, Thm. 3.47
+? Was gilt an einem Extremum von $f$ unter der Nebenbedingung $g=0$?
+! Hat $f$ auf $M=\{g=0\}$ in $z_0$ ein Extremum und hat $g'(z_0)$ vollen Rang $l$, so gibt es $\lambda_1,\dots,\lambda_l$ mit $$\nabla f(z_0)=\sum_{i=1}^l\lambda_i\nabla g_i(z_0).$$ Geometrisch: $\nabla f(z_0)$ steht senkrecht auf der Tangentialebene von $M$.
+@A | Differentialrechnung | Partielle Ableitungen berechnen | a2-partA
+? Berechne $\nabla f$ und $\nabla^2f$ für $f(x,y)=x^2y+e^{xy}$.
+! $\partial_xf=2xy+ye^{xy}$, $\partial_yf=x^2+xe^{xy}$.
+
+$\partial_x^2f=2y+y^2e^{xy}$, $\partial_y^2f=x^2e^{xy}$, $\partial_x\partial_yf=2x+e^{xy}+xye^{xy}$ (beide Reihenfolgen gleich, wie Schwarz verspricht).
+@A | Differentialrechnung | Partiell, aber nicht total differenzierbar | a2-diffA
+? Zeige: $f(x,y)=\frac{xy}{x^2+y^2}$, $f(0,0)=0$, ist in $0$ partiell differenzierbar, aber nicht differenzierbar.
+! $f(t,0)=f(0,t)=0$, also $\partial_xf(0)=\partial_yf(0)=0$. Aber $f$ ist in $0$ nicht stetig ($f(t,t)=\frac12$), also nicht differenzierbar. Die partiellen Ableitungen sind nahe $0$ nicht stetig.
+@A | Differentialrechnung | Extrema bestimmen | a2-extremA
+? Bestimme die lokalen Extrema von $f(x,y)=x^3-3x+y^2$.
+! $\nabla f=(3x^2-3,\,2y)=0$ ⇒ $(\pm1,0)$. $\nabla^2f=\begin{pmatrix}6x&0\\0&2\end{pmatrix}$.
+
+$(1,0)$: $\operatorname{diag}(6,2)$ positiv definit ⇒ lokales Minimum $f=-2$. $(-1,0)$: $\operatorname{diag}(-6,2)$ indefinit ⇒ Sattelpunkt.
+@A | Differentialrechnung | Lagrange anwenden | a2-lagrA
+? Maximiere $f(x,y)=x+y$ auf dem Einheitskreis.
+! $\nabla f=(1,1)=\lambda(2x,2y)$ ⇒ $x=y=\frac1{2\lambda}$, mit $x^2+y^2=1$: $x=y=\pm\frac1{\sqrt2}$. Maximum $\sqrt2$ bei $\frac1{\sqrt2}(1,1)$, Minimum $-\sqrt2$. (Existenz: Kreis kompakt.)
+@A | Differentialrechnung | Implizit differenzieren | a2-implA
+? Zeige, dass $x^2+y^2=1$ nahe $(0,1)$ nach $y$ auflösbar ist, und bestimme $y'(x)$.
+! $f(x,y)=x^2+y^2-1$, $\partial_yf(0,1)=2\ne0$. Also $y=g(x)$ nahe $0$ (hier $\sqrt{1-x^2}$), und $$g'(x)=-\frac{\partial_xf}{\partial_yf}=-\frac{x}{g(x)}.$$
+@A | Differentialrechnung | Polarkoordinaten | a2-kettenA
+? Bestimme die Jacobi-Matrix und Determinante von $\Phi(r,\varphi)=(r\cos\varphi,r\sin\varphi)$. Wo ist $\Phi$ lokal invertierbar?
+! $$\Phi'=\begin{pmatrix}\cos\varphi&-r\sin\varphi\\\sin\varphi&r\cos\varphi\end{pmatrix},\qquad\det\Phi'=r.$$ Nach dem Umkehrsatz lokal invertierbar für $r\ne0$, aber nicht global injektiv ($\varphi$ und $\varphi+2\pi$).
+@D | Kurvenintegrale | Kurvenlänge | a2-rekt | Skript Ana 2, Def. 4.1, Satz 4.3
+? Wie ist die Länge einer Kurve definiert, und wie berechnet man sie für $C^1$-Kurven?
+! $\ell(\gamma)=\sup_Z\sum_k|\gamma(t_k)-\gamma(t_{k-1})|$ über alle Zerlegungen (Länge einbeschriebener Polygonzüge). Für $\gamma\in C^1([a,b],\mathbb R^m)$: $$\ell(\gamma)=\int_a^b|\gamma'(t)|_2\,dt.$$
+@D | Kurvenintegrale | Kurvenintegral | a2-kurvint | Skript Ana 2, Def. 4.6
+? Wie ist das Kurvenintegral eines Vektorfelds $F$ längs $\gamma$ definiert?
+! $$\int_\gamma F\cdot dx=\int_a^b\langle F(\gamma(t)),\gamma'(t)\rangle\,dt.$$ Es ändert sich nicht bei Umparametrisierung mit gleicher Orientierung und wechselt das Vorzeichen bei Umkehrung der Richtung. Physikalisch: Arbeit längs eines Wegs.
+@S | Kurvenintegrale | Wegunabhängigkeit und Potential | a2-potential | Skript Ana 2, Def. 4.9, Satz 4.11
+? Wann ist ein Vektorfeld wegunabhängig, und wie hängt das mit Potentialen zusammen?
+! Auf einem Gebiet $D$ sind äquivalent:
+- $\int_\gamma F\cdot dx$ hängt nur von Anfangs- und Endpunkt ab,
+- über jede geschlossene Kurve ist das Integral $0$,
+- $F$ hat ein Potential $\varphi$, d.h. $\nabla\varphi=F$.
+
+Dann gilt $\int_\gamma F\cdot dx=\varphi(\gamma(b))-\varphi(\gamma(a))$.
+@S | Kurvenintegrale | Integrabilitätsbedingung | a2-integrab | Skript Ana 2, Satz 4.13, Thm. 4.15
+? Wie prüft man, ob ein $C^1$-Vektorfeld ein Potential hat?
+! Notwendig: $F'(x)$ symmetrisch, also $\partial_jF_k=\partial_kF_j$ (Satz 4.13). Hinreichend, wenn $D$ zusätzlich **sternförmig** ist (Thm. 4.15); dann ist $\varphi(x)=\int_0^1\langle F(x_0+t(x-x_0)),x-x_0\rangle dt$ ein Potential.
+@S | Kurvenintegrale | Differenzieren unter dem Integral | a2-paramint | Skript Ana 2, Satz 4.16
+? Wann darf man nach einem Parameter unter dem Integral ableiten?
+! Ist $f(x,t)$ stetig und $\partial_{x_k}f$ existiert und ist stetig auf $D\times[a,b]$, so ist $F(x)=\int_a^bf(x,t)\,dt$ partiell differenzierbar mit $\partial_kF(x)=\int_a^b\partial_{x_k}f(x,t)\,dt$.
+@A | Kurvenintegrale | Länge einer Schraubenlinie | a2-laengeA
+? Berechne die Länge von $\gamma(t)=(\cos t,\sin t,t)$, $t\in[0,2\pi]$.
+! $\gamma'(t)=(-\sin t,\cos t,1)$, $|\gamma'(t)|_2=\sqrt2$. Also $\ell(\gamma)=2\pi\sqrt2$.
+@A | Kurvenintegrale | Potential bestimmen | a2-potA
+? Hat $F(x,y)=(2xy,\;x^2+3y^2)$ ein Potential? Bestimme es.
+! $\partial_yF_1=2x=\partial_xF_2$, und $\mathbb R^2$ ist sternförmig: ja. Aus $\partial_x\varphi=2xy$ folgt $\varphi=x^2y+c(y)$, aus $\partial_y\varphi=x^2+c'(y)=x^2+3y^2$ folgt $c=y^3$. Also $\varphi=x^2y+y^3$.
+@A | Kurvenintegrale | Wirbelfeld | a2-wirbelA
+? Zeige: $F(x,y)=\frac{(-y,x)}{x^2+y^2}$ erfüllt auf $\mathbb R^2\setminus\{0\}$ die Integrabilitätsbedingung, hat dort aber kein Potential.
+! $\partial_yF_1=\frac{y^2-x^2}{(x^2+y^2)^2}=\partial_xF_2$. Längs des Einheitskreises $\gamma(t)=(\cos t,\sin t)$ ist $\langle F(\gamma),\gamma'\rangle=1$, also $\int_\gamma F\cdot dx=2\pi\ne0$. Ein Potential würde $0$ liefern. Grund: $\mathbb R^2\setminus\{0\}$ ist nicht sternförmig.
+@D | Differentialgleichungen | Anfangswertproblem | a2-awp | Skript Ana 2, Abschnitt 5.1, Lemma 5.6
+? Was ist ein Anfangswertproblem, und welche Integralgleichung ist dazu äquivalent?
+! Gesucht ist $u\in C^1$ mit $u'(t)=f(t,u(t))$, $u(t_0)=u_0$. Für stetiges $f$ ist das äquivalent zu $$u(t)=u_0+\int_{t_0}^tf(s,u(s))\,ds$$ mit nur stetigem $u$ (Hauptsatz).
+@D | Differentialgleichungen | Lokal Lipschitz | a2-lokLip | Skript Ana 2, Def. 5.4
+? Wann heißt $f(t,x)$ lokal Lipschitz in $x$?
+! Zu jedem $(t_0,x_0)$ gibt es $\delta,r,L>0$ mit $|f(t,x)-f(t,y)|\le L|x-y|$ für $|t-t_0|\le\delta$ und $x,y\in B(x_0,r)$. Hinreichend: $f$ stetig und stetig partiell differenzierbar in $x$.
+@S | Differentialgleichungen | Picard-Lindelöf | a2-picard | Skript Ana 2, Thm. 5.7
+? Was besagt der Existenz- und Eindeutigkeitssatz (Picard-Lindelöf) im Skript?
+! Ist $f$ stetig und lokal Lipschitz in $x$, so gilt:
+- Es gibt genau eine **maximale Lösung** $u$ auf $[0,t^+(u_0))$; Lösungen stimmen auf gemeinsamen Intervallen überein.
+- Blow-up: Ist $t^+(u_0)<\infty$, so gilt $|u(t)|\to\infty$ für $t\to t^+(u_0)$.
+- Stetige (Lipschitz-)Abhängigkeit vom Anfangswert.
+
+Beweis: Fixpunkt des Integraloperators mit dem Banachschen Fixpunktsatz.
+@S | Differentialgleichungen | Gronwall-Ungleichung | a2-gronwall | Skript Ana 2, Satz 5.8
+? Was besagt die Gronwallsche Ungleichung?
+! Gilt $0\le\varphi(t)\le a+b\int_{t_0}^t\varphi(s)\,ds$ für $t\ge t_0$ mit $a,b\ge0$, so folgt $$\varphi(t)\le a\,e^{b(t-t_0)}.$$ Damit zeigt man Eindeutigkeit (mit $a=0$) und stetige Abhängigkeit.
+@S | Differentialgleichungen | Globale Existenz | a2-global | Skript Ana 2, Satz 5.9
+? Wie zeigt man, dass eine maximale Lösung für alle Zeiten existiert?
+! Indirekt über das Blow-up-Kriterium: Man zeigt, dass $u$ beschränkt bleibt. Hinreichend (Satz 5.9): $\langle f(t,x),x\rangle\le c(1+|x|^2)$; dann wächst $|u(t)|^2$ höchstens exponentiell (Gronwall), also $t^+=\infty$.
+@D | Differentialgleichungen | Fundamentalsystem | a2-linfund | Skript Ana 2, Lemma 5.17, Def. 5.19
+? Was ist ein Fundamentalsystem bzw. eine Fundamentallösung von $u'=A(t)u$?
+! Der Lösungsraum ist ein $m$-dimensionaler Vektorraum, und $u\mapsto u(t_0)$ ist ein Isomorphismus. Eine Basis $y_1,\dots,y_m$ heißt Fundamentalsystem; $Y=[y_1\cdots y_m]$ ist eine Fundamentallösung ($Y'=AY$, $Y(t)$ invertierbar). Mit $Y(t_0)=E$: Hauptfundamentallösung.
+@S | Differentialgleichungen | Variation der Konstanten | a2-varkonst | Skript Ana 2, Satz 5.20
+? Wie löst man das inhomogene lineare System $u'=A(t)u+g(t)$, $u(t_0)=u_0$?
+! Mit einer Fundamentallösung $Y$: $$u(t)=Y(t)Y(t_0)^{-1}u_0+\int_{t_0}^tY(t)Y(s)^{-1}g(s)\,ds.$$ Lösung = homogene Lösung + spezielle Lösung.
+@S | Differentialgleichungen | Matrixexponential | a2-matexp | Skript Ana 2, Satz 5.21
+? Wie löst man $u'=Au$ mit konstanter Matrix $A$, und welche Regeln gelten für $e^{tA}$?
+! $u(t)=e^{tA}u_0$ mit $$e^{tA}=\sum_{n=0}^\infty\frac{t^nA^n}{n!}.$$ Es gilt $\frac d{dt}e^{tA}=Ae^{tA}$, $e^{(t+s)A}=e^{tA}e^{sA}$, $(e^{tA})^{-1}=e^{-tA}$, und $e^{A+B}=e^Ae^B$, **falls** $AB=BA$.
+@S | Differentialgleichungen | Lösungen über Eigenwerte und Jordanform | a2-jordanexp | Skript Ana 2, Thm. 5.23
+? Wie berechnet man $e^{tA}$ bzw. ein Fundamentalsystem konkret?
+! Ist $A=SJS^{-1}$ (Jordanform), so ist $e^{tA}=Se^{tJ}S^{-1}$. Für ein Jordan-Kästchen $J=\lambda E+N$: $$e^{tJ}=e^{\lambda t}\Big(E+tN+\dots+\tfrac{t^{k-1}}{(k-1)!}N^{k-1}\Big).$$ Bei diagonalisierbarem $A$ mit Eigenbasis $v_i$: $y_i(t)=e^{\lambda_it}v_i$.
+@S | Differentialgleichungen | Stabilität linearer Systeme | a2-stab | Skript Ana 2, Thm. 5.26
+? Wann konvergieren alle Lösungen von $u'=Au$ gegen $0$?
+! Mit der Spektralschranke $s(A)=\max\{\operatorname{Re}\lambda:\lambda\text{ Eigenwert}\}$ gilt $\|e^{tA}\|\le M_\varepsilon e^{(s(A)+\varepsilon)t}$. Alle Lösungen gehen genau dann gegen $0$, wenn $s(A)<0$, und dann sogar exponentiell schnell.
+@S | Differentialgleichungen | Linearisierte Stabilität | a2-linstab | Skript Ana 2, Thm. 5.28
+? Wann ist ein Gleichgewicht $u^\ast$ von $u'=f(u)$ stabil?
+! Ist $f(u^\ast)=0$ und $s(f'(u^\ast))<0$, so ist $u^\ast$ lokal exponentiell stabil: Lösungen mit Start nahe $u^\ast$ existieren global und konvergieren exponentiell gegen $u^\ast$.
+@A | Differentialgleichungen | Blow-up | a2-odeA
+? Löse $u'=u^2$, $u(0)=1$, und bestimme die maximale Existenzzeit.
+! Trennung der Variablen: $u(t)=\frac1{1-t}$ auf $[0,1)$. Für $t\to1$ gilt $u\to\infty$: Blow-up, wie Thm. 5.7 c) es zulässt, obwohl $f(u)=u^2$ glatt ist.
+@A | Differentialgleichungen | Nicht eindeutige Lösung | a2-nonuniqA
+? Zeige, dass $u'=\sqrt{|u|}$, $u(0)=0$, mehrere Lösungen hat. Was ist hier verletzt?
+! $u\equiv0$ und $u(t)=\frac{t^2}4$ ($t\ge0$) lösen beide: $u'=\frac t2=\sqrt{t^2/4}$. $f(x)=\sqrt{|x|}$ ist bei $0$ nicht Lipschitz, also greift Picard-Lindelöf nicht.
+@A | Differentialgleichungen | Lineare DGL lösen | a2-linA
+? Löse $u'=2u+e^t$, $u(0)=0$.
+! Variation der Konstanten mit $Y(t)=e^{2t}$: $u(t)=\int_0^te^{2(t-s)}e^s\,ds=e^{2t}(1-e^{-t})=e^{2t}-e^t$. Probe: $u'=2e^{2t}-e^t=2u+e^t$ ✓.
+@A | Differentialgleichungen | Matrixexponential berechnen | a2-expA
+? Berechne $e^{tA}$ für $A=\begin{pmatrix}0&1\\0&0\end{pmatrix}$ und für $B=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$.
+! $A^2=0$, also $e^{tA}=E+tA=\begin{pmatrix}1&t\\0&1\end{pmatrix}$.
+
+$B^2=-E$, daher sortieren sich die Reihenglieder zu $e^{tB}=\cos t\,E+\sin t\,B=\begin{pmatrix}\cos t&-\sin t\\\sin t&\cos t\end{pmatrix}$, eine Drehung.
+
+#M la1 | Lineare Algebra 1 | Vektorräume, lineare Abbildungen, Matrizen, Determinanten, Eigenwerte
+@D | Algebraische Strukturen | Gruppe | la1-1 | Skript LA, Def. 5.9
+? Was ist eine Gruppe?
+! Eine Menge $G$ mit Verknüpfung $\circ$, sodass
+- $\circ$ assoziativ ist,
+- ein neutrales Element $e$ existiert ($e\circ a=a\circ e=a$),
+- jedes $a$ ein Inverses $a^{-1}$ hat ($a\circ a^{-1}=a^{-1}\circ a=e$).
+
+Abelsch, wenn zusätzlich $a\circ b=b\circ a$.
+@D | Algebraische Strukturen | Körper | la1-2 | Skript LA, Def. 5.38
+? Was ist ein Körper?
+! Eine Menge $K$ mit $+$ und $\cdot$, sodass
+- $(K,+)$ abelsche Gruppe mit neutralem Element $0$,
+- $(K\setminus\{0\},\cdot)$ abelsche Gruppe mit neutralem Element $1$,
+- Distributivgesetz $a(b+c)=ab+ac$ gilt.
+
+Beispiele: $\mathbb Q,\mathbb R,\mathbb C,\mathbb F_p$ für $p$ prim.
+@D | Vektorräume | Vektorraum | la1-3 | Skript LA, Def. 6.1
+? Was ist ein $K$-Vektorraum?
+! Eine abelsche Gruppe $(V,+)$ mit Skalarmultiplikation $K\times V\to V$, sodass für alle $\lambda,\mu\in K$, $v,w\in V$:
+- $(\lambda\mu)v=\lambda(\mu v)$ und $1\cdot v=v$,
+- $\lambda(v+w)=\lambda v+\lambda w$,
+- $(\lambda+\mu)v=\lambda v+\mu v$.
+@D | Vektorräume | Untervektorraum | la1-4 | Skript LA, Def. 8.1
+? Wann ist $U\subseteq V$ ein Untervektorraum?
+! Wenn
+- $0\in U$ (bzw. $U\ne\emptyset$),
+- $u+w\in U$ für alle $u,w\in U$,
+- $\lambda u\in U$ für alle $\lambda\in K$, $u\in U$.
+@D | Vektorräume | Lineare Unabhängigkeit | la1-5 | Skript LA, Def. 6.7
+? Wann heißen $v_1,\dots,v_n$ linear unabhängig?
+! Wenn aus $\lambda_1v_1+\dots+\lambda_nv_n=0$ stets $\lambda_1=\dots=\lambda_n=0$ folgt. Sonst linear abhängig: Dann ist ein $v_i$ Linearkombination der anderen.
+@D | Vektorräume | Erzeugendensystem und Spann | la1-6 | Skript LA, Def. 6.13, 6.17
+? Was ist der Spann (lineare Hülle) einer Familie, und wann ist sie ein Erzeugendensystem?
+! $\operatorname{span}(v_1,\dots,v_n)=\{\lambda_1v_1+\dots+\lambda_nv_n:\lambda_i\in K\}$, der kleinste Untervektorraum, der alle $v_i$ enthält. Erzeugendensystem von $V$, wenn der Spann ganz $V$ ist.
+@D | Vektorräume | Basis | la1-7 | Skript LA, Def. 7.1, Satz 7.3, 7.4, 7.15
+? Was ist eine Basis? Nenne äquivalente Charakterisierungen.
+! Ein linear unabhängiges Erzeugendensystem. Äquivalent:
+- ein minimales Erzeugendensystem,
+- eine maximal linear unabhängige Familie,
+- jedes $v\in V$ ist **eindeutig** als Linearkombination darstellbar.
+@D | Vektorräume | Dimension | la1-8 | Skript LA, Satz 7.10, Def. 7.11
+? Wie ist die Dimension eines Vektorraums definiert, und warum ist das wohldefiniert?
+! $\dim V$ ist die Anzahl der Elemente einer Basis. Wohldefiniert, weil nach dem Austauschsatz von Steinitz alle Basen gleich viele Elemente haben.
+@D | Lineare Abbildungen | Lineare Abbildung | la1-9 | Skript LA, Def. 9.1
+? Wann heißt $f:V\to W$ linear?
+! Wenn $f(v+w)=f(v)+f(w)$ und $f(\lambda v)=\lambda f(v)$ für alle $v,w\in V$, $\lambda\in K$. Insbesondere $f(0)=0$.
+@D | Lineare Abbildungen | Kern und Bild | la1-10 | Skript LA, Def. 9.9
+? Definiere Kern und Bild einer linearen Abbildung $f:V\to W$.
+! $\ker f=\{v\in V: f(v)=0\}$ ist Untervektorraum von $V$.
+
+$\operatorname{im} f=\{f(v):v\in V\}$ ist Untervektorraum von $W$.
+@D | Matrizen | Rang | la1-11 | Skript LA, Def. 8.21, 9.19
+? Was ist der Rang einer Matrix $A$ bzw. einer linearen Abbildung $f$?
+! $\operatorname{rg}f=\dim\operatorname{im}f$. Für $A$: die Dimension des Spaltenraums (= maximale Anzahl linear unabhängiger Spalten), und das ist gleich dem Zeilenrang.
+@D | Lineare Abbildungen | Isomorphismus | la1-12 | Skript LA, Def. 9.4, Satz 9.23
+? Was ist ein Isomorphismus von Vektorräumen, und wann sind endlichdimensionale Räume isomorph?
+! Eine bijektive lineare Abbildung (die Umkehrung ist dann automatisch linear). Endlichdimensionale $K$-Vektorräume sind genau dann isomorph, wenn sie gleiche Dimension haben.
+@D | Matrizen | Invertierbare Matrix | la1-13 | Skript LA, Def. 5.55, Satz 12.17
+? Wann heißt $A\in K^{n\times n}$ invertierbar? Nenne äquivalente Bedingungen.
+! Es gibt $B$ mit $AB=BA=E_n$. Äquivalent:
+- $\operatorname{rg}A=n$,
+- $\det A\ne0$,
+- $Ax=0$ hat nur die Lösung $x=0$,
+- die Spalten bilden eine Basis von $K^n$.
+@D | Determinanten | Leibniz-Formel | la1-14 | Skript LA, Abschnitt 12.3, Def. 12.11
+? Wie ist die Determinante einer $n\times n$-Matrix nach Leibniz definiert?
+! $$\det A=\sum_{\sigma\in S_n}\operatorname{sgn}(\sigma)\,a_{1\sigma(1)}a_{2\sigma(2)}\cdots a_{n\sigma(n)}.$$
+Sie ist die eindeutige alternierende, multilineare Funktion der Spalten mit $\det E_n=1$.
+@D | Eigenwerte | Eigenwert und Eigenraum | la1-15 | Skript LA, Def. 13.1
+? Definiere Eigenwert, Eigenvektor und Eigenraum eines Endomorphismus $f$.
+! $\lambda\in K$ ist Eigenwert, wenn es $v\ne0$ gibt mit $f(v)=\lambda v$; $v$ heißt dann Eigenvektor.
+
+Eigenraum: $E_\lambda=\ker(f-\lambda\,\mathrm{id})$. Seine Dimension ist die geometrische Vielfachheit.
+@D | Eigenwerte | Charakteristisches Polynom | la1-16 | Skript LA, Abschnitt 13.2, Satz 13.7
+? Was ist das charakteristische Polynom, und wozu dient es?
+! $\chi_A(t)=\det(t\,E_n-A)$, ein normiertes Polynom vom Grad $n$. Seine Nullstellen sind genau die Eigenwerte von $A$. Die Vielfachheit als Nullstelle heißt algebraische Vielfachheit.
+@D | Eigenwerte | Diagonalisierbarkeit | la1-17 | Skript LA, Def. 14.1
+? Wann heißt ein Endomorphismus bzw. eine Matrix diagonalisierbar?
+! $f$ ist diagonalisierbar, wenn $V$ eine Basis aus Eigenvektoren von $f$ hat. Für Matrizen: Es gibt invertierbares $S$ mit $S^{-1}AS$ diagonal.
+@D | Vektorräume | Direkte Summe | la1-18 | Skript LA, Def. 8.10, Satz 8.11
+? Wann ist $V=U\oplus W$ eine direkte Summe?
+! Wenn $V=U+W$ und $U\cap W=\{0\}$. Äquivalent: Jedes $v\in V$ schreibt sich **eindeutig** als $v=u+w$ mit $u\in U$, $w\in W$.
+@D | Matrizen | Ähnliche Matrizen | la1-19 | Skript LA, Def. 10.9
+? Wann heißen $A,B\in K^{n\times n}$ ähnlich, und was haben ähnliche Matrizen gemeinsam?
+! Wenn $B=S^{-1}AS$ für ein invertierbares $S$. Sie beschreiben denselben Endomorphismus in verschiedenen Basen und haben dasselbe charakteristische Polynom, also gleiche Eigenwerte, Spur, Determinante und Rang.
+@S | Vektorräume | Basisergänzungssatz | la1-20 | Skript LA, Satz 7.5
+? Formuliere den Basisergänzungssatz.
+! Ist $V$ endlich erzeugt, so lässt sich jede linear unabhängige Familie durch Vektoren aus einem beliebigen Erzeugendensystem zu einer Basis von $V$ ergänzen.
+@S | Vektorräume | Austauschsatz von Steinitz | la1-21 | Skript LA, Satz 7.10 (Austauschsatz)
+? Was besagt der Austauschsatz von Steinitz?
+! Ist $(v_1,\dots,v_n)$ eine Basis von $V$ und $(w_1,\dots,w_k)$ linear unabhängig, so ist $k\le n$, und man kann $k$ der $v_i$ so durch $w_1,\dots,w_k$ ersetzen, dass wieder eine Basis entsteht.
+@S | Lineare Abbildungen | Dimensionsformel (Rangsatz) | la1-22 | Skript LA, Satz 9.21
+? Wie lautet die Dimensionsformel für lineare Abbildungen?
+! Für $f:V\to W$ linear, $V$ endlichdimensional: $$\dim V=\dim\ker f+\dim\operatorname{im}f.$$
+@S | Vektorräume | Dimensionsformel für Summen | la1-23 | Skript LA, Satz 8.17
+? Wie hängen die Dimensionen von $U$, $W$, $U+W$ und $U\cap W$ zusammen?
+! $$\dim(U+W)=\dim U+\dim W-\dim(U\cap W).$$
+@S | Lineare Abbildungen | Injektivität über den Kern | la1-24 | Skript LA, Satz 9.11
+? Wann ist eine lineare Abbildung injektiv?
+! $f$ injektiv ⇔ $\ker f=\{0\}$.
+
+Beweis „⇐“: $f(v)=f(w)$ ⇒ $f(v-w)=0$ ⇒ $v-w\in\ker f$ ⇒ $v=w$.
+@S | Lineare Abbildungen | Injektiv = surjektiv | la1-25 | Skript LA, Satz 9.22
+? Was gilt für lineare Abbildungen zwischen Räumen gleicher endlicher Dimension?
+! Ist $\dim V=\dim W<\infty$ und $f:V\to W$ linear, so gilt: $f$ injektiv ⇔ $f$ surjektiv ⇔ $f$ bijektiv. (Folgt direkt aus der Dimensionsformel.)
+@S | Matrizen | Zeilenrang gleich Spaltenrang | la1-26 | Skript LA, Satz 8.22
+? Wie verhalten sich Zeilen- und Spaltenrang einer Matrix?
+! Für jede Matrix $A\in K^{m\times n}$ gilt Zeilenrang = Spaltenrang, also $\operatorname{rg}A=\operatorname{rg}A^T$.
+@S | Matrizen | Lösbarkeit linearer Gleichungssysteme | la1-27 | Skript LA, Satz 11.2, 11.5
+? Wann ist $Ax=b$ lösbar, und wie sieht die Lösungsmenge aus?
+! Lösbar ⇔ $\operatorname{rg}A=\operatorname{rg}(A\,|\,b)$.
+
+Ist $x_0$ eine spezielle Lösung, so ist die Lösungsmenge $x_0+\ker A$, ein affiner Raum der Dimension $n-\operatorname{rg}A$.
+@S | Determinanten | Multiplikationssatz | la1-28 | Skript LA, Satz 12.16
+? Was gilt für $\det(AB)$, und welche Folgerungen hat das?
+! $$\det(AB)=\det A\cdot\det B.$$
+Folgerungen: $\det(A^{-1})=\frac1{\det A}$, ähnliche Matrizen haben gleiche Determinante.
+@S | Determinanten | Laplace-Entwicklung | la1-29 | Skript LA, Abschnitt 12.5
+? Wie lautet der Entwicklungssatz von Laplace (nach der $i$-ten Zeile)?
+! $$\det A=\sum_{j=1}^n(-1)^{i+j}a_{ij}\det A_{ij},$$ wobei $A_{ij}$ aus $A$ durch Streichen von Zeile $i$ und Spalte $j$ entsteht. Analog nach Spalten.
+@S | Determinanten | Cramersche Regel | la1-30 | Skript LA, Satz 12.22
+? Was besagt die Cramersche Regel?
+! Ist $\det A\ne0$, so hat $Ax=b$ die eindeutige Lösung $$x_i=\frac{\det A_i}{\det A},$$ wobei $A_i$ aus $A$ entsteht, indem die $i$-te Spalte durch $b$ ersetzt wird.
+@S | Eigenwerte | Eigenvektoren zu verschiedenen Eigenwerten | la1-31 | Skript LA, Satz 13.3
+? Was weiß man über Eigenvektoren zu verschiedenen Eigenwerten?
+! Eigenvektoren zu paarweise verschiedenen Eigenwerten sind linear unabhängig. Folgerung: Hat $A\in K^{n\times n}$ $n$ verschiedene Eigenwerte, so ist $A$ diagonalisierbar.
+@S | Eigenwerte | Diagonalisierbarkeitskriterium | la1-32 | Skript LA, Satz 14.6
+? Wann genau ist ein Endomorphismus diagonalisierbar (über Vielfachheiten)?
+! Genau dann, wenn
+- das charakteristische Polynom in Linearfaktoren zerfällt und
+- für jeden Eigenwert geometrische = algebraische Vielfachheit gilt.
+
+Allgemein gilt $1\le$ geom. $\le$ alg. Vielfachheit.
+@S | Lineare Abbildungen | Basiswechsel | la1-33 | Skript LA, Abschnitt 10.3
+? Wie ändert sich die Darstellungsmatrix eines Endomorphismus beim Basiswechsel?
+! Ist $S$ die Basiswechselmatrix von $B'$ nach $B$ (Spalten = Koordinaten der neuen Basisvektoren bzgl. $B$), so gilt $$M_{B'}(f)=S^{-1}\,M_B(f)\,S.$$
+@S | Lineare Abbildungen | Homomorphiesatz | la1-34 | Skript LA, Satz 9.17
+? Was besagt der Homomorphiesatz für lineare Abbildungen?
+! Für $f:V\to W$ linear ist $$V/\ker f\;\cong\;\operatorname{im}f,\qquad v+\ker f\mapsto f(v)$$ ein Isomorphismus.
+@A | Vektorräume | Lineare Unabhängigkeit prüfen | la1-35
+? Sind $(1,2,3)$, $(4,5,6)$, $(7,8,9)$ linear unabhängig?
+! Nein: $(1,2,3)-2(4,5,6)+(7,8,9)=(0,0,0)$. Der Rang ist $2$, die Determinante $0$.
+@A | Determinanten | 3×3-Determinante | la1-36
+? Berechne $\det\begin{pmatrix}2&1&0\\1&3&1\\0&1&2\end{pmatrix}$.
+! Entwicklung nach der ersten Zeile: $$2\,(3\cdot2-1\cdot1)-1\,(1\cdot2-1\cdot0)+0=10-2=8.$$
+@A | Eigenwerte | Eigenwerte einer 2×2-Matrix | la1-37
+? Bestimme Eigenwerte und Eigenvektoren von $\begin{pmatrix}2&1\\1&2\end{pmatrix}$.
+! $\chi(t)=(t-2)^2-1=(t-1)(t-3)$. Eigenwerte $1$ und $3$.
+
+$E_1=\operatorname{span}\begin{pmatrix}1\\-1\end{pmatrix}$, $E_3=\operatorname{span}\begin{pmatrix}1\\1\end{pmatrix}$.
+@A | Eigenwerte | Scherung diagonalisierbar? | la1-38
+? Ist $A=\begin{pmatrix}1&1\\0&1\end{pmatrix}$ diagonalisierbar?
+! Nein. Einziger Eigenwert $1$ mit algebraischer Vielfachheit $2$, aber $\ker(A-E)=\operatorname{span}(e_1)$ hat Dimension $1$.
+@A | Matrizen | Inverse einer 2×2-Matrix | la1-39
+? Berechne die Inverse von $\begin{pmatrix}1&2\\3&4\end{pmatrix}$.
+! Für $\begin{pmatrix}a&b\\c&d\end{pmatrix}$ ist die Inverse $\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$. Hier $ad-bc=-2$: $$A^{-1}=\begin{pmatrix}-2&1\\\tfrac32&-\tfrac12\end{pmatrix}.$$
+@A | Lineare Abbildungen | Kern bestimmen | la1-40
+? Bestimme Kern und Rang von $\begin{pmatrix}1&2&3\\2&4&6\end{pmatrix}$.
+! Die zweite Zeile ist das Doppelte der ersten, also Rang $1$. Kern: $x+2y+3z=0$, Basis $(-2,1,0)$, $(-3,0,1)$. Dimension $2=3-1$ ✓.
+@A | Vektorräume | Ebene als Untervektorraum | la1-41
+? Zeige: $U=\{x\in\mathbb R^3:x_1+x_2+x_3=0\}$ ist ein Untervektorraum. Welche Dimension hat er?
+! $U=\ker\big(x\mapsto x_1+x_2+x_3\big)$ ist Kern einer linearen Abbildung, also Untervektorraum. Die Abbildung ist surjektiv auf $\mathbb R$, also $\dim U=3-1=2$. Basis: $(1,-1,0)$, $(0,1,-1)$.
+@A | Matrizen | LGS lösen | la1-42
+? Löse $x+y+z=6$, $x-y+z=2$, $2x+y-z=1$.
+! Erste minus zweite Gleichung: $2y=4$, also $y=2$. Dann $x+z=4$ und $2x-z=-1$, addiert $3x=3$. Lösung: $x=1$, $y=2$, $z=3$.
+@A | Lineare Abbildungen | Ableitung als lineare Abbildung | la1-43
+? Sei $D:\mathbb R[x]_{\le3}\to\mathbb R[x]_{\le3}$, $p\mapsto p'$. Bestimme die Darstellungsmatrix bzgl. $(1,x,x^2,x^3)$, Kern und Rang.
+! $$M=\begin{pmatrix}0&1&0&0\\0&0&2&0\\0&0&0&3\\0&0&0&0\end{pmatrix}$$
+Kern = konstante Polynome (Dim. 1), Rang 3. $D$ ist nilpotent: $D^4=0$.
+@A | Eigenwerte | Eigenwerte einer Projektion | la1-44
+? Sei $A^2=A$. Welche Eigenwerte kann $A$ haben?
+! Aus $Av=\lambda v$, $v\ne0$ folgt $\lambda v=Av=A^2v=\lambda^2v$, also $\lambda^2=\lambda$, d.h. $\lambda\in\{0,1\}$.
+@A | Determinanten | Determinante der Inversen | la1-45
+? Zeige $\det(A^{-1})=\frac1{\det A}$ für invertierbares $A$.
+! $1=\det E=\det(AA^{-1})=\det A\cdot\det A^{-1}$.
+@V | Lineare Gleichungssysteme | Gauß-Algorithmus | la1-gauss | Skript LA, Abschnitt 3.3, Satz 3.4
+? Wie funktioniert der Gauß-Algorithmus, und warum ändert er die Lösungsmenge nicht?
+! Mit elementaren Zeilenumformungen (Zeilen vertauschen, mit $\lambda\ne0$ multiplizieren, Vielfaches einer Zeile zu einer anderen addieren) bringt man $(A\,|\,b)$ auf **Zeilenstufenform**. Jede Umformung ist umkehrbar, daher bleibt die Lösungsmenge gleich (Satz 3.4).
+
+Dann liest man ab: Rang = Anzahl der Stufen, freie Variablen = Spalten ohne Stufe, Lösung durch Rückwärtseinsetzen.
+@S | Lineare Gleichungssysteme | Homogene Systeme mit vielen Unbekannten | la1-homog | Skript LA, Folgerung 3.9, Satz 11.8
+? Wann hat ein homogenes LGS $Ax=0$ sicher eine nichttriviale Lösung?
+! Wenn es mehr Unbekannte als Gleichungen hat ($n>m$). Allgemein: genau dann, wenn $\operatorname{rg}A<n$; für quadratisches $A$ genau dann, wenn $\det A=0$.
+@D | Grundbegriffe | Injektiv, surjektiv, bijektiv | la1-abb | Skript LA, Def. 4.15
+? Definiere injektiv, surjektiv und bijektiv für $f:A\to B$.
+! Injektiv: aus $f(a)=f(a')$ folgt $a=a'$. Surjektiv: $f(A)=B$. Bijektiv: beides; dann gibt es die Umkehrabbildung $f^{-1}$ mit $f^{-1}\circ f=\mathrm{id}_A$, $f\circ f^{-1}=\mathrm{id}_B$.
+@D | Grundbegriffe | Äquivalenzrelation | la1-aeq | Skript LA, Def. 4.22, Satz 4.24
+? Was ist eine Äquivalenzrelation, und was folgt für die Menge?
+! Eine Relation $\sim$, die reflexiv ($a\sim a$), symmetrisch ($a\sim b\Rightarrow b\sim a$) und transitiv ($a\sim b,\,b\sim c\Rightarrow a\sim c$) ist.
+
+Die Äquivalenzklassen $[a]=\{b:b\sim a\}$ zerlegen $A$ in paarweise disjunkte, nichtleere Teilmengen (Satz 4.24).
+@D | Algebraische Strukturen | Permutation und Signum | la1-perm | Skript LA, Def. 5.14, 5.18, 12.1, Satz 12.3
+? Was ist das Signum einer Permutation, und welche Eigenschaften hat es?
+! Mit der Fehlstandszahl $F(\pi)$ (Anzahl der Paare $i<j$ mit $\pi(i)>\pi(j)$) ist $\operatorname{sign}\pi=(-1)^{F(\pi)}$.
+
+Es gilt $\operatorname{sign}(\sigma\circ\tau)=\operatorname{sign}\sigma\cdot\operatorname{sign}\tau$, jede Transposition hat Signum $-1$, und ein Produkt aus $r$ Transpositionen hat Signum $(-1)^r$.
+@S | Algebraische Strukturen | Untergruppenkriterium | la1-ugr | Skript LA, Satz 5.25
+? Wann ist eine Teilmenge $U$ einer Gruppe $G$ eine Untergruppe?
+! Genau dann, wenn $U\ne\emptyset$ und für alle $a,b\in U$ gilt: $a*b^{-1}\in U$.
+@D | Algebraische Strukturen | Gruppenhomomorphismus | la1-homo | Skript LA, Def. 5.28
+? Was ist ein Gruppenhomomorphismus, und was ist sein Kern?
+! $\Phi:G\to H$ mit $\Phi(a*b)=\Phi(a)\circ\Phi(b)$. Dann ist $\Phi(e_G)=e_H$ und $\Phi(a^{-1})=\Phi(a)^{-1}$. Der Kern $\{a:\Phi(a)=e_H\}$ ist eine Untergruppe; $\Phi$ ist injektiv genau dann, wenn der Kern $\{e\}$ ist.
+@D | Algebraische Strukturen | Ring | la1-ring | Skript LA, Def. 5.30, 5.34
+? Was ist ein Ring? Was ist ein Nullteiler?
+! Eine Menge $R$ mit $+$ und $\cdot$, sodass $(R,+)$ eine abelsche Gruppe ist, $\cdot$ assoziativ ist und die Distributivgesetze gelten.
+
+Nullteiler: $a\ne0$ mit $ab=0$ für ein $b\ne0$. Beispiel: in $\mathbb Z/6\mathbb Z$ ist $\bar2\cdot\bar3=\bar0$. Körper haben keine Nullteiler.
+@S | Algebraische Strukturen | Restklassen modulo n | la1-zn | Skript LA, Abschnitt 5.3, Satz 5.72
+? Wann ist $\mathbb Z/n\mathbb Z$ ein Körper? Welche Restklassen sind invertierbar?
+! $\bar a$ ist invertierbar genau dann, wenn $\operatorname{ggT}(a,n)=1$ (Satz 5.72). Daher ist $\mathbb Z/n\mathbb Z$ genau dann ein Körper, wenn $n$ eine Primzahl ist.
+@D | Algebraische Strukturen | Charakteristik | la1-char | Skript LA, Def. 5.43
+? Was ist die Charakteristik eines Körpers?
+! Die kleinste Zahl $m\in\mathbb N$ mit $\underbrace{1+\dots+1}_{m}=0$; gibt es keine, ist die Charakteristik $0$. Sie ist stets $0$ oder eine Primzahl. $\mathbb F_p$ hat Charakteristik $p$, $\mathbb Q,\mathbb R,\mathbb C$ haben $0$.
+@S | Algebraische Strukturen | Satz von Euler-Fermat | la1-euler | Skript LA, Satz 5.79, 5.81
+? Was besagt der Satz von Euler-Fermat, und wozu dient er?
+! Für $\operatorname{ggT}(a,n)=1$ gilt $$a^{\varphi(n)}\equiv1\pmod n,$$ mit der Eulerschen $\varphi$-Funktion. Für Primzahlen $p$: $a^{p-1}\equiv1$ (kleiner Fermat). Grundlage der RSA-Verschlüsselung (Satz 5.81).
+@S | Matrizen | Die allgemeine lineare Gruppe | la1-gl | Skript LA, Satz 5.56
+? Welche Struktur haben die invertierbaren $n\times n$-Matrizen?
+! Sie bilden mit der Matrixmultiplikation eine Gruppe $GL(n,K)$, für $n\ge2$ nicht abelsch. Es gilt $(AB)^{-1}=B^{-1}A^{-1}$.
+@D | Algebraische Strukturen | Polynomring | la1-poly | Skript LA, Def. 5.60, Satz 5.61
+? Was ist ein Polynom im Sinne der LA, und warum unterscheidet man es von der Polynomfunktion?
+! Eine formale Summe $a_0+a_1X+\dots+a_nX^n$ mit $a_i\in K$, also eigentlich die Koeffizientenfolge. $K[X]$ ist ein kommutativer Ring mit Eins.
+
+Über endlichen Körpern können verschiedene Polynome dieselbe Funktion liefern: über $\mathbb F_2$ ist $X^2+X\ne0$, aber $x^2+x=0$ für alle $x\in\mathbb F_2$.
+@S | Vektorräume | Existenz eines Komplements | la1-kompl | Skript LA, Satz 8.13
+? Hat jeder Untervektorraum ein Komplement?
+! Ja: Zu jedem UVR $U\subseteq V$ gibt es einen UVR $W$ mit $V=U\oplus W$. Man ergänzt eine Basis von $U$ zu einer Basis von $V$; die hinzugefügten Vektoren spannen $W$ auf. $W$ ist nicht eindeutig.
+@D | Vektorräume | Faktorraum | la1-fakt | Skript LA, Def. 8.27, Satz 8.28
+? Was ist der Faktorraum $V/U$, und welche Dimension hat er?
+! Die Menge der Nebenklassen $v+U$ (Äquivalenzklassen von $v\sim w\Leftrightarrow v-w\in U$) mit $(v+U)+(w+U)=(v+w)+U$ und $\lambda(v+U)=\lambda v+U$. Für endlichdimensionales $V$: $$\dim V/U=\dim V-\dim U.$$
+@S | Lineare Abbildungen | Lineare Fortsetzung | la1-fort | Skript LA, Satz 9.6
+? Wodurch ist eine lineare Abbildung eindeutig festgelegt?
+! Ist $(v_1,\dots,v_n)$ eine Basis von $V$ und sind $w_1,\dots,w_n\in W$ beliebig, so gibt es **genau eine** lineare Abbildung $\Phi:V\to W$ mit $\Phi(v_i)=w_i$.
+@S | Lineare Abbildungen | Der Raum Hom(V,W) | la1-hom | Skript LA, Satz 9.28, 9.29, 10.2
+? Welche Struktur hat $\operatorname{Hom}(V,W)$, und welche Dimension?
+! $\operatorname{Hom}(V,W)$ ist mit punktweiser Addition und Skalarmultiplikation ein Vektorraum. Nach Wahl von Basen ist $\Phi\mapsto M(\Phi)$ ein Isomorphismus auf $K^{m\times n}$, also $\dim\operatorname{Hom}(V,W)=\dim V\cdot\dim W$.
+@D | Lineare Abbildungen | Abbildungsmatrix | la1-darst | Skript LA, Abschnitt 10.1
+? Wie bekommt man die Abbildungsmatrix $M_C^B(\Phi)$ einer linearen Abbildung $\Phi:V\to W$ bzgl. Basen $B$ von $V$ und $C$ von $W$?
+! Die $j$-te Spalte enthält die Koordinaten von $\Phi(b_j)$ bezüglich $C$. Dann gilt für Koordinatenvektoren: $[\Phi(v)]_C=M_C^B(\Phi)\,[v]_B$.
+
+Merksatz: „Die Spalten sind die Bilder der Basisvektoren.“
+@S | Lineare Abbildungen | Matrix der Verkettung | la1-kompos | Skript LA, Satz 10.3
+? Was ist die Abbildungsmatrix einer Verkettung $\Psi\circ\Phi$?
+! Das Produkt der Matrizen: $$M_D^B(\Psi\circ\Phi)=M_D^C(\Psi)\,M_C^B(\Phi).$$ Deshalb ist die Matrixmultiplikation genau so definiert, wie sie ist (und assoziativ).
+@S | Lineare Abbildungen | Duale Abbildung | la1-dual | Skript LA, Satz 10.5
+? Was ist die duale Abbildung, und durch welche Matrix wird sie dargestellt?
+! Zu $\Phi:V\to W$ ist $\Phi^\ast:W^\ast\to V^\ast$, $\varphi\mapsto\varphi\circ\Phi$. Bezüglich der dualen Basen wird $\Phi^\ast$ durch die **transponierte** Matrix $A^T$ dargestellt.
+@D | Matrizen | Äquivalente Matrizen | la1-aequiv | Skript LA, Def. 10.7, Satz 10.8
+? Wann heißen zwei Matrizen $A,\tilde A\in K^{m\times n}$ äquivalent, und wann sind sie es?
+! Wenn $\tilde A=TAS^{-1}$ mit invertierbaren $T\in K^{m\times m}$, $S\in K^{n\times n}$ (Basiswechsel in Urbild und Ziel unabhängig voneinander).
+
+Zwei Matrizen sind genau dann äquivalent, wenn sie gleichen Rang $r$ haben; Normalform $\begin{pmatrix}E_r&0\\0&0\end{pmatrix}$.
+@S | Determinanten | Rechenregeln für Determinanten | la1-detprop | Skript LA, Abschnitt 12.5, Satz 12.14
+? Wie verändern Zeilenumformungen die Determinante, und welche weiteren Regeln gelten?
+! - Vielfaches einer Zeile zu einer anderen addieren: $\det$ bleibt gleich.
+- Zwei Zeilen vertauschen: Vorzeichenwechsel.
+- Eine Zeile mit $\lambda$ multiplizieren: $\det$ wird mit $\lambda$ multipliziert, also $\det(\lambda A)=\lambda^n\det A$.
+- $\det A^T=\det A$; Dreiecksmatrix: Produkt der Diagonaleinträge.
+@S | Determinanten | Inverse über die Adjunkte | la1-adj | Skript LA, Satz 12.20
+? Wie berechnet man $A^{-1}$ mit Determinanten?
+! Für $\det A\ne0$: $$(A^{-1})_{ij}=\frac{(-1)^{i+j}\det A_{ji}}{\det A},$$ wobei $A_{ji}$ durch Streichen von Zeile $j$ und Spalte $i$ entsteht (Achtung: Indizes vertauscht). Für $2\times2$ ergibt das $\frac1{ad-bc}\begin{pmatrix}d&-b\\-c&a\end{pmatrix}$.
+@S | Eigenwerte | Fundamentalsatz der Algebra | la1-fta | Skript LA, Satz 13.8
+? Was besagt der Fundamentalsatz der Algebra, und warum ist er für Eigenwerte wichtig?
+! Jedes komplexe Polynom vom Grad $\ge1$ hat eine Nullstelle in $\mathbb C$, zerfällt also in Linearfaktoren. Daher hat jede komplexe $n\times n$-Matrix $n$ Eigenwerte (mit Vielfachheit). Über $\mathbb R$ falsch: die Drehung um $90^\circ$ hat keinen reellen Eigenwert.
+@A | Algebraische Strukturen | Signum berechnen | la1-signA
+? Bestimme das Signum der Permutation $\pi=\begin{pmatrix}1&2&3&4\\3&1&4&2\end{pmatrix}$.
+! Fehlstände (Paare $i<j$ mit $\pi(i)>\pi(j)$): $(1,2)$: $3>1$; $(1,4)$: $3>2$; $(3,4)$: $4>2$. Das sind 3, also $\operatorname{sign}\pi=-1$.
+@A | Algebraische Strukturen | Inverses modulo 7 | la1-zinvA
+? Bestimme das Inverse von $\bar3$ in $\mathbb Z/7\mathbb Z$.
+! $3\cdot5=15=2\cdot7+1$, also $\bar3^{-1}=\bar5$. (Allgemein mit dem erweiterten euklidischen Algorithmus.)
+@A | Lineare Gleichungssysteme | LGS mit Parameter | la1-gaussA
+? Für welche $t\in\mathbb R$ ist $x+y=1$, $x+ty=2$ lösbar? Wann eindeutig?
+! Zweite minus erste Gleichung: $(t-1)y=1$. Für $t\ne1$ eindeutig: $y=\frac1{t-1}$, $x=1-y$. Für $t=1$ steht $0=1$ da: keine Lösung ($\operatorname{rg}A=1<2=\operatorname{rg}(A|b)$).
+@A | Lineare Abbildungen | Matrix einer Spiegelung | la1-darstA
+? Bestimme die Matrix der Spiegelung $s$ des $\mathbb R^2$ an der Geraden $y=x$ bzgl. der Standardbasis und bzgl. $B=\big((1,1),(1,-1)\big)$.
+! $s(e_1)=e_2$, $s(e_2)=e_1$: $\begin{pmatrix}0&1\\1&0\end{pmatrix}$. Bzgl. $B$: $(1,1)\mapsto(1,1)$, $(1,-1)\mapsto-(1,-1)$, also $\begin{pmatrix}1&0\\0&-1\end{pmatrix}$ – in der Eigenbasis wird die Matrix diagonal.
+@A | Vektorräume | Dimension eines Faktorraums | la1-fakA
+? Sei $V=\mathbb R[x]_{\le3}$ und $U$ der Unterraum der Polynome mit $p(1)=0$. Bestimme $\dim V/U$.
+! $U=\ker(p\mapsto p(1))$, und diese Abbildung ist surjektiv auf $\mathbb R$. Also $\dim U=4-1=3$ und $\dim V/U=4-3=1$ (Homomorphiesatz: $V/U\cong\mathbb R$).
+
+#M la2 | Lineare Algebra 2 | Skalarprodukte, Spektralsatz, Normalformen, Bilinearformen, Affine Geometrie
+@D | Euklidische Räume | Skalarprodukt | la2-1 | Skript LA, Def. 18.1, 18.7
+? Was ist ein Skalarprodukt auf einem reellen Vektorraum?
+! Eine Abbildung $\langle\cdot,\cdot\rangle:V\times V\to\mathbb R$, die
+- bilinear,
+- symmetrisch ($\langle v,w\rangle=\langle w,v\rangle$) und
+- positiv definit ($\langle v,v\rangle>0$ für $v\ne0$) ist.
+
+Im Komplexen: sesquilinear und hermitesch statt bilinear und symmetrisch.
+@D | Euklidische Räume | Orthonormalbasis | la2-2 | Skript LA, Def. 18.28
+? Was ist eine Orthonormalbasis, und warum ist sie praktisch?
+! Eine Basis $(e_1,\dots,e_n)$ mit $\langle e_i,e_j\rangle=\delta_{ij}$. Koordinaten sind dann einfach Skalarprodukte: $$v=\sum_i\langle v,e_i\rangle e_i.$$
+@D | Euklidische Räume | Orthogonales Komplement | la2-3 | Skript LA, Def. 18.35, Satz 18.36
+? Was ist das orthogonale Komplement $U^\perp$?
+! $U^\perp=\{v\in V:\langle v,u\rangle=0\text{ für alle }u\in U\}$. Es ist ein Untervektorraum, und für endlichdimensionales $V$ gilt $V=U\oplus U^\perp$.
+@D | Euklidische Räume | Orthogonale Matrix | la2-4 | Skript LA, Def. 18.48, Satz 18.50
+? Wann heißt $Q\in\mathbb R^{n\times n}$ orthogonal? Nenne Äquivalenzen.
+! $Q^TQ=E_n$, also $Q^{-1}=Q^T$. Äquivalent:
+- die Spalten bilden eine Orthonormalbasis,
+- $\langle Qv,Qw\rangle=\langle v,w\rangle$ für alle $v,w$,
+- $\|Qv\|=\|v\|$ für alle $v$.
+@D | Euklidische Räume | Adjungierte Abbildung | la2-5 | Skript LA, Def. 19.1, Satz 19.2
+? Was ist die adjungierte Abbildung $f^\ast$ eines Endomorphismus?
+! Die eindeutige lineare Abbildung mit $$\langle f(v),w\rangle=\langle v,f^\ast(w)\rangle\quad\text{für alle }v,w.$$ Bezüglich einer ONB ist ihre Matrix $A^T$ (reell) bzw. $\overline{A}^T$ (komplex).
+@D | Euklidische Räume | Selbstadjungiert und normal | la2-6 | Skript LA, Def. 19.5, Satz 19.28
+? Wann heißt ein Endomorphismus selbstadjungiert, wann normal?
+! Selbstadjungiert: $f^\ast=f$ (reell: symmetrische Matrix, komplex: hermitesch).
+
+Normal: $f\circ f^\ast=f^\ast\circ f$. Selbstadjungierte und unitäre/orthogonale Abbildungen sind normal.
+@D | Bilinearformen | Positiv definite Matrix | la2-7 | Skript LA, Satz 19.13, Abschnitt 20.4
+? Wann heißt eine symmetrische Matrix $A$ positiv definit?
+! Wenn $x^TAx>0$ für alle $x\ne0$. Äquivalent: alle Eigenwerte sind positiv; oder (Hurwitz) alle führenden Hauptminoren sind positiv.
+@D | Normalformen | Minimalpolynom | la2-8 | Zusatz: nicht in deinem LA-Skript
+? Was ist das Minimalpolynom eines Endomorphismus?
+! Das normierte Polynom $\mu_f$ kleinsten Grades mit $\mu_f(f)=0$. Jedes Polynom $p$ mit $p(f)=0$ ist ein Vielfaches von $\mu_f$.
+@D | Normalformen | Nilpotent | la2-9 | Skript LA, Kap. 17
+? Wann heißt ein Endomorphismus nilpotent?
+! Wenn $f^k=0$ für ein $k\in\mathbb N$. Dann ist $0$ der einzige Eigenwert, $\chi_f(t)=t^n$, und schon $f^n=0$ mit $n=\dim V$.
+@D | Normalformen | Hauptraum | la2-10 | Skript LA, Abschnitt 17.1
+? Was ist der Hauptraum (verallgemeinerte Eigenraum) zum Eigenwert $\lambda$?
+! $$H_\lambda=\ker(f-\lambda\,\mathrm{id})^{m},$$ wobei $m$ die algebraische Vielfachheit von $\lambda$ ist. Es gilt $\dim H_\lambda=m$, und zerfällt $\chi_f$, so ist $V=\bigoplus_\lambda H_\lambda$.
+@D | Normalformen | Jordan-Kästchen | la2-11 | Skript LA, Def. 17.11
+? Wie sieht ein Jordan-Kästchen aus?
+! $$J_k(\lambda)=\begin{pmatrix}\lambda&1&&\\&\lambda&\ddots&\\&&\ddots&1\\&&&\lambda\end{pmatrix}\in K^{k\times k},$$ mit $\lambda$ auf der Diagonalen und Einsen direkt darüber.
+@D | Dualraum | Dualraum und duale Basis | la2-12 | Skript LA, Abschnitt 10.1 (duale Basis)
+? Was ist der Dualraum $V^\ast$, und was ist die duale Basis?
+! $V^\ast=\operatorname{Hom}(V,K)$, der Raum der Linearformen. Zu einer Basis $(v_1,\dots,v_n)$ ist die duale Basis $(v_1^\ast,\dots,v_n^\ast)$ definiert durch $v_i^\ast(v_j)=\delta_{ij}$.
+@D | Bilinearformen | Gram-Matrix | la2-13 | Skript LA, Def. 20.3
+? Was ist die Gram-Matrix (Fundamentalmatrix) einer Bilinearform?
+! Zu einer Basis $(v_1,\dots,v_n)$ ist $G=(\beta(v_i,v_j))_{i,j}$. Dann gilt $\beta(x,y)=x^TGy$ in Koordinaten. Beim Basiswechsel mit $S$: $G'=S^TGS$ (Kongruenz).
+@D | Euklidische Räume | Unitäre Matrix | la2-14 | Skript LA, Def. 18.48, Satz 18.51
+? Wann heißt $U\in\mathbb C^{n\times n}$ unitär?
+! $\overline{U}^TU=E_n$. Die Spalten bilden eine ONB des $\mathbb C^n$, $U$ erhält das Skalarprodukt, alle Eigenwerte haben Betrag $1$.
+@D | Normalformen | Invarianter Unterraum | la2-15
+? Wann heißt $U\subseteq V$ invariant unter $f$?
+! Wenn $f(U)\subseteq U$. Dann lässt sich $f$ auf $U$ einschränken, und in einer an $U$ angepassten Basis hat die Matrix Blockdreiecksgestalt.
+@D | Euklidische Räume | Orthogonale Projektion | la2-16 | Skript LA, Def. 18.39, Satz 18.40
+? Wie lautet die orthogonale Projektion auf $U$, wenn $(e_1,\dots,e_k)$ eine ONB von $U$ ist?
+! $$P_U(v)=\sum_{i=1}^k\langle v,e_i\rangle e_i.$$ Es gilt $v-P_U(v)\in U^\perp$, und $P_U(v)$ ist der Punkt in $U$ mit kleinstem Abstand zu $v$.
+@S | Euklidische Räume | Cauchy-Schwarz | la2-17 | Skript LA, Satz 18.12
+? Formuliere die Cauchy-Schwarz-Ungleichung. Wann gilt Gleichheit?
+! $$|\langle v,w\rangle|\le\|v\|\,\|w\|.$$ Gleichheit genau dann, wenn $v,w$ linear abhängig sind.
+@S | Euklidische Räume | Gram-Schmidt | la2-18 | Skript LA, Satz 18.33
+? Beschreibe das Gram-Schmidt-Verfahren.
+! Aus linear unabhängigen $v_1,\dots,v_n$ erhält man eine ONB desselben Spanns:
+$$\tilde e_k=v_k-\sum_{i<k}\langle v_k,e_i\rangle e_i,\qquad e_k=\frac{\tilde e_k}{\|\tilde e_k\|}.$$
+Dabei gilt $\operatorname{span}(e_1,\dots,e_k)=\operatorname{span}(v_1,\dots,v_k)$ für jedes $k$.
+@S | Spektralsatz | Spektralsatz (reell) | la2-19 | Skript LA, Satz 19.9, Folg. 19.10
+? Wie lautet der Spektralsatz für reelle symmetrische Matrizen?
+! Ist $A\in\mathbb R^{n\times n}$ symmetrisch, so sind alle Eigenwerte reell, und es gibt eine orthogonale Matrix $Q$ mit $$Q^TAQ=\operatorname{diag}(\lambda_1,\dots,\lambda_n).$$ Also hat $\mathbb R^n$ eine ONB aus Eigenvektoren von $A$.
+@S | Spektralsatz | Spektralsatz (komplex) | la2-20 | Skript LA, Satz 19.28
+? Wann ist ein Endomorphismus eines endlichdimensionalen unitären Raums unitär diagonalisierbar?
+! Genau dann, wenn er **normal** ist ($ff^\ast=f^\ast f$). Für selbstadjungierte $f$ sind die Eigenwerte zusätzlich reell, für unitäre vom Betrag $1$.
+@S | Normalformen | Cayley-Hamilton | la2-21 | Skript LA, Satz 16.4
+? Was besagt der Satz von Cayley-Hamilton?
+! Jeder Endomorphismus ist Nullstelle seines charakteristischen Polynoms: $\chi_f(f)=0$. Folglich teilt das Minimalpolynom das charakteristische Polynom.
+@S | Normalformen | Minimalpolynom und Eigenwerte | la2-22 | Zusatz: nicht in deinem LA-Skript
+? Welche Beziehung haben Minimal- und charakteristisches Polynom?
+! $\mu_f$ teilt $\chi_f$, und beide haben **dieselben Nullstellen** (die Eigenwerte), nur möglicherweise mit kleineren Vielfachheiten in $\mu_f$.
+@S | Normalformen | Diagonalisierbar über Minimalpolynom | la2-23 | Zusatz: nicht in deinem LA-Skript
+? Wie erkennt man Diagonalisierbarkeit am Minimalpolynom?
+! $f$ ist diagonalisierbar ⇔ $\mu_f$ zerfällt in **paarweise verschiedene** Linearfaktoren, d.h. $\mu_f=(t-\lambda_1)\cdots(t-\lambda_r)$ mit verschiedenen $\lambda_i$.
+@S | Normalformen | Jordansche Normalform | la2-24 | Skript LA, Satz 17.12, Folg. 17.13
+? Was besagt der Satz über die Jordansche Normalform?
+! Zerfällt $\chi_f$ in Linearfaktoren (z.B. über $\mathbb C$ immer), so gibt es eine Basis, in der $f$ Blockdiagonalgestalt aus Jordan-Kästchen $J_k(\lambda)$ hat. Diese ist bis auf die Reihenfolge der Kästchen eindeutig.
+@S | Normalformen | Jordan-Kästchen zählen | la2-25 | Skript LA, Satz 17.15, 17.16
+? Wie liest man Anzahl und Größe der Jordan-Kästchen zu $\lambda$ ab?
+! - Anzahl der Kästchen = geometrische Vielfachheit $\dim\ker(f-\lambda)$.
+- Größe des größten Kästchens = Vielfachheit von $\lambda$ im Minimalpolynom.
+- Anzahl der Kästchen der Größe $\ge k$: $\operatorname{rg}(f-\lambda)^{k-1}-\operatorname{rg}(f-\lambda)^{k}$.
+@S | Bilinearformen | Hurwitz-Kriterium | la2-26 | Skript LA, Satz 20.22
+? Was besagt das Hurwitz-Kriterium?
+! Eine symmetrische Matrix $A\in\mathbb R^{n\times n}$ ist genau dann positiv definit, wenn alle führenden Hauptminoren positiv sind: $\det(a_{ij})_{i,j\le k}>0$ für $k=1,\dots,n$.
+@S | Bilinearformen | Trägheitssatz von Sylvester | la2-27 | Skript LA, Satz 20.17
+? Was besagt der Trägheitssatz von Sylvester?
+! Jede symmetrische Bilinearform auf einem reellen $n$-dimensionalen Raum hat in geeigneter Basis die Gram-Matrix $\operatorname{diag}(E_p,-E_q,0)$. Die Zahlen $p$ und $q$ (die Signatur) hängen nicht von der Basis ab.
+@S | Euklidische Räume | Eigenschaften orthogonaler Matrizen | la2-28 | Skript LA, Folg. 18.52
+? Was gilt für Determinante und Eigenwerte orthogonaler Matrizen?
+! $\det Q=\pm1$, denn $\det(Q)^2=\det(Q^TQ)=1$. Jeder (komplexe) Eigenwert hat Betrag $1$, da $\|Qv\|=\|v\|$.
+@S | Bilinearformen | Hauptachsentransformation | la2-29 | Skript LA, Satz 20.15
+? Was besagt die Hauptachsentransformation für Quadriken $x^TAx=c$?
+! Nach dem Spektralsatz gibt es eine orthogonale Koordinatentransformation $x=Qy$ mit $$x^TAx=\lambda_1y_1^2+\dots+\lambda_ny_n^2.$$ Die Eigenvektoren sind die Hauptachsen, die Vorzeichen der $\lambda_i$ bestimmen den Typ (Ellipse, Hyperbel, …).
+@S | Dualraum | Bidualraum | la2-30
+? Wie hängen $V$, $V^\ast$ und $V^{\ast\ast}$ zusammen?
+! Für $\dim V<\infty$ gilt $\dim V^\ast=\dim V$. Die Abbildung $V\to V^{\ast\ast}$, $v\mapsto(\varphi\mapsto\varphi(v))$, ist ein **kanonischer** Isomorphismus (ohne Basiswahl).
+@S | Spektralsatz | Singulärwertzerlegung | la2-31 | Zusatz: nicht in deinem LA-Skript
+? Was besagt die Singulärwertzerlegung?
+! Jede Matrix $A\in\mathbb R^{m\times n}$ schreibt sich als $A=U\Sigma V^T$ mit orthogonalen $U,V$ und $\Sigma$ „diagonal“ mit $\sigma_1\ge\dots\ge\sigma_r>0$. Die $\sigma_i^2$ sind die positiven Eigenwerte von $A^TA$.
+@A | Euklidische Räume | Gram-Schmidt rechnen | la2-32
+? Orthonormalisiere $v_1=(1,1,0)$, $v_2=(1,0,1)$ im $\mathbb R^3$.
+! $e_1=\frac1{\sqrt2}(1,1,0)$.
+
+$\tilde e_2=v_2-\langle v_2,e_1\rangle e_1=(1,0,1)-\frac12(1,1,0)=\big(\frac12,-\frac12,1\big)$, Norm $\sqrt{3/2}$. Also $e_2=\frac1{\sqrt6}(1,-1,2)$.
+@A | Normalformen | Jordan-Normalform 2×2 | la2-33
+? Bestimme die Jordan-Normalform von $A=\begin{pmatrix}3&1\\-1&1\end{pmatrix}$.
+! $\chi(t)=(t-3)(t-1)+1=t^2-4t+4=(t-2)^2$. $A-2E=\begin{pmatrix}1&1\\-1&-1\end{pmatrix}\ne0$, also nicht diagonalisierbar: $$J=\begin{pmatrix}2&1\\0&2\end{pmatrix}.$$
+@A | Normalformen | Minimalpolynom ablesen | la2-34 | Zusatz: nicht in deinem LA-Skript
+? Bestimme Minimal- und charakteristisches Polynom von $\operatorname{diag}(2,2,3)$.
+! $\chi(t)=(t-2)^2(t-3)$, $\mu(t)=(t-2)(t-3)$, da die Matrix diagonal ist (diagonalisierbar ⇒ einfache Nullstellen in $\mu$).
+@A | Bilinearformen | Definitheit prüfen | la2-35
+? Ist $A=\begin{pmatrix}2&-1\\-1&2\end{pmatrix}$ positiv definit?
+! Ja. Hauptminoren $2>0$ und $\det A=3>0$. Alternativ: Eigenwerte $1$ und $3$.
+@A | Spektralsatz | Orthogonal diagonalisieren | la2-36
+? Diagonalisiere $A=\begin{pmatrix}1&2\\2&1\end{pmatrix}$ orthogonal.
+! $\chi(t)=(t-1)^2-4=(t-3)(t+1)$. Eigenvektoren $\frac1{\sqrt2}(1,1)$ zu $3$, $\frac1{\sqrt2}(1,-1)$ zu $-1$. Mit $Q=\frac1{\sqrt2}\begin{pmatrix}1&1\\1&-1\end{pmatrix}$ gilt $Q^TAQ=\operatorname{diag}(3,-1)$.
+@A | Bilinearformen | Quadrik klassifizieren | la2-37
+? Welche Kurve beschreibt $x^2+4xy+y^2=1$?
+! Matrix $\begin{pmatrix}1&2\\2&1\end{pmatrix}$ mit Eigenwerten $3$ und $-1$. In Hauptachsen: $3u^2-v^2=1$, also eine **Hyperbel** mit Achsen in Richtung $(1,1)$ und $(1,-1)$.
+@A | Spektralsatz | Reelle Eigenwerte | la2-38
+? Zeige: Eine reelle symmetrische Matrix hat nur reelle Eigenwerte.
+! Sei $Av=\lambda v$ mit $v\in\mathbb C^n\setminus\{0\}$ und $\langle x,y\rangle=\bar y^Tx$ das Standardskalarprodukt. Da $A$ reell und symmetrisch ist, gilt $\overline A^T=A$, also $$\lambda\|v\|^2=\langle Av,v\rangle=\langle v,Av\rangle=\bar\lambda\|v\|^2.$$ Wegen $v\ne0$ folgt $\lambda=\bar\lambda\in\mathbb R$.
+@A | Normalformen | Inverse mit Cayley-Hamilton | la2-39
+? Berechne $A^{-1}$ für $A=\begin{pmatrix}1&2\\3&4\end{pmatrix}$ mit Cayley-Hamilton.
+! $\chi(t)=t^2-5t-2$, also $A^2-5A-2E=0$, d.h. $A(A-5E)=2E$. Damit $$A^{-1}=\tfrac12(A-5E)=\begin{pmatrix}-2&1\\\tfrac32&-\tfrac12\end{pmatrix}.$$
+@A | Normalformen | Nilpotente Matrix | la2-40
+? Zeige: Ist $A\in\mathbb C^{n\times n}$ nilpotent, so ist $0$ der einzige Eigenwert.
+! Aus $Av=\lambda v$, $v\ne0$ und $A^k=0$ folgt $0=A^kv=\lambda^kv$, also $\lambda=0$. Damit $\chi_A=t^n$, und nach Cayley-Hamilton $A^n=0$.
+@A | Euklidische Räume | Abstand Punkt zu Ebene | la2-41
+? Berechne den Abstand von $p=(1,2,3)$ zur Ebene $E:x+y+z=0$.
+! Normalenvektor $n=(1,1,1)$, $\|n\|=\sqrt3$. Abstand $$\frac{|\langle p,n\rangle|}{\|n\|}=\frac{6}{\sqrt3}=2\sqrt3.$$
+@A | Dualraum | Duale Basis bestimmen | la2-42
+? Bestimme die duale Basis zu $v_1=(1,1)$, $v_2=(1,-1)$ im $\mathbb R^2$.
+! Gesucht $\varphi_i(v_j)=\delta_{ij}$: $$\varphi_1(x,y)=\frac{x+y}2,\qquad\varphi_2(x,y)=\frac{x-y}2.$$ Probe: $\varphi_1(1,-1)=0$, $\varphi_2(1,-1)=1$.
+@A | Normalformen | Jordan-Struktur aus Rängen | la2-43
+? $A\in\mathbb C^{4\times4}$ hat $\chi_A=(t-1)^4$, $\operatorname{rg}(A-E)=2$ und $(A-E)^2=0$. Bestimme die Jordan-Normalform.
+! Anzahl Kästchen $=4-\operatorname{rg}(A-E)=2$. Kästchen der Größe $\ge2$: $\operatorname{rg}(A-E)-\operatorname{rg}(A-E)^2=2$. Also zwei Kästchen $J_2(1)$, und keins ist größer, da $(A-E)^2=0$.
+@S | Normalformen | Trigonalisierbarkeit | la2-trig | Skript LA, Def. 15.1, Satz 15.2, Folg. 15.3
+? Wann ist ein Endomorphismus trigonalisierbar?
+! Genau dann, wenn sein charakteristisches Polynom in Linearfaktoren zerfällt. Dann gibt es eine Basis, in der die Matrix obere Dreiecksgestalt hat, mit den Eigenwerten auf der Diagonalen. Über $\mathbb C$ ist daher jeder Endomorphismus trigonalisierbar.
+@S | Normalformen | Cayley-Hamilton für 2×2 | la2-cs2 | Skript LA, Folg. 16.6
+? Was besagt Cayley-Hamilton konkret für $A\in K^{2\times2}$?
+! $$A^2-(\operatorname{Spur}A)\,A+(\det A)\,E_2=0,$$ denn $\chi_A(t)=t^2-(\operatorname{Spur}A)t+\det A$.
+@D | Normalformen | Hauptvektor | la2-hauptv | Skript LA, Def. 17.4
+? Was ist ein Hauptvektor (verallgemeinerter Eigenvektor)?
+! Ein $v\ne0$ mit $(\Phi-\lambda\,\mathrm{id})^k v=0$ für ein $k\in\mathbb N$. Das kleinste solche $k$ ist die Stufe; Hauptvektoren der Stufe 1 sind die Eigenvektoren.
+@S | Normalformen | Hauptraumzerlegung | la2-hrz | Skript LA, Satz 17.8
+? Was besagt der Satz über die Hauptraumzerlegung?
+! Zerfällt $\chi_\Phi=\prod(t-\lambda_i)^{m_i}$ (z.B. über $\mathbb C$), so ist $$V=H_{\lambda_1}\oplus\dots\oplus H_{\lambda_k},\qquad H_{\lambda_i}=\ker(\Phi-\lambda_i)^{m_i},$$ jedes $H_{\lambda_i}$ ist $\Phi$-invariant mit $\dim H_{\lambda_i}=m_i$, und auf $H_{\lambda_i}$ ist $\Phi-\lambda_i$ nilpotent.
+@D | Euklidische Räume | Hermitesche Form | la2-herm | Skript LA, Def. 18.3, 18.5
+? Was ist eine hermitesche Form, und warum braucht man sie im Komplexen?
+! $F:V\times V\to\mathbb C$, linear im ersten, konjugiert-linear im zweiten Argument, mit $F(w,v)=\overline{F(v,w)}$. Dann ist $F(v,v)\in\mathbb R$; ist es $>0$ für $v\ne0$, liegt ein (unitäres) Skalarprodukt vor.
+
+Bilinear und symmetrisch geht in $\mathbb C$ nicht positiv: $\langle iv,iv\rangle=-\langle v,v\rangle$.
+@D | Euklidische Räume | Norm | la2-norm | Skript LA, Def. 18.14, Satz 18.15, 18.17
+? Was ist eine Norm? Wann kommt sie von einem Skalarprodukt?
+! $\|\cdot\|:V\to\mathbb R$ mit $\|v\|=0\Leftrightarrow v=0$, $\|\lambda v\|=|\lambda|\|v\|$ und $\|v+w\|\le\|v\|+\|w\|$.
+
+Jedes Skalarprodukt liefert eine Norm $\|v\|=\sqrt{\langle v,v\rangle}$. Genau diese Normen erfüllen die Parallelogramm-Identität $\|v+w\|^2+\|v-w\|^2=2\|v\|^2+2\|w\|^2$.
+@D | Euklidische Räume | Winkel | la2-winkel | Skript LA, Def. 18.23
+? Wie ist der Winkel zwischen $a,b\ne0$ in einem euklidischen Raum definiert, und warum ist das sinnvoll?
+! $\angle(a,b)\in[0,\pi]$ mit $$\cos\angle(a,b)=\frac{\langle a,b\rangle}{\|a\|\,\|b\|}.$$ Nach Cauchy-Schwarz liegt der Bruch in $[-1,1]$, der Winkel ist also wohldefiniert. Orthogonal heißt $\langle a,b\rangle=0$.
+@S | Euklidische Räume | Satz des Pythagoras | la2-pyth | Skript LA, Satz 18.27
+? Wie lautet der Satz des Pythagoras im euklidischen oder unitären Raum?
+! Sind $a,b$ orthogonal, so gilt $\|a+b\|^2=\|a\|^2+\|b\|^2$. (Im Reellen gilt auch die Umkehrung.)
+@S | Euklidische Räume | Kürzester Abstand | la2-abst | Skript LA, Satz 18.44
+? Welcher Punkt eines Unterraums $U$ liegt am nächsten an $v$?
+! Die Orthogonalprojektion $P_U(v)$: Für alle $u\in U$ gilt $\|v-u\|\ge\|v-P_U(v)\|$, mit Gleichheit nur für $u=P_U(v)$. Beweis mit Pythagoras, da $v-P_U(v)\perp U$.
+@S | Euklidische Räume | Satz von Riesz | la2-riesz | Skript LA, Satz 18.46
+? Was besagt der Darstellungssatz von Riesz in endlicher Dimension?
+! Zu jeder Linearform $\varphi\in V^\ast$ gibt es genau ein $a\in V$ mit $\varphi(x)=\langle x,a\rangle$ für alle $x$. Im euklidischen Fall ist $V\to V^\ast$, $a\mapsto\langle\cdot,a\rangle$, ein Isomorphismus ohne Basiswahl.
+@S | Euklidische Räume | Matrizengruppen | la2-ogr | Skript LA, Satz 18.54
+? Welche Gruppen bilden orthogonale und unitäre Matrizen?
+! $O(n)$ (orthogonal), $SO(n)$ (orthogonal mit $\det=1$, Drehungen), $U(n)$ (unitär) und $SU(n)$ sind Untergruppen von $GL(n)$.
+@S | Spektralsatz | Selbstadjungierte Endomorphismen | la2-sakrit | Skript LA, Satz 19.8
+? Welche Eigenschaften haben Eigenwerte und Eigenvektoren selbstadjungierter Endomorphismen?
+! Alle Eigenwerte sind reell, und Eigenvektoren zu verschiedenen Eigenwerten sind **orthogonal**: Aus $\lambda\langle v,w\rangle=\langle\Phi v,w\rangle=\langle v,\Phi w\rangle=\mu\langle v,w\rangle$ und $\lambda\ne\mu$ folgt $\langle v,w\rangle=0$.
+@S | Bilinearformen | Wurzel einer positiv definiten Matrix | la2-wurzel | Skript LA, Folg. 19.15
+? Wie zieht man die Wurzel aus einer positiv definiten symmetrischen Matrix?
+! Spektralsatz: $A=QDQ^T$ mit $D=\operatorname{diag}(\lambda_i)$, $\lambda_i>0$. Dann ist $\sqrt A:=Q\operatorname{diag}(\sqrt{\lambda_i})Q^T$ symmetrisch, positiv definit, und $(\sqrt A)^2=A$. Sie ist eindeutig.
+@D | Euklidische Räume | Lineare Isometrie | la2-iso | Skript LA, Def. 19.17, Satz 19.20, 19.22
+? Was ist eine lineare Isometrie, und wie charakterisiert man sie?
+! Eine lineare Abbildung mit $\|\Phi v\|=\|v\|$ für alle $v$. Äquivalent: $\langle\Phi v,\Phi w\rangle=\langle v,w\rangle$; für Endomorphismen: $\Phi^\ast\Phi=\mathrm{id}$. Ihre Matrizen bzgl. ONB sind orthogonal bzw. unitär.
+@S | Euklidische Räume | Normalform orthogonaler Abbildungen | la2-dreh | Skript LA, Satz 19.31, 19.34
+? Auf welche Normalform lässt sich jede orthogonale Matrix bringen?
+! Zu jeder orthogonalen $A$ gibt es eine orthogonale $S$ mit $S^TAS$ blockdiagonal aus Einträgen $1$, $-1$ und Drehkästchen $$\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}.$$ Im $\mathbb R^3$: Jede Drehung ($\det=1$) hat eine Drehachse.
+@D | Bilinearformen | Quadratische Form | la2-quadf | Skript LA, Def. 20.6
+? Was ist die quadratische Form zu einer symmetrischen Bilinearform, und wie bekommt man $\beta$ zurück?
+! $q(x)=\beta(x,x)$, in Koordinaten $q(x)=x^TAx$. Polarisierung: $$\beta(x,y)=\tfrac12\big(q(x+y)-q(x)-q(y)\big).$$
+@D | Bilinearformen | Nullraum und Ausartung | la2-nullraum | Skript LA, Def. 20.11, Satz 20.14
+? Was ist der Nullraum einer symmetrischen Bilinearform, und wann heißt sie nicht ausgeartet?
+! $N_\beta=\{v: \beta(v,w)=0\text{ für alle }w\}$. Nicht ausgeartet, wenn $N_\beta=\{0\}$, äquivalent: die Gram-Matrix ist invertierbar.
+@S | Bilinearformen | Simultanes Diagonalisieren | la2-simul | Skript LA, Folg. 20.21
+? Was besagt der Satz über simultanes Diagonalisieren zweier quadratischer Formen?
+! Ist $q_1$ positiv definit und $q_2$ beliebig (symmetrisch), so gibt es eine Basis, die für $q_1$ orthonormal und für $q_2$ orthogonal ist: Beide Gram-Matrizen werden gleichzeitig diagonal ($E$ bzw. $D$).
+@S | Bilinearformen | Polarzerlegung (Cartan) | la2-cartan | Skript LA, Satz 20.25
+? Wie lässt sich jede invertierbare reelle Matrix zerlegen?
+! $A=O\,P$ mit $O$ orthogonal und $P$ symmetrisch positiv definit, nämlich $P=\sqrt{A^TA}$ und $O=AP^{-1}$. Geometrisch: erst strecken entlang orthogonaler Achsen, dann drehen/spiegeln.
+@S | Bilinearformen | Extremaleigenschaft der Eigenwerte | la2-ray | Skript LA, Satz 20.26
+? Wo nimmt $q(x)=x^TAx$ auf der Einheitssphäre sein Maximum und Minimum an ($A$ symmetrisch)?
+! Das Maximum ist der größte, das Minimum der kleinste Eigenwert von $A$; angenommen in den zugehörigen normierten Eigenvektoren. Grund: in einer ONB aus Eigenvektoren ist $q=\sum\lambda_iy_i^2$ mit $\sum y_i^2=1$.
+@D | Affine Geometrie | Affiner Raum und Unterraum | la2-affin | Skript LA, Def. 21.4, 21.7, Satz 21.11
+? Was ist ein affiner Unterraum?
+! Eine Menge der Form $p+U=\{p+u:u\in U\}$ mit einem Punkt $p$ und einem Untervektorraum $U$ (dem Richtungsraum). Dimension $:=\dim U$. Beispiele: Punkte, Geraden, Ebenen, die nicht durch $0$ gehen müssen; Lösungsmengen von LGS.
+@D | Affine Geometrie | Affine Abbildung | la2-affabb | Skript LA, Def. 21.18, Satz 21.21
+? Wie sehen affine Abbildungen aus?
+! $f(x)=Ax+b$ mit linearem Anteil $A$ und Verschiebung $b$. Bijektive affine Selbstabbildungen (Affinitäten) bilden eine Gruppe. Affine Abbildungen erhalten Geraden, Parallelität und Teilverhältnisse.
+@S | Affine Geometrie | Euklidische Bewegungen | la2-bewegung | Skript LA, Def. 21.31, Satz 21.35
+? Wie sehen alle abstandserhaltenden Abbildungen des $\mathbb R^n$ aus?
+! Jede euklidische Isometrie ist affin: $f(x)=Ax+b$ mit **orthogonalem** $A$. Sie bilden eine Gruppe; mit $\det A=1$ eigentliche Bewegungen (Drehungen + Verschiebungen).
+@D | Affine Geometrie | Quadrik | la2-quadrik | Skript LA, Def. 21.38
+? Was ist eine Quadrik?
+! Die Nullstellenmenge einer Gleichung zweiten Grades: $$Q=\{x\in\mathbb R^n: x^TAx+2b^Tx+c=0\}$$ mit symmetrischem $A\ne0$. Im $\mathbb R^2$: Kegelschnitte.
+@S | Affine Geometrie | Klassifikation der Quadriken | la2-quadklass | Skript LA, Satz 21.43, 21.45, 21.47
+? Welche euklidischen Normalformen haben die (nicht ausgearteten) Quadriken in $\mathbb R^2$ und $\mathbb R^3$?
+! Durch Hauptachsentransformation und Verschiebung:
+- $\mathbb R^2$: Ellipse $\frac{x^2}{a^2}+\frac{y^2}{b^2}=1$, Hyperbel $\frac{x^2}{a^2}-\frac{y^2}{b^2}=1$, Parabel $y=ax^2$.
+- $\mathbb R^3$: Ellipsoid, ein- und zweischaliges Hyperboloid, elliptisches und hyperbolisches Paraboloid, Kegel, Zylinder.
+@D | Affine Geometrie | Gruppenaktion | la2-gruppenop | Skript LA, Def. 21.1
+? Was ist eine Operation (Aktion) einer Gruppe $G$ auf einer Menge $X$?
+! Eine Abbildung $G\times X\to X$, $(g,x)\mapsto g\cdot x$, mit $e\cdot x=x$ und $(gh)\cdot x=g\cdot(h\cdot x)$. Beispiel: $O(n)$ operiert auf $\mathbb R^n$; Geometrie (Klein) untersucht die Invarianten einer solchen Aktion.
+@A | Euklidische Räume | Eigenwerte einer Drehung | la2-isoA
+? Bestimme die (komplexen) Eigenwerte der Drehmatrix $R_\theta=\begin{pmatrix}\cos\theta&-\sin\theta\\\sin\theta&\cos\theta\end{pmatrix}$.
+! $\chi(t)=t^2-2\cos\theta\,t+1$, Nullstellen $\cos\theta\pm i\sin\theta=e^{\pm i\theta}$. Betrag $1$, wie bei jeder orthogonalen Matrix. Reell nur für $\theta\in\{0,\pi\}$.
+@A | Affine Geometrie | Quadrik bestimmen | la2-quadrikA
+? Welche Kurve beschreibt $x^2+2y^2-4x=0$?
+! Quadratische Ergänzung: $(x-2)^2+2y^2=4$, also $\frac{(x-2)^2}{4}+\frac{y^2}{2}=1$: eine **Ellipse** mit Mittelpunkt $(2,0)$ und Halbachsen $2$ und $\sqrt2$.
+@A | Bilinearformen | Maximum auf dem Einheitskreis | la2-rayA
+? Bestimme das Maximum von $q(x,y)=x^2+4xy+y^2$ unter $x^2+y^2=1$.
+! $q$ hat die Matrix $\begin{pmatrix}1&2\\2&1\end{pmatrix}$ mit Eigenwerten $3$ und $-1$. Maximum $3$, angenommen bei $\pm\frac1{\sqrt2}(1,1)$.
+@A | Spektralsatz | Hermitesche Matrix | la2-hermA
+? Bestimme die Eigenwerte von $H=\begin{pmatrix}2&i\\-i&2\end{pmatrix}$.
+! $H$ ist hermitesch, also reelle Eigenwerte. $\chi(t)=(t-2)^2-(i)(-i)=(t-2)^2-1$, Eigenwerte $1$ und $3$.
+
+#M m | Beweismethoden | Vorgehensweisen für Beweise und Knobelaufgaben
+@V | Grundtechniken | Vollständige Induktion | m-induk | Skript Ana 1, Abschnitt 0.2
+? Wie läuft ein Induktionsbeweis ab, und woran erkennt man, dass er passt?
+! Anfang: Aussage für das kleinste $n$ prüfen. Schritt: aus $A(n)$ (Induktionsvoraussetzung) $A(n+1)$ folgern, dabei die Voraussetzung wirklich benutzen.
+
+Passt, wenn die Aussage von $n\in\mathbb N$ abhängt und sich der Fall $n+1$ auf $n$ (oder kleinere Fälle) zurückführen lässt: Summenformeln, Ungleichungen, Rekursionen, Zerlegungen.
+@V | Grundtechniken | Widerspruchsbeweis | m-wider | Skript LA, Abschnitt 4.3
+? Wie funktioniert ein Widerspruchsbeweis?
+! Man nimmt an, die Behauptung sei falsch, und leitet daraus etwas Unmögliches her (etwa $0=1$ oder einen Widerspruch zur Annahme). Typisch für Nicht-Existenz- und Unendlichkeitsaussagen: $\sqrt2\notin\mathbb Q$, unendlich viele Primzahlen.
+@V | Grundtechniken | Kontraposition | m-kontra | Skript LA, Abschnitt 4.3
+? Was ist ein Beweis durch Kontraposition, und wie unterscheidet er sich vom Widerspruchsbeweis?
+! Statt $A\Rightarrow B$ zeigt man direkt $\neg B\Rightarrow\neg A$, was logisch gleichwertig ist. Beispiel: „$n^2$ gerade ⇒ $n$ gerade“ über „$n$ ungerade ⇒ $n^2$ ungerade“. Beim Widerspruch nimmt man $A\wedge\neg B$ an und sucht irgendeinen Widerspruch.
+@V | Kombinatorik | Schubfachprinzip | m-schub
+? Was besagt das Schubfachprinzip, und wie setzt man es ein?
+! Verteilt man mehr als $n$ Objekte auf $n$ Fächer, enthält ein Fach mindestens zwei. Allgemein: mindestens $\lceil N/n\rceil$ in einem Fach.
+
+Die Kunst ist, die Fächer geschickt zu wählen (Teilquadrate, Reste, ungerade Anteile, Summen). Typisch bei „Zeige, dass es zwei … gibt“.
+@V | Kombinatorik | Invarianten | m-inv
+? Wie löst man Aufgaben mit wiederholten Operationen über Invarianten?
+! Suche eine Größe, die sich bei jedem erlaubten Schritt nicht ändert (oder nur in eine Richtung): Parität einer Summe, ein Produkt, ein Rest modulo $n$. Hat der Zielzustand einen anderen Wert, ist er unerreichbar; sonst bestimmt die Invariante oft das Ergebnis.
+@V | Kombinatorik | Färbungsargument | m-farb
+? Wann und wie hilft eine Färbung?
+! Bei Pflasterungs- und Bewegungsaufgaben auf Gittern: Man färbt die Felder (schachbrettartig oder mit $k$ Farben, z.B. $(i+j)\bmod k$), sodass jeder Stein bzw. Zug eine feste Farbverteilung hat. Zählt man dann die Felder pro Farbe, ergibt sich oft ein Widerspruch.
+@V | Kombinatorik | Extremalprinzip | m-extrem
+? Was ist das Extremalprinzip?
+! Man betrachtet ein extremes Objekt: kleinstes Gegenbeispiel, kürzeste Zuordnung, größter Wert. Seine Extremalität liefert zusätzliche Eigenschaften, oft bis zum Widerspruch („dann gäbe es ein noch kleineres“). Existenz des Extremums sichern: endliche Menge oder Wohlordnung von $\mathbb N$.
+@V | Kombinatorik | Doppeltes Abzählen | m-doppelz
+? Wie funktioniert doppeltes Abzählen?
+! Man zählt dieselbe Menge auf zwei Arten und setzt gleich. Beispiel: Summe aller Händedrucke $=2\cdot$Anzahl der Paare; Teiler paaren $d\leftrightarrow\frac nd$. Liefert Identitäten wie $\sum_k\binom nk=2^n$ und Paritätsaussagen.
+@V | Spiele | Symmetriestrategie | m-symm
+? Wann gewinnt man ein Spiel mit einer Symmetrie- oder Spiegelstrategie?
+! Wenn es eine Symmetrie der Stellung gibt (Punktspiegelung, zwei gleiche Haufen), kann ein Spieler jeden gegnerischen Zug spiegeln. Dann hat er immer einen legalen Zug, und der Gegner verliert. Oft muss man erst mit einem Zug eine symmetrische Stellung herstellen.
+@V | Spiele | Rückwärtsrechnen und Gewinnpositionen | m-rueck
+? Wie findet man die Gewinnstrategie in einem endlichen Spiel?
+! Vom Ende her: Verlustpositionen sind die, von denen aus jeder Zug in eine Gewinnposition führt; Gewinnpositionen haben einen Zug in eine Verlustposition. Oft entsteht ein Muster (z.B. Abstand 4), das man dann induktiv beweist.
+@V | Zahlentheorie | Rechnen modulo n | m-mod
+? Wie hilft Rechnen modulo $n$ bei Zahlentheorie-Aufgaben?
+! Man ersetzt Zahlen durch Reste und rechnet in $\mathbb Z/n\mathbb Z$. Gute Moduln: $2,3,4,8,9$ für Quadrate (Quadrate sind $\equiv0,1\bmod4$), $10$ für Endziffern, $p$ prim mit dem kleinen Fermat. Zeigt Unlösbarkeit und Teilbarkeit.
+@V | Algebra | Faktorisieren | m-faktor
+? Warum ist Faktorisieren in Zahlentheorie und Algebra so stark?
+! Ein Produkt zerlegt eine Aussage in Teile: Ist $n=ab$ mit $a,b>1$, ist $n$ keine Primzahl; Teilbarkeit lässt sich an den Faktoren prüfen. Standardtricks: $a^2-b^2=(a-b)(a+b)$, quadratische Ergänzung, Polynomdivision, $n^5-n=(n-1)n(n+1)(n^2+1)$.
+@V | Algebra | Teleskopsumme | m-teles
+? Was ist eine Teleskopsumme?
+! Lässt sich $a_k=b_{k+1}-b_k$ schreiben, kürzt sich fast alles: $$\sum_{k=1}^na_k=b_{n+1}-b_1.$$ Typisch: Partialbrüche $\frac1{k(k+1)}=\frac1k-\frac1{k+1}$, $k\cdot k!=(k+1)!-k!$.
+@V | Ungleichungen | AM-GM-Ungleichung | m-amgm
+? Was besagt die Ungleichung zwischen arithmetischem und geometrischem Mittel?
+! Für $x_1,\dots,x_n\ge0$: $$\frac{x_1+\dots+x_n}n\ge\sqrt[n]{x_1\cdots x_n},$$ Gleichheit genau bei $x_1=\dots=x_n$. Für $n=2$ ist das $(\sqrt a-\sqrt b)^2\ge0$. Allgemein folgt sie aus der Konkavität des Logarithmus.
+@V | Algebra | Substitution in Funktionalgleichungen | m-substit
+? Wie geht man an eine Funktionalgleichung heran?
+! Spezielle Werte einsetzen ($x=0$, $y=x$, $x\mapsto1-x$, $y=-x$), bis ein lösbares Gleichungssystem entsteht. Am Ende immer die Probe machen, denn man hat nur notwendige Bedingungen hergeleitet.
+@V | Analysis | ε/3-Argument | m-eps3 | Skript Ana 1, Thm. 4.41
+? Was ist das ε/3-Argument?
+! Man schätzt $|f(x)-f(x_0)|$ über einen Zwischenschritt ab: $$|f(x)-f(x_0)|\le|f(x)-f_n(x)|+|f_n(x)-f_n(x_0)|+|f_n(x_0)-f(x_0)|,$$ und macht jeden der drei Terme kleiner als $\varepsilon/3$. Klassisch im Beweis, dass gleichmäßige Grenzwerte stetiger Funktionen stetig sind.
+@V | Analysis | Intervallhalbierung | m-intervall | Skript Ana 1, Thm. 2.24
+? Wie funktioniert die Intervallhalbierung (Bisektion) als Beweismethode?
+! Man halbiert ein Intervall immer wieder und behält die Hälfte mit der gewünschten Eigenschaft (unendlich viele Folgenglieder, Vorzeichenwechsel). Die Intervalle schrumpfen auf einen Punkt, den die Vollständigkeit liefert. Beweist Bolzano-Weierstraß und den Zwischenwertsatz.
+@V | Analysis | Diagonalargument | m-diag | Tao, Kap. 8.3
+? Was ist ein Diagonalargument?
+! Aus einer Liste von Objekten baut man ein neues, das sich vom $n$-ten Objekt an der $n$-ten Stelle unterscheidet, also in der Liste fehlt (Cantor: $\mathbb R$ überabzählbar). Variante: Teilfolgen von Teilfolgen wählen und die Diagonale nehmen.
+
+#M raetsel | Rätsel | Knobelaufgaben auf Olympiade-Niveau
+@R | Das verstümmelte Schachbrett | r1
+? Von einem $8\times8$-Schachbrett werden zwei diagonal gegenüberliegende Eckfelder entfernt. Kann man die restlichen 62 Felder lückenlos mit 31 Dominosteinen ($1\times2$) bedecken?
+~ Schau auf die Farben der Felder.
+! **Nein.** Jeder Dominostein bedeckt genau ein weißes und ein schwarzes Feld. Die beiden entfernten Ecken haben dieselbe Farbe, es bleiben also 32 Felder der einen und 30 der anderen Farbe. 31 Steine bräuchten aber 31 von jeder Farbe.
+= m-farb
+@R | Hundert Türen | r2
+? 100 geschlossene Türen stehen in einer Reihe. Person $k$ ($k=1,\dots,100$) läuft vorbei und ändert den Zustand jeder $k$-ten Tür (auf ↔ zu). Welche Türen sind am Ende offen?
+~ Wie oft wird Tür $n$ umgeschaltet? Das hängt mit den Teilern von $n$ zusammen.
+! Tür $n$ wird so oft umgeschaltet, wie $n$ Teiler hat. Teiler treten in Paaren $d,\frac nd$ auf, außer bei $d=\sqrt n$. Eine ungerade Teileranzahl haben also genau die **Quadratzahlen**: Offen sind die Türen $1,4,9,\dots,100$, insgesamt **10**.
+= m-doppelz
+@R | Letzte Ziffer | r3
+? Was ist die letzte Ziffer von $7^{2026}$?
+~ Schreib die letzten Ziffern von $7^1,7^2,7^3,\dots$ auf.
+! Die letzten Ziffern laufen periodisch $7,9,3,1,7,9,\dots$ mit Periode 4. Da $2026=4\cdot506+2$, ist die letzte Ziffer dieselbe wie bei $7^2$: **9**.
+= m-mod
+@R | Plus und Minus | r4
+? Kann man in $1\;\square\;2\;\square\;3\;\square\cdots\square\;10$ jedes Kästchen so durch $+$ oder $-$ ersetzen, dass das Ergebnis $0$ ist?
+~ Was ändert sich an der Parität, wenn man ein $+$ in ein $-$ verwandelt?
+! **Nein.** Mit lauter $+$ ergibt sich $55$, also ungerade. Ein Vorzeichenwechsel bei $k$ ändert die Summe um $2k$, also bleibt sie ungerade. $0$ ist gerade.
+= m-inv
+@R | Fast ein Quadrat | r5
+? Zeige: Das Produkt von vier aufeinanderfolgenden natürlichen Zahlen plus $1$ ist immer eine Quadratzahl.
+~ Multipliziere die äußeren und die inneren Faktoren zusammen.
+! $n(n+3)=n^2+3n$ und $(n+1)(n+2)=n^2+3n+2$. Mit $m=n^2+3n+1$ ist das Produkt $(m-1)(m+1)=m^2-1$, also $$n(n+1)(n+2)(n+3)+1=(n^2+3n+1)^2.$$
+= m-faktor
+@R | Nullen der Fakultät | r6
+? Auf wie viele Nullen endet $100!$?
+~ Jede Null kommt von einem Faktor $10=2\cdot5$. Welcher der beiden Faktoren ist knapper?
+! Es gibt mehr Zweien als Fünfen, also zählt man Fünfen: $\lfloor100/5\rfloor+\lfloor100/25\rfloor=20+4=$ **24** Nullen.
+= m-doppelz
+@R | Differenz zweier Quadrate | r7
+? Gibt es ganze Zahlen $x,y$ mit $x^2-y^2=2026$?
+~ $x^2-y^2=(x-y)(x+y)$. Was weißt du über die Parität der beiden Faktoren?
+! **Nein.** $x-y$ und $x+y$ haben dieselbe Parität (ihre Summe $2x$ ist gerade). Sind beide ungerade, ist das Produkt ungerade; sind beide gerade, ist es durch $4$ teilbar. $2026=2\cdot1013$ ist gerade, aber nicht durch $4$ teilbar.
+= m-faktor, m-mod
+@R | Hüte in der Reihe | r8
+? 100 Gefangene stehen hintereinander, jeder mit rotem oder blauem Hut. Jeder sieht nur die Hüte vor sich. Von hinten beginnend nennt jeder laut eine Farbe; wer seine eigene Hutfarbe trifft, überlebt. Sie dürfen sich vorher absprechen. Wie viele können sicher überleben?
+~ Der Letzte hat keine Information über seinen Hut. Kann er mit einem Wort allen anderen etwas Nützliches mitteilen?
+! **99.** Der Hinterste sagt „rot“, wenn er eine gerade Anzahl roter Hüte vor sich sieht, sonst „blau“. Jeder Folgende kennt damit die Parität der roten Hüte ab sich selbst, sieht die vor sich und hat die Antworten hinter sich gehört (die alle korrekt sind). Daraus folgt seine eigene Farbe.
+= m-inv
+@R | Die leichte Münze | r9
+? Unter 9 gleich aussehenden Münzen ist genau eine leichter. Wie findest du sie mit **zwei** Wägungen auf einer Balkenwaage?
+~ Eine Wägung hat drei mögliche Ausgänge.
+! Lege je 3 Münzen auf jede Seite. Kippt die Waage, ist die leichte in der höheren Gruppe; sonst in der übrigen Dreiergruppe. Aus dieser Gruppe vergleichst du zwei Münzen: Die leichtere ist es, bei Gleichstand die dritte.
+= m-intervall
+@R | Münzen auf dem Tisch | r10
+? Zwei Spieler legen abwechselnd gleich große Münzen flach auf einen runden Tisch, ohne Überlappung. Wer keine Münze mehr legen kann, verliert. Wer hat eine Gewinnstrategie?
+~ Symmetrie.
+! Der **erste Spieler**. Er legt die erste Münze genau in die Mitte und antwortet danach auf jede Münze des Gegners mit der am Mittelpunkt gespiegelten Position. Diese ist immer frei, weil die Stellung nach jedem seiner Züge punktsymmetrisch ist.
+= m-symm
+@R | Schokolade brechen | r11
+? Eine Schokoladentafel hat $6\times8$ Stücke. Bei jedem Bruch wird ein Teil entlang einer geraden Rille in zwei Teile zerlegt. Wie viele Brüche braucht man mindestens, um alle 48 Stücke zu trennen?
+~ Was passiert mit der Anzahl der Teile bei jedem Bruch?
+! Jeder Bruch erhöht die Anzahl der Teile um genau $1$. Von 1 auf 48 Teile braucht man also **immer genau 47** Brüche, egal wie man bricht.
+= m-inv
+@R | Sechs Personen auf einer Party | r12
+? Zeige: Unter je sechs Personen gibt es drei, die sich paarweise kennen, oder drei, die sich paarweise nicht kennen.
+~ Nimm eine Person $A$ heraus. Zu den anderen fünf hat sie entweder mindestens drei Bekannte oder mindestens drei Fremde.
+! Ohne Einschränkung kennt $A$ drei Personen $B,C,D$. Kennen sich zwei davon, bilden sie mit $A$ ein Bekannten-Trio. Kennt sich keiner von $B,C,D$, sind diese drei paarweise fremd. (Mit fünf Personen geht das nicht immer: Fünfeck.)
+= m-schub
+@R | Primzahlzwillinge der anderen Art | r13
+? Für welche Primzahlen $p$ ist auch $p^2+2$ eine Primzahl?
+~ Rechne modulo 3.
+! Ist $p\ne3$, so ist $p^2\equiv1\pmod3$, also $p^2+2\equiv0\pmod3$ und $p^2+2>3$ keine Primzahl. Für $p=3$: $11$ ist prim. Antwort: **nur $p=3$**.
+= m-mod
+@R | Durch 30 teilbar | r14
+? Zeige: $n^5-n$ ist für jede ganze Zahl $n$ durch $30$ teilbar.
+~ Faktorisiere und prüfe die Teilbarkeit durch 2, 3 und 5 einzeln.
+! $n^5-n=(n-1)n(n+1)(n^2+1)$. Unter drei aufeinanderfolgenden Zahlen ist eine durch 2 und eine durch 3 teilbar. Für 5: Ist $n\equiv0,\pm1\pmod5$, teilt 5 einen der ersten drei Faktoren; ist $n\equiv\pm2$, so ist $n^2+1\equiv5\equiv0$. (Oder kurz: kleiner Fermat.)
+= m-faktor, m-mod
+@R | Teiler zählen | r15
+? Wie viele positive Teiler hat $720$?
+~ Primfaktorzerlegung.
+! $720=2^4\cdot3^2\cdot5$. Ein Teiler wählt jeden Exponenten unabhängig: $(4+1)(2+1)(1+1)=$ **30** Teiler.
+= m-doppelz
+@R | Treppensteigen | r16
+? Auf wie viele Arten kann man eine Treppe mit 10 Stufen hinaufgehen, wenn man jeweils eine oder zwei Stufen auf einmal nimmt?
+~ Der letzte Schritt ist entweder ein Einer- oder ein Zweierschritt.
+! Für $n$ Stufen gilt $a_n=a_{n-1}+a_{n-2}$ mit $a_1=1$, $a_2=2$ (Fibonacci). Also $1,2,3,5,8,13,21,34,55,$ **89**.
+= m-induk
+@R | Differenzen an der Tafel | r17
+? An der Tafel stehen die Zahlen $1,2,\dots,2026$. Man wischt immer zwei Zahlen $a,b$ weg und schreibt $|a-b|$ dazu, bis nur eine Zahl übrig ist. Ist sie gerade oder ungerade?
+~ Suche eine Größe, die sich bei jedem Schritt nicht ändert.
+! Die Parität der Summe ist invariant, da $a+b$ und $|a-b|$ dieselbe Parität haben. Anfangs ist die Summe $\frac{2026\cdot2027}2=1013\cdot2027$, ungerade. Die letzte Zahl ist also **ungerade**.
+= m-inv
+@R | Seltsame Verknüpfung | r18
+? An der Tafel stehen $1,\frac12,\frac13,\dots,\frac1{100}$. Man ersetzt zwei Zahlen $a,b$ durch $a+b+ab$. Welche Zahl bleibt am Ende?
+~ Betrachte $1+a+b+ab$.
+! $1+(a+b+ab)=(1+a)(1+b)$. Das Produkt aller $(1+x)$ ist also invariant: $$\prod_{k=1}^{100}\Big(1+\frac1k\Big)=\prod_{k=1}^{100}\frac{k+1}{k}=101.$$ Die letzte Zahl ist **100**.
+= m-inv, m-faktor
+@R | Gitterwege | r19
+? Wie viele kürzeste Wege gibt es in einem $4\times4$-Gitter (Kästchen) von der linken unteren zur rechten oberen Ecke, wenn man nur nach rechts oder oben geht?
+~ Jeder Weg besteht aus gleich vielen Schritten. Welche?
+! Jeder Weg hat 4 Schritte nach rechts und 4 nach oben, insgesamt 8. Man wählt die Positionen der Rechtsschritte: $\binom84=$ **70**.
+= m-doppelz
+@R | Das Seil um die Erde | r20
+? Ein Seil liegt straff um den Äquator (etwa 40 000 km). Man verlängert es um 1 m und hebt es überall gleichmäßig an. Passt eine Katze darunter?
+~ Der Erdradius kürzt sich heraus.
+! Der Umfang $2\pi r$ wächst um 1 m, also wächst $r$ um $\frac1{2\pi}\,\text{m}\approx16\,\text{cm}$, unabhängig von der Größe der Kugel. Eine Katze passt also knapp darunter.
+@R | Fünfzackiger Stern | r21
+? Ein Pentagramm wird aus fünf Strecken gezeichnet (nicht unbedingt regelmäßig). Wie groß ist die Summe der fünf Winkel in den Spitzen?
+~ Ein Außenwinkel eines Dreiecks ist die Summe der beiden gegenüberliegenden Innenwinkel.
+! **180°.** Wende den Außenwinkelsatz zweimal an: Zwei Spitzenwinkel lassen sich jeweils zu einem Außenwinkel eines kleinen Dreiecks zusammenfassen. So landen alle fünf Winkel in einem einzigen Dreieck, dessen Winkelsumme $180^\circ$ ist.
+@R | Verschachtelte Wurzeln | r22
+? Bestimme alle reellen $x$ mit $$\sqrt{x+3-4\sqrt{x-1}}+\sqrt{x+8-6\sqrt{x-1}}=1.$$
+~ Setze $t=\sqrt{x-1}$ und erkenne binomische Formeln.
+! Mit $t=\sqrt{x-1}\ge0$ ist $x+3-4t=(t-2)^2$ und $x+8-6t=(t-3)^2$. Die Gleichung wird $|t-2|+|t-3|=1$, was genau für $2\le t\le3$ gilt. Also $4\le x-1\le9$: **alle $x\in[5,10]$**.
+= m-substit
+@R | Drei Faktoren | r23
+? Zeige für positive reelle $a,b,c$: $$(a+b)(b+c)(c+a)\ge8abc.$$
+~ Mittelungleichung für jeden Faktor einzeln.
+! Nach AM-GM ist $a+b\ge2\sqrt{ab}$, ebenso für die anderen Faktoren. Multiplizieren: $(a+b)(b+c)(c+a)\ge8\sqrt{a^2b^2c^2}=8abc$. Gleichheit genau für $a=b=c$.
+= m-amgm
+@R | Zyklische Brüche | r24
+? Zeige für positive reelle $a,b,c$: $$\frac ab+\frac bc+\frac ca\ge3.$$
+~ Das Produkt der drei Summanden ist bemerkenswert einfach.
+! Das Produkt ist $1$. AM-GM für drei Zahlen: $\frac13\big(\frac ab+\frac bc+\frac ca\big)\ge\sqrt[3]{1}=1$.
+= m-amgm
+@R | Funktionalgleichung | r25
+? Finde alle Funktionen $f:\mathbb R\to\mathbb R$ mit $$f(x)+2f(1-x)=x^2\quad\text{für alle }x.$$
+~ Ersetze $x$ durch $1-x$ und löse das entstehende Gleichungssystem.
+! Mit $x\mapsto1-x$: $f(1-x)+2f(x)=(1-x)^2$. Zusammen mit der Originalgleichung (zwei Gleichungen in $f(x)$, $f(1-x)$): $3f(x)=2(1-x)^2-x^2$, also $$f(x)=\frac{x^2-4x+2}{3}.$$ Die Probe bestätigt, dass dies die einzige Lösung ist.
+= m-substit
+@R | Sophie Germain | r26
+? Zeige: $n^4+4$ ist für keine natürliche Zahl $n>1$ eine Primzahl.
+~ Ergänze zu einem Quadrat: $n^4+4=(n^2+2)^2-\ldots$
+! $$n^4+4=(n^2+2)^2-4n^2=(n^2+2n+2)(n^2-2n+2).$$ Für $n>1$ ist der kleinere Faktor $(n-1)^2+1\ge2$, also ist die Zahl zusammengesetzt.
+= m-faktor
+@R | Wer sagt 21? | r27
+? Zwei Spieler zählen abwechselnd hoch, beginnend bei 1. Wer dran ist, nennt die nächste, die nächsten zwei oder die nächsten drei Zahlen. Wer „21“ sagt, gewinnt. Wer gewinnt bei richtigem Spiel, und wie?
+~ Rechne rückwärts von 21. Welche Zahl muss man als Letztes sagen, damit der Gegner 21 nicht erreichen kann?
+! Gewinnzahlen sind $21,17,13,9,5,1$ (Abstand 4). Der **erste Spieler** sagt nur „1“ und ergänzt danach jeden Zug des Gegners (1 bis 3 Zahlen) auf 4 Zahlen. So erreicht er 5, 9, 13, 17 und 21.
+= m-rueck
+@R | Uhrzeiger | r28
+? Wie oft stehen Stunden- und Minutenzeiger in 24 Stunden genau übereinander?
+~ Der Minutenzeiger überholt den Stundenzeiger. Wie oft in 12 Stunden?
+! In 12 Stunden macht der Minutenzeiger 12 Runden, der Stundenzeiger 1, also überholt er ihn $12-1=11$-mal. In 24 Stunden: **22**-mal (Mitternacht einmal gezählt).
+@R | Quadrate auf dem Schachbrett | r29
+? Wie viele Quadrate (aller Größen) gibt es auf einem $8\times8$-Schachbrett?
+~ Zähle, wie viele $k\times k$-Quadrate es gibt.
+! Ein $k\times k$-Quadrat hat $(9-k)^2$ Positionen. Summe: $8^2+7^2+\dots+1^2=$ **204**.
+= m-doppelz
+@R | Händeschütteln | r30
+? Auf einer Feier schütteln sich manche Gäste die Hände. Zeige: Die Anzahl der Gäste, die einer **ungeraden** Zahl von Leuten die Hand gegeben haben, ist gerade.
+~ Zähle alle Händedrücke doppelt.
+! Die Summe aller Händedruck-Zahlen ist das Doppelte der Anzahl der Händedrücke, also gerade. Die Summe der geraden Zahlen ist gerade, also muss auch die Summe der ungeraden Zahlen gerade sein. Das geht nur mit einer geraden Anzahl ungerader Summanden.
+= m-doppelz
+@R | Teiler unter n+1 Zahlen | r31
+? Aus $\{1,2,\dots,2n\}$ werden $n+1$ Zahlen gewählt. Zeige: Eine davon teilt eine andere.
+~ Schreibe jede Zahl als $2^k\cdot u$ mit ungeradem $u$.
+! Der ungerade Anteil $u$ liegt in $\{1,3,\dots,2n-1\}$, das sind nur $n$ Möglichkeiten. Nach dem Schubfachprinzip haben zwei gewählte Zahlen dasselbe $u$: $2^a u$ und $2^b u$ mit $a<b$. Dann teilt die erste die zweite.
+= m-schub
+@R | L-Steine | r32
+? Aus einem $2^n\times2^n$-Brett wird ein beliebiges Feld entfernt. Zeige: Der Rest lässt sich mit L-förmigen Steinen aus drei Feldern lückenlos bedecken.
+~ Induktion: Teile das Brett in vier Viertel. Nur eines enthält das Loch.
+! Für $n=1$ ist der Rest selbst ein L. Schritt: Teile in vier $2^{n-1}$-Viertel. Lege einen L-Stein in die Mitte so, dass er je ein Feld der drei Viertel ohne Loch belegt. Nun hat jedes Viertel genau ein „Loch“ und ist nach Induktionsannahme bedeckbar.
+= m-induk
+@R | Das 13-14-15-Dreieck | r33
+? Ein Dreieck hat die Seitenlängen 13, 14 und 15. Wie groß ist sein Flächeninhalt?
+~ Teile es durch die Höhe auf die Seite 14 in zwei rechtwinklige Dreiecke, oder benutze die Heronsche Formel.
+! Heron: $s=21$, $A=\sqrt{21\cdot8\cdot7\cdot6}=\sqrt{7056}=$ **84**. (Die Höhe auf 14 ist 12, die Seite 14 zerfällt in $5+9$: Dreiecke 5-12-13 und 9-12-15.)
+@R | Einsen | r34
+? Zeige: Keine der Zahlen $11,111,1111,\dots$ ist eine Quadratzahl.
+~ Betrachte den Rest bei Division durch 4.
+! Jede dieser Zahlen ist $100k+11\equiv3\pmod4$. Quadratzahlen sind aber $\equiv0$ oder $1\pmod4$.
+= m-mod
+@R | Ritter und Schurken | r35
+? Auf einer Insel lügen Schurken immer, Ritter sagen immer die Wahrheit. 100 Bewohner sitzen im Kreis, und jeder sagt: „Mein rechter Nachbar ist ein Schurke.“ Wie viele Ritter sitzen am Tisch?
+~ Was folgt über den Nachbarn eines Ritters, was über den eines Schurken?
+! Der rechte Nachbar eines Ritters ist ein Schurke, der rechte Nachbar eines Schurken ist ein Ritter. Ritter und Schurken wechseln sich also ab: **50 Ritter**.
+@R | Fakultäten-Teleskop | r36
+? Berechne $1\cdot1!+2\cdot2!+3\cdot3!+\dots+10\cdot10!$.
+~ $k\cdot k!=(k+1)!-k!$.
+! Teleskopsumme: $\sum_{k=1}^{10}\big((k+1)!-k!\big)=11!-1=$ **39 916 799**.
+= m-teles
+@R | Pflastern mit Streifen | r37
+? Kann man ein $10\times10$-Brett lückenlos mit $1\times4$-Streifen pflastern?
+~ Färbe Feld $(i,j)$ mit der Farbe $(i+j)\bmod 4$.
+! **Nein.** Jeder Streifen bedeckt bei dieser Färbung genau ein Feld jeder der vier Farben. 25 Streifen bräuchten also 25 Felder jeder Farbe. Durch Abzählen gibt es aber $25,26,25,24$ Felder der Farben $0,1,2,3$.
+= m-farb
+@R | Zehn zweistellige Zahlen | r38
+? Zeige: Aus je zehn verschiedenen zweistelligen Zahlen kann man zwei disjunkte, nichtleere Teilmengen mit gleicher Summe auswählen. (IMO 1972)
+~ Wie viele Teilmengen gibt es, und wie viele verschiedene Summen sind überhaupt möglich?
+! Es gibt $2^{10}-1=1023$ nichtleere Teilmengen, aber jede Summe liegt zwischen $10$ und $10\cdot99=990$. Also haben zwei verschiedene Teilmengen dieselbe Summe. Entfernt man ihre gemeinsamen Elemente, bleiben zwei disjunkte Mengen mit gleicher Summe, beide nichtleer (sonst wäre eine Teilmenge der anderen mit gleicher Summe, unmöglich bei positiven Zahlen).
+= m-schub
+@R | ggT benachbarter Werte | r39
+? Welche Werte kann $\operatorname{ggT}(n^2+1,\,(n+1)^2+1)$ für natürliche $n$ annehmen?
+~ Ein gemeinsamer Teiler $d$ teilt auch die Differenz $2n+1$.
+! $d$ teilt $(n+1)^2+1-(n^2+1)=2n+1$, also auch $(2n+1)(2n-1)=4n^2-1$ und $4(n^2+1)$. Damit $d\mid5$. Für $n=2$ ist der ggT $\operatorname{ggT}(5,10)=5$. Antwort: **1 oder 5** (5 genau für $n\equiv2\pmod5$).
+= m-mod
+@R | Rot und Blau ohne Kreuzung | r40
+? In der Ebene liegen $n$ rote und $n$ blaue Punkte, keine drei auf einer Geraden. Zeige: Man kann jeden roten mit genau einem blauen Punkt durch eine Strecke verbinden, sodass sich keine zwei Strecken schneiden.
+~ Unter allen endlich vielen Zuordnungen nimm die mit der kleinsten Gesamtlänge.
+! Betrachte die Zuordnung mit minimaler Gesamtlänge. Würden sich $R_1B_1$ und $R_2B_2$ im Punkt $X$ schneiden, so wäre nach der Dreiecksungleichung $|R_1B_2|+|R_2B_1|<|R_1X|+|XB_2|+|R_2X|+|XB_1|=|R_1B_1|+|R_2B_2|$. Tauschen verkürzt also, Widerspruch.
+= m-extrem
+@R | Eine wachsende Folge | r41
+? Sei $a_1=1$ und $a_{n+1}=a_n+\frac1{a_n}$. Zeige: $a_{100}>14$.
+~ Quadriere die Rekursion.
+! $a_{n+1}^2=a_n^2+2+\frac1{a_n^2}>a_n^2+2$. Mit $a_1^2=1$ folgt $a_n^2>2n-1$ für $n\ge2$, also $a_{100}^2>199>196=14^2$.
+= m-induk
+@R | Primzahlen der Form 4k+3 | r42
+? Zeige: Es gibt unendlich viele Primzahlen der Form $4k+3$.
+~ Nimm an, es gäbe nur $p_1,\dots,p_r$, und betrachte $N=4p_1\cdots p_r-1$.
+! $N\equiv3\pmod4$ ist ungerade. Hätte $N$ nur Primfaktoren $\equiv1\pmod4$, wäre $N\equiv1\pmod4$. Also hat $N$ einen Primfaktor $q\equiv3\pmod4$. Dieser ist keines der $p_i$, denn $p_i\mid N+1$. Widerspruch.
+= m-wider
+@R | Fünf Punkte im Quadrat | r43
+? In einem Quadrat der Seitenlänge 2 liegen fünf Punkte. Zeige: Zwei davon haben höchstens den Abstand $\sqrt2$.
+~ Zerlege das Quadrat in vier Teile.
+! Teile in vier Einheitsquadrate. Nach dem Schubfachprinzip liegen zwei Punkte im selben Einheitsquadrat, und dessen Diagonale ist $\sqrt2$.
+= m-schub
+@R | Teilbarkeit durch n+1 | r44
+? Für welche natürlichen Zahlen $n\ge1$ ist $n^2+1$ durch $n+1$ teilbar?
+~ Polynomdivision.
+! $n^2+1=(n+1)(n-1)+2$. Also muss $n+1$ die Zahl $2$ teilen, d.h. $n+1\in\{1,2\}$. Einzige Lösung: **$n=1$**.
+= m-faktor
+
+#E
+a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
+a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
+a1-2 | a1-20 | Ohne Vollständigkeit kein Monotonieprinzip: In ℚ konvergieren die Dezimalnäherungen von √2 nicht.
+a1-2 | a1-archi | Das archimedische Prinzip folgt aus dem Supremum: wäre ℕ beschränkt mit Supremum s, wäre schon s−1 keine obere Schranke.
+a1-2 | a1-wurzel | Die n-te Wurzel erhält man als Supremum von {x ≥ 0 : xⁿ ≤ a}.
+a1-wurzelirr | a1-2 | √2 ∉ ℚ zeigt die Lücke in ℚ, die das Vollständigkeitsaxiom schließt.
+a1-rcauchy | a1-2 | Bei Tao ist das Supremumsaxiom kein Axiom, sondern ein Satz über die konstruierten reellen Zahlen.
+a1-rcauchy | a1-4 | Tao definiert reelle Zahlen als Klassen rationaler Cauchy-Folgen.
+a1-peano | a1-induk | Das Induktionsprinzip ist eines der Peano-Axiome.
+a1-induk | m-induk | Die Beweismethode beruht direkt auf diesem Prinzip.
+a1-induk | a1-18 | Die Bernoulli-Ungleichung beweist man per Induktion über n.
+a1-41 | a1-induk | Standardbeispiel für einen Induktionsbeweis.
+a1-geok | a1-2 | Ein geordneter Körper mit Supremumseigenschaft heißt ordnungsvollständig; ℝ ist dieser Körper.
+a1-geok | la1-2 | Ein geordneter Körper ist ein Körper mit einer verträglichen Ordnung.
+a1-archi | a1-epsN | In ε-N-Beweisen liefert das archimedische Prinzip das passende N.
+a1-3 | a1-4 | Jede konvergente Folge ist eine Cauchy-Folge; in ℝ gilt auch die Umkehrung.
+a1-4 | a1-21 | Das Cauchy-Kriterium macht Cauchy-Folgen und konvergente Folgen in ℝ gleichwertig.
+a1-21 | a1-2 | „Cauchy ⇒ konvergent“ ist eine Form der Vollständigkeit; in ℚ ist es falsch.
+a1-21 | a1-19 | Beweisidee: Cauchy-Folgen sind beschränkt, Bolzano-Weierstraß liefert eine konvergente Teilfolge, die die ganze Folge mitzieht.
+a1-3 | a1-beschr | Konvergente Folgen sind beschränkt; das braucht man ständig in Beweisen.
+a1-3 | a1-limsatz | Die Grenzwertsätze setzen Grenzwerte aus einfacheren zusammen.
+a1-3 | a1-22 | Das Sandwich-Lemma zeigt Konvergenz durch Einschließen, ohne ε-N.
+a1-3 | a1-epsN | Übung direkt zur Definition.
+a1-42 | a1-limsatz | Nach dem Erweitern erledigen die Grenzwertsätze den Rest.
+a1-5 | a1-19 | Bolzano-Weierstraß garantiert jeder beschränkten Folge mindestens einen Häufungspunkt.
+a1-5 | a1-6 | Der Limes superior ist der größte Häufungspunkt.
+a1-6 | a1-limsupA | Übung zu limsup und liminf.
+a1-6 | a1-25 | Das Wurzelkriterium wird mit dem limsup formuliert.
+a1-6 | a1-40 | Cauchy-Hadamard berechnet den Konvergenzradius über limsup ⁿ√|aₙ|.
+a1-19 | a1-16 | Bolzano-Weierstraß ist der Kern dafür, dass abgeschlossene, beschränkte Mengen kompakt sind.
+a1-19 | m-intervall | Klassischer Beweis durch Intervallhalbierung.
+a1-7 | a1-3 | Eine Reihe ist die Folge ihrer Partialsummen.
+a1-7 | a1-nullf | Notwendig für Konvergenz: Die Glieder bilden eine Nullfolge.
+a1-nullf | a1-harm | Die harmonische Reihe zeigt, dass aₖ → 0 nicht reicht.
+a1-7 | a1-geom | Die geometrische Reihe ist die wichtigste Vergleichsreihe.
+a1-geom | a1-24 | Das Quotientenkriterium vergleicht mit einer geometrischen Reihe.
+a1-geom | a1-25 | Das Wurzelkriterium vergleicht mit einer geometrischen Reihe.
+a1-26 | a1-24 | Das Quotientenkriterium folgt aus dem Majorantenkriterium mit geometrischer Majorante.
+a1-26 | a1-7 | Vergleich mit einer bekannten Reihe liefert absolute Konvergenz.
+a1-sumsq | a1-26 | Die Teleskopreihe Σ 1/(n(n−1)) dient als Majorante.
+a1-43 | m-teles | Teleskopsumme nach Partialbruchzerlegung.
+a1-sumsq | a1-43 | Die Majorante ist genau diese Teleskopreihe.
+a1-23 | a1-51 | Die alternierende harmonische Reihe ist das Standardbeispiel für Leibniz.
+a1-51 | a1-27 | Bedingt konvergent: Genau solche Reihen kann man nach Riemann auf jeden Wert umordnen.
+a1-21 | a1-7 | Für Reihen heißt Cauchy: Endstücke werden beliebig klein (Satz 3.5).
+a1-27 | a1-28 | Beide Sätze brauchen absolute Konvergenz, um Summanden umsortieren zu dürfen.
+a1-28 | a1-15 | Mit dem Cauchy-Produkt beweist man exp(x+y) = exp(x)·exp(y).
+a1-44 | a1-24 | Anwendung des Quotientenkriteriums.
+a1-euler | a1-15 | e = exp(1) = Σ 1/k! = lim (1+1/n)ⁿ.
+a1-euler | a1-20 | Beide Folgen für e sind monoton und beschränkt.
+a1-13 | a1-40 | Cauchy-Hadamard gibt eine Formel für den Konvergenzradius.
+a1-47 | a1-40 | Konvergenzradius mit der Wurzelformel bestimmt.
+a1-13 | a1-15 | Die Exponentialreihe hat Konvergenzradius ∞.
+a1-15 | a1-sincos | sin und cos sind wie exp Potenzreihen; Euler: e^{iz} = cos z + i sin z.
+a1-15 | a1-ln | ln ist die Umkehrfunktion von exp auf ℝ, und aˣ := exp(x ln a).
+a1-ln | a1-umk | Die Stetigkeit von ln folgt aus der Stetigkeit von Umkehrfunktionen.
+a1-ln | a1-umkabl | ln′(x) = 1/x über die Ableitung der Umkehrfunktion.
+a1-sincos | a1-cmplx | Die Euler-Formel lebt in ℂ: e^{iφ} liegt auf dem Einheitskreis.
+a1-cmplx | a1-3 | Konvergenz in ℂ wird mit dem Betrag definiert, genau wie in ℝ.
+a1-8 | a1-flim | Stetig in x₀ heißt: der Grenzwert von f in x₀ ist f(x₀).
+a1-8 | a1-3 | Folgenkriterium: f ist stetig, wenn f mit Folgengrenzwerten vertauscht.
+a1-9 | a1-8 | Gleichmäßig stetig ⇒ stetig, aber nicht umgekehrt.
+a1-10 | a1-9 | Lipschitz ⇒ gleichmäßig stetig mit δ = ε/L.
+a1-46 | a1-9 | Gegenbeispiel: stetig, aber nicht gleichmäßig stetig.
+a1-31 | a1-9 | Auf kompakten Mengen ist jede stetige Funktion gleichmäßig stetig.
+a1-31 | a1-16 | Der Satz braucht Kompaktheit; Beweis über Bolzano-Weierstraß.
+a1-30 | a1-16 | Der Satz vom Maximum braucht ein abgeschlossenes, beschränktes Definitionsgebiet.
+a1-16 | a1-abg | Kompakt in ℝ oder ℂ heißt abgeschlossen und beschränkt.
+a1-29 | a1-2 | Über ℚ ist der Zwischenwertsatz falsch: x² − 2 hat keine rationale Nullstelle.
+a1-29 | m-intervall | Beweis per Intervallhalbierung.
+a1-50 | a1-29 | Anwendung des Zwischenwertsatzes.
+a1-29 | a1-umk | Stetige Funktionen bilden Intervalle auf Intervalle ab; das nutzt man für Umkehrfunktionen.
+a1-11 | a1-8 | Differenzierbar ⇒ stetig; |x| zeigt, dass die Umkehrung falsch ist.
+a1-49 | a1-11 | Gegenbeispiel: stetig, nicht differenzierbar.
+a1-11 | a1-kettenr | Die Ableitungsregeln folgen aus der Definition.
+a1-52 | a1-kettenr | Kettenregel auf e^{x ln x}.
+a1-11 | a1-umkabl | Ableitung der Umkehrfunktion: (f⁻¹)′ = 1/f′(f⁻¹).
+a1-notw | a1-32 | Rolle: f hat ein Extremum im Inneren, dort ist f′ = 0.
+a1-30 | a1-32 | Das Extremum im Beweis von Rolle liefert der Satz vom Maximum.
+a1-32 | a1-33 | Der Mittelwertsatz ist Rolle, angewandt auf f minus Sekante.
+a1-33 | a1-34 | L'Hospital beweist man mit dem verallgemeinerten Mittelwertsatz (Thm. 5.21).
+a1-33 | a1-monot | Das Monotoniekriterium folgt aus dem Mittelwertsatz.
+a1-53 | a1-monot | Monotonie von eˣ − 1 − x links und rechts von 0.
+a1-monot | a1-36 | Vorzeichenwechsel von f′ ergibt Extrema.
+a1-notw | a1-36 | Notwendig ist f′(x₀) = 0, hinreichend zusätzlich f″(x₀) ≠ 0.
+a1-17 | a1-35 | Das Restglied sagt, wie gut das Taylorpolynom approximiert.
+a1-35 | a1-33 | Für n = 0 ist Taylor mit Lagrange-Restglied genau der Mittelwertsatz.
+a1-35 | a1-36 | Das Extremumskriterium folgt aus Taylor zweiter Ordnung.
+a1-45 | a1-35 | Grenzwert per Taylorentwicklung.
+a1-45 | a1-34 | Alternativ mit L'Hospital.
+a1-konvex | a1-36 | Konvex (f″ ≥ 0) mit f′(x₀) = 0 heißt: x₀ ist ein Minimum.
+a1-konvex | a1-53 | eˣ ≥ 1 + x: eine konvexe Funktion liegt über ihrer Tangente.
+a1-12 | a1-39 | Gleichmäßige Grenzwerte stetiger Funktionen sind stetig.
+a1-39 | m-eps3 | Der Beweis ist das klassische ε/3-Argument.
+a1-54 | a1-39 | Gegenbeispiel bei nur punktweiser Konvergenz.
+a1-12 | a1-weier | Das Weierstraß-Kriterium liefert gleichmäßige Konvergenz von Funktionenreihen.
+a1-weier | a1-26 | Das Majorantenkriterium mit ‖fₖ‖∞ als Majorante.
+a1-weier | a1-13 | Potenzreihen konvergieren auf kleineren Kreisen gleichmäßig, daher sind sie stetig.
+a1-potdiff | a1-13 | Gliedweises Ableiten ändert den Konvergenzradius nicht.
+a1-potdiff | a1-gendiff | Gliedweises Ableiten ist ein Fall von „Limes und Ableitung vertauschen“.
+a1-gendiff | a1-12 | Gebraucht wird gleichmäßige Konvergenz der Ableitungen.
+a1-abz | a1-gleichm | Abzählbar heißt gleichmächtig zu ℕ.
+a1-abz | a1-ueberabz | ℚ ist abzählbar, ℝ nicht.
+a1-ueberabz | m-diag | Cantors Diagonalargument.
+a1-uneig | a1-3 | Uneigentliche Konvergenz gegen ±∞ ist Divergenz, aber analog zur Konvergenz definiert.
+a1-flim | a1-uneig | Grenzwerte für x → ±∞ und uneigentliche Grenzwerte gehören zusammen.
+a1-expgl | a1-15 | (eˣ − 1)/x → 1 ist genau exp′(0) = 1.
+a1-expgl | a1-potdiff | Folgt auch aus gliedweisem Ableiten der Exponentialreihe.
+a1-14 | a1-37 | Der Hauptsatz verbindet Integral und Ableitung.
+a1-37 | a2-stamm | Mit Stammfunktionen berechnet man Integrale.
+a1-37 | a1-33 | Dass Stammfunktionen bis auf Konstanten eindeutig sind, folgt aus dem Mittelwertsatz.
+a1-38 | a1-kettenr | Substitution ist die integrierte Kettenregel, partielle Integration die integrierte Produktregel.
+a1-48 | a1-38 | Anwendung der partiellen Integration.
+a1-14 | a2-rsum | Das Integral ist der Grenzwert der Riemann-Summen bei Feinheit gegen 0.
+a1-14 | a2-pc | Für stückweise stetige Funktionen existiert das Integral (Thm. 1.4).
+a2-pc | a1-8 | Stückweise stetig: stetig bis auf endlich viele Sprünge mit einseitigen Grenzwerten.
+a1-14 | a1-31 | Der Existenzbeweis nutzt, dass stetige Funktionen auf [a,b] gleichmäßig stetig sind.
+a1-14 | a2-intprop | Rechenregeln des Integrals.
+a2-taylorint | a1-35 | Andere Form des Restglieds: als Integral statt mit Zwischenstelle.
+a2-taylorint | a1-38 | Beweis durch wiederholte partielle Integration.
+a2-limint | a1-12 | Gleichmäßige Konvergenz erlaubt, Limes und Integral zu vertauschen.
+a2-potint | a2-limint | Gliedweise Integration ist dieser Vertauschungssatz für Potenzreihen.
+a2-potint | a1-potdiff | Gegenstück zum gliedweisen Differenzieren.
+a2-uneig | a1-flim | Ein uneigentliches Integral ist ein Grenzwert eigentlicher Integrale.
+a2-majint | a1-26 | Gleiches Vergleichsprinzip wie bei Reihen.
+a2-xalpha | a2-majint | Die Potenzen x^{−α} sind die Standard-Majoranten.
+a2-xalpha | a1-harm | ∫ 1/x divergiert genau wie die harmonische Reihe.
+a2-trennung | a1-37 | Trennung der Variablen integriert beide Seiten mit dem Hauptsatz.
+a2-trennung | a1-umk | Die Lösung u = H⁻¹ ∘ G braucht eine Umkehrfunktion.
+a2-trennA | a2-trennung | Rechenbeispiel.
+a2-sin2A | a1-sincos | Benutzt cos 2x = 1 − 2 sin²x.
+a2-norm | a1-cmplx | Der Betrag auf ℂ ist die einfachste Norm.
+a2-norm | la2-norm | Gleicher Normbegriff wie in der Linearen Algebra.
+a2-norm | a2-metrik | Jede Norm liefert die Metrik d(x,y) = ‖x − y‖.
+a2-normA | a2-aeqnorm | Konkrete Konstanten für die Äquivalenz von |·|∞ und |·|₂.
+a2-aeqnorm | a2-heineborel | Im Beweis steckt die Kompaktheit der Einheitssphäre.
+a2-aeqnorm | la1-8 | Gilt nur in endlicher Dimension.
+a2-banach | a1-21 | Banachraum heißt vollständig: jede Cauchyfolge konvergiert, wie in ℝ.
+a2-banach | a1-12 | C([a,b]) mit Supremumsnorm ist vollständig, weil gleichmäßige Grenzwerte stetiger Funktionen stetig sind.
+a2-banach | a2-banachfp | Der Fixpunktsatz braucht einen vollständigen Raum.
+a2-banachfp | a2-umkehr | Der Umkehrsatz wird mit dem Fixpunktsatz bewiesen.
+a2-banachfp | a2-picard | Die Lösung einer DGL ist Fixpunkt eines Integraloperators.
+a2-fpA | a2-banachfp | Anwendung auf x = cos x.
+a2-banachfp | a1-10 | Eine strikte Kontraktion ist Lipschitz mit Konstante q < 1.
+a2-offen | a2-metrik | Offene Mengen werden über Kugeln der Metrik definiert.
+a2-offen | a1-abg | Abgeschlossen heißt: enthält alle Grenzwerte von Folgen, wie in Ana 1.
+a2-inner | a2-offen | Das Innere ist die größte offene Teilmenge, der Abschluss die kleinste abgeschlossene Obermenge.
+a2-offenA | a2-inner | Beispiel mit leerem Inneren und vollem Abschluss.
+a2-stetM | a1-8 | Gleiche ε-δ-Definition, Beträge durch Metriken ersetzt.
+a2-stetM | a2-offen | Stetig ⇔ Urbilder offener Mengen sind offen.
+a2-stetA | a2-stetM | Mit dem Folgenkriterium widerlegt.
+a2-opnorm | la1-9 | Lineare Abbildungen zwischen endlichdimensionalen Räumen sind Lipschitz-stetig.
+a2-neumann | a1-geom | Die Neumannreihe ist die geometrische Reihe für Operatoren.
+a2-neumann | la1-13 | Kleine Störungen invertierbarer Matrizen bleiben invertierbar.
+a2-kompakt | a1-16 | Dieselbe Folgendefinition wie in Ana 1, jetzt in metrischen Räumen.
+a2-heineborel | a1-19 | Bolzano-Weierstraß komponentenweise in 𝕂^m.
+a2-heineborel | a2-kompakt | In endlicher Dimension: kompakt ⇔ abgeschlossen und beschränkt.
+a2-ueberd | a2-kompakt | In metrischen Räumen sind Folgen- und Überdeckungskompaktheit gleichwertig.
+a2-kompstet | a1-30 | Verallgemeinerung des Satzes vom Maximum.
+a2-kompstet | a1-31 | Verallgemeinerung des Satzes von Heine.
+a2-wegz | a1-29 | Stetige Bilder wegzusammenhängender Mengen in ℝ sind Intervalle: der Zwischenwertsatz.
+a2-partiell | a1-11 | Partielle Ableitung = gewöhnliche Ableitung in einer Koordinatenrichtung.
+a2-total | a1-11 | Totale Differenzierbarkeit ist die lineare Approximation aus Ana 1 in mehreren Dimensionen.
+a2-total | la1-9 | Die Ableitung ist eine lineare Abbildung.
+a2-total | a2-partiell | Total ⇒ partiell differenzierbar; umgekehrt nur bei stetigen partiellen Ableitungen.
+a2-jacobi | a2-total | Die Matrix der Ableitung ist die Jacobi-Matrix.
+a2-jacobi | la1-darst | Die Jacobi-Matrix ist die Abbildungsmatrix von f′(x) bezüglich der Standardbasen.
+a2-diffA | a2-total | Partielle Ableitungen existieren, trotzdem nicht differenzierbar.
+a2-diffA | a2-stetA | Dasselbe Beispiel: schon nicht stetig.
+a2-kette | a1-kettenr | Mehrdimensionale Kettenregel: Ableitungen werden als Matrizen multipliziert.
+a2-kette | la1-kompos | Matrix der Verkettung = Produkt der Matrizen.
+a2-kettenA | a2-umkehr | Polarkoordinaten sind lokal invertierbar, wo det = r ≠ 0.
+a2-grad | a2-kette | ∂ᵥf = ⟨∇f, v⟩ folgt aus der Kettenregel.
+a2-grad | la2-17 | Cauchy-Schwarz zeigt, dass ∇f die Richtung des steilsten Anstiegs ist.
+a2-mws | a1-33 | Mittelwertsatz längs einer Strecke.
+a2-schwarz | a2-hesse | Wegen Schwarz ist die Hesse-Matrix symmetrisch.
+a2-hesse | la2-19 | Symmetrisch ⇒ orthogonal diagonalisierbar; die Eigenwerte beschreiben die Krümmung.
+a2-partA | a2-schwarz | Die gemischten Ableitungen stimmen überein.
+a2-taylorm | a1-35 | Taylor in mehreren Variablen über t ↦ f(x + th).
+a2-krit | a1-notw | Notwendige Bedingung: alle partiellen Ableitungen verschwinden.
+a2-extrem | a1-36 | Hinreichendes Kriterium: Hesse positiv definit statt f″ > 0.
+a2-extrem | a2-defin | Das Kriterium wird mit Definitheit formuliert.
+a2-extrem | a2-taylorm | Beweis über Taylor zweiter Ordnung.
+a2-defin | la2-7 | Derselbe Begriff wie in der Linearen Algebra.
+a2-extrem | la2-26 | Definitheit prüft man praktisch mit Hurwitz (Hauptminoren).
+a2-extremA | a2-extrem | Rechenbeispiel mit Minimum und Sattelpunkt.
+a2-umkehr | la1-13 | Lokal invertierbar, wenn die Jacobi-Matrix invertierbar ist.
+a2-umkehr | a1-umkabl | Ableitung der Umkehrfunktion: (f⁻¹)′ = (f′)⁻¹.
+a2-impl | a2-umkehr | Der Satz über implizite Funktionen folgt aus dem Umkehrsatz.
+a2-implA | a2-impl | Einfaches Beispiel am Kreis.
+a2-lagrange | a2-impl | Die Nebenbedingung ist lokal ein Graph; daraus folgt ∇f = Σ λᵢ∇gᵢ.
+a2-lagrA | a2-lagrange | Rechenbeispiel.
+a2-lagrange | la2-ray | Für xᵀAx auf der Sphäre liefert Lagrange Ax = λx: die Eigenwerte.
+a2-rekt | a1-14 | Die Kurvenlänge ist ein Riemann-Integral über |γ′|.
+a2-laengeA | a2-rekt | Rechenbeispiel.
+a2-kurvint | a1-38 | Unabhängigkeit von der Parametrisierung folgt aus der Substitutionsregel.
+a2-potential | a2-kurvint | Mit Potential: Kurvenintegral = Potentialdifferenz der Endpunkte.
+a2-potential | a1-37 | Das ist der Hauptsatz für Kurven.
+a2-integrab | a2-schwarz | Notwendig wegen Schwarz: ∂ⱼFₖ = ∂ⱼ∂ₖφ = ∂ₖFⱼ.
+a2-integrab | a2-potential | Die Bedingung entscheidet auf sternförmigen Gebieten über die Existenz eines Potentials.
+a2-wirbelA | a2-integrab | Bedingung erfüllt, trotzdem kein Potential: das Gebiet ist nicht sternförmig.
+a2-potA | a2-potential | Rechenbeispiel.
+a2-paramint | a2-limint | Vertauschung von Ableitung und Integral, ähnlich wie Limes und Integral.
+a2-awp | a2-picard | Der Satz klärt Existenz und Eindeutigkeit für das Anfangswertproblem.
+a2-awp | a1-37 | Mit dem Hauptsatz wird die DGL zur Integralgleichung.
+a2-lokLip | a1-10 | Lipschitz-Bedingung in der Zustandsvariablen, nur lokal.
+a2-picard | a2-lokLip | Die lokale Lipschitz-Bedingung sichert die Eindeutigkeit.
+a2-nonuniqA | a2-lokLip | √|u| ist bei 0 nicht Lipschitz: zwei Lösungen.
+a2-gronwall | a2-picard | Eindeutigkeit und stetige Abhängigkeit zeigt man mit Gronwall.
+a2-global | a2-picard | Maximale Lösungen existieren für alle Zeiten, wenn sie nicht explodieren.
+a2-global | a2-gronwall | Die Wachstumsschranke kommt aus Gronwall.
+a2-odeA | a2-global | Blow-up in endlicher Zeit.
+a2-linfund | la1-8 | Der Lösungsraum von u′ = A(t)u ist m-dimensional.
+a2-linfund | la1-27 | Gleiche Struktur wie bei LGS: allgemeine Lösung = spezielle + homogene.
+a2-varkonst | a2-linfund | Die Formel baut auf einer Fundamentallösung auf.
+a2-linA | a2-varkonst | Rechenbeispiel.
+a2-matexp | a1-15 | e^{tA} ist die Exponentialreihe für Matrizen.
+a2-matexp | a2-banach | Die Reihe konvergiert in der Operatornorm, weil L(ℝ^m) vollständig ist.
+a2-jordanexp | la2-24 | e^{tA} berechnet man über die Jordansche Normalform.
+a2-jordanexp | la1-17 | Bei diagonalisierbarem A ist e^{tA} = S e^{tD} S⁻¹.
+a2-expA | a2-matexp | Rechenbeispiele.
+a2-expA | la2-9 | Für nilpotente Matrizen bricht die Reihe ab.
+a2-stab | la1-15 | Über Stabilität entscheidet der größte Realteil der Eigenwerte.
+a2-linstab | a2-stab | Linearisierung: die Eigenwerte der Jacobi-Matrix im Gleichgewicht.
+a2-linstab | a2-jacobi | Man linearisiert mit der Jacobi-Matrix f′(u*).
+la1-1 | la1-2 | Ein Körper besteht aus zwei abelschen Gruppen: additiv und multiplikativ ohne 0.
+la1-1 | la1-ugr | Untergruppen erkennt man am Untergruppenkriterium.
+la1-1 | la1-homo | Homomorphismen sind die strukturerhaltenden Abbildungen zwischen Gruppen.
+la1-ring | la1-2 | Ein Körper ist ein kommutativer Ring, in dem jedes Element ≠ 0 invertierbar ist.
+la1-ring | la1-poly | K[X] ist ein kommutativer Ring.
+la1-zn | la1-ring | ℤ/nℤ ist ein Ring und genau für n prim ein Körper.
+la1-zn | la1-aeq | Restklassen sind Äquivalenzklassen von „gleicher Rest“.
+la1-zinvA | la1-zn | Rechenbeispiel in ℤ/7ℤ.
+la1-euler | la1-zn | Euler-Fermat gilt in der Einheitengruppe von ℤ/nℤ.
+la1-euler | m-mod | Anwendung des Rechnens modulo n.
+la1-char | la1-zn | 𝔽ₚ hat Charakteristik p.
+la1-perm | la1-1 | Die Permutationen bilden die symmetrische Gruppe Sₙ.
+la1-perm | la1-14 | Das Signum steht in der Leibniz-Formel.
+la1-signA | la1-perm | Rechenbeispiel.
+la1-homo | la1-9 | Lineare Abbildungen sind Homomorphismen der additiven Gruppen, die zusätzlich Skalare respektieren.
+la1-gl | la1-13 | Die invertierbaren Matrizen bilden die Gruppe GL(n,K).
+la1-gl | la1-1 | GL(n,K) ist ein Beispiel einer nicht abelschen Gruppe.
+la1-3 | la1-1 | Ein Vektorraum ist zuerst eine abelsche Gruppe (V,+).
+la1-3 | la1-2 | Die Skalare kommen aus einem Körper.
+la1-4 | la1-3 | Ein Untervektorraum ist selbst ein Vektorraum.
+la1-4 | la1-ugr | Analog zum Untergruppenkriterium.
+la1-41 | la1-4 | Beispiel eines Untervektorraums.
+la1-5 | la1-7 | Basis = linear unabhängig + erzeugend.
+la1-6 | la1-7 | Eine Basis ist ein minimales Erzeugendensystem.
+la1-7 | la1-8 | Die Dimension ist die Anzahl der Basiselemente.
+la1-21 | la1-8 | Steinitz zeigt, dass alle Basen gleich viele Elemente haben.
+la1-20 | la1-7 | Linear unabhängige Familien lassen sich zu Basen ergänzen.
+la1-20 | la1-kompl | Die ergänzten Vektoren spannen ein Komplement auf.
+la1-18 | la1-kompl | Ein Komplement W zu U erfüllt V = U ⊕ W.
+la1-18 | la1-23 | Bei direkter Summe ist dim(U ∩ W) = 0, die Dimensionen addieren sich.
+la1-35 | la1-5 | Übung zur linearen Unabhängigkeit.
+la1-9 | la1-10 | Kern und Bild sind die wichtigsten Unterräume zu einer linearen Abbildung.
+la1-10 | la1-22 | Dimensionsformel: dim V = dim ker + dim im.
+la1-10 | la1-24 | Injektiv genau dann, wenn der Kern trivial ist.
+la1-22 | la1-25 | Bei gleicher Dimension folgt aus injektiv schon surjektiv.
+la1-22 | la1-34 | Die Dimensionsformel ist die Dimensionsversion des Homomorphiesatzes.
+la1-fakt | la1-34 | Faktorräume sind das Urbild im Homomorphiesatz V/ker f ≅ im f.
+la1-fakt | la1-aeq | V/U besteht aus Äquivalenzklassen v + U.
+la1-fakA | la1-fakt | Rechenbeispiel mit dem Homomorphiesatz.
+la1-12 | la1-8 | Endlichdimensionale Räume sind genau bei gleicher Dimension isomorph.
+la1-fort | la1-7 | Eine lineare Abbildung ist durch die Bilder einer Basis eindeutig bestimmt.
+la1-fort | la1-darst | Deshalb lässt sie sich als Matrix speichern.
+la1-darst | la1-hom | Hom(V,W) ≅ K^{m×n}.
+la1-darst | la1-33 | Ein Basiswechsel ändert die Matrix zu S⁻¹AS.
+la1-darst | la1-kompos | Verkettung entspricht dem Matrixprodukt.
+la1-43 | la1-darst | Rechenbeispiel einer Abbildungsmatrix.
+la1-darstA | la1-33 | Im Basiswechsel zur Eigenbasis wird die Matrix diagonal.
+la1-33 | la1-19 | Ähnliche Matrizen beschreiben denselben Endomorphismus in anderen Basen.
+la1-aequiv | la1-11 | Äquivalenzklassen von Matrizen sind durch den Rang bestimmt.
+la1-aequiv | la1-19 | Ähnlichkeit ist feiner: auf beiden Seiten dieselbe Basis.
+la1-11 | la1-26 | Ob man Zeilen oder Spalten zählt, ist egal.
+la1-11 | la1-22 | Rang = Dimension des Bildes.
+la1-27 | la1-11 | Lösbar, wenn Rang von A und von (A|b) übereinstimmen.
+la1-27 | la1-10 | Lösungsmenge = spezielle Lösung + Kern.
+la1-gauss | la1-27 | Mit Gauß bestimmt man Rang und Lösungsmenge.
+la1-gauss | la1-11 | In Zeilenstufenform ist der Rang die Anzahl der Stufen.
+la1-42 | la1-gauss | Rechenbeispiel.
+la1-gaussA | la1-27 | Lösbarkeit hängt vom Parameter ab.
+la1-homog | la1-22 | Mehr Unbekannte als Gleichungen ⇒ der Kern hat Dimension ≥ n − m > 0.
+la1-40 | la1-22 | Kern mit der Dimensionsformel geprüft.
+la1-13 | la1-12 | Invertierbare Matrizen sind Isomorphismen Kⁿ → Kⁿ.
+la1-28 | la1-13 | Aus dem Multiplikationssatz: invertierbar ⇒ det ≠ 0.
+la1-45 | la1-28 | Direkte Folgerung aus dem Multiplikationssatz.
+la1-14 | la1-29 | Laplace ist eine Rechenmethode für dieselbe Determinante.
+la1-14 | la1-detprop | Die Rechenregeln folgen aus Multilinearität und Alternieren.
+la1-detprop | la1-gauss | Determinante per Gauß: Umformungen protokollieren, dann die Diagonale multiplizieren.
+la1-36 | la1-29 | Rechenbeispiel zur Entwicklung.
+la1-30 | la1-adj | Cramer und Adjunktenformel nutzen beide Determinanten von Streichungsmatrizen.
+la1-adj | la1-13 | Explizite Formel für die Inverse.
+la1-39 | la1-adj | Der 2×2-Fall der Adjunktenformel.
+la1-15 | la1-16 | Eigenwerte sind die Nullstellen von χ.
+la1-16 | la1-14 | χ(t) = det(tE − A).
+la1-16 | la1-fta | Über ℂ zerfällt χ immer (Fundamentalsatz der Algebra).
+la1-16 | la1-19 | Ähnliche Matrizen haben dasselbe charakteristische Polynom.
+la1-31 | la1-17 | n verschiedene Eigenwerte ⇒ diagonalisierbar.
+la1-32 | la1-17 | Genaue Bedingung für Diagonalisierbarkeit.
+la1-38 | la1-32 | Gegenbeispiel: geometrische < algebraische Vielfachheit.
+la1-37 | la1-16 | Rechenbeispiel.
+la1-44 | la1-15 | Eigenwerte einer Projektion.
+la1-15 | la1-10 | Der Eigenraum ist der Kern von f − λ id.
+la1-poly | la1-16 | Das charakteristische Polynom ist ein Element von K[X].
+la1-dual | la2-12 | Die duale Abbildung wirkt auf den Dualräumen; ihre Matrix ist die Transponierte.
+la2-1 | la2-2 | Orthonormalbasen sind bezüglich eines Skalarprodukts definiert.
+la2-1 | la2-herm | Die komplexe Version ist eine hermitesche Sesquilinearform.
+la2-1 | la2-13 | Ein Skalarprodukt ist eine Bilinearform mit positiv definiter Gram-Matrix.
+la2-1 | la2-norm | Jedes Skalarprodukt liefert die Norm √⟨v,v⟩.
+la2-norm | la2-17 | Die Dreiecksungleichung beweist man mit Cauchy-Schwarz.
+la2-17 | la2-winkel | Cauchy-Schwarz macht den Winkel wohldefiniert, da |cos| ≤ 1.
+la2-pyth | la2-norm | Pythagoras ist eine Normidentität für orthogonale Vektoren.
+la2-18 | la2-2 | Gram-Schmidt erzeugt eine Orthonormalbasis.
+la2-32 | la2-18 | Rechenbeispiel.
+la2-3 | la2-16 | V = U ⊕ U^⊥, die Projektion zerlegt v entsprechend.
+la2-16 | la2-abst | Die Projektion liefert den kürzesten Abstand.
+la2-abst | la2-pyth | Beweis mit Pythagoras.
+la2-41 | la2-abst | Abstand Punkt–Ebene ist ein Spezialfall.
+la2-3 | la1-18 | Das orthogonale Komplement ist ein besonderes Komplement.
+la2-riesz | la2-12 | Riesz: Das Skalarprodukt liefert V ≅ V* ohne Basiswahl.
+la2-5 | la2-riesz | Die Adjungierte existiert wegen Riesz.
+la2-5 | la2-6 | Selbstadjungiert und normal werden über die Adjungierte definiert.
+la2-6 | la2-19 | Selbstadjungiert ⇒ orthogonal diagonalisierbar.
+la2-6 | la2-20 | Normal ⇔ unitär diagonalisierbar.
+la2-sakrit | la2-19 | Reelle Eigenwerte und orthogonale Eigenräume sind die Bausteine des Spektralsatzes.
+la2-38 | la2-sakrit | Der Beweis für reelle Eigenwerte.
+la2-hermA | la2-sakrit | Hermitesche Matrix mit reellen Eigenwerten.
+la2-19 | la1-17 | Symmetrische Matrizen sind sogar orthogonal diagonalisierbar.
+la2-36 | la2-19 | Rechenbeispiel.
+la2-29 | la2-19 | Hauptachsentransformation ist der Spektralsatz für quadratische Formen.
+la2-37 | la2-29 | Rechenbeispiel.
+la2-quadrik | la2-29 | Quadriken klassifiziert man mit Hauptachsentransformation plus Verschiebung.
+la2-quadklass | la2-quadrik | Die Normalformen der Quadriken.
+la2-quadrikA | la2-quadklass | Rechenbeispiel.
+la2-7 | la2-26 | Hurwitz prüft Definitheit über Hauptminoren.
+la2-35 | la2-26 | Rechenbeispiel.
+la2-7 | la2-19 | Positiv definit ⇔ alle Eigenwerte positiv.
+la2-wurzel | la2-19 | √A = Q √D Qᵀ über den Spektralsatz.
+la2-cartan | la2-wurzel | Polarzerlegung A = OP mit P = √(AᵀA).
+la2-27 | la2-13 | Die Signatur ist eine Invariante der Gram-Matrix beim Basiswechsel.
+la2-27 | la2-29 | Nach der Hauptachsentransformation zählt man positive und negative Eigenwerte.
+la2-simul | la2-29 | Hauptachsentransformation bezüglich des Skalarprodukts q₁.
+la2-ray | la2-19 | In einer ONB aus Eigenvektoren wird xᵀAx = Σ λᵢyᵢ².
+la2-rayA | la2-ray | Rechenbeispiel.
+la2-quadf | la2-13 | Quadratische Form und symmetrische Bilinearform bestimmen sich gegenseitig.
+la2-nullraum | la2-13 | Ausgeartet ⇔ Gram-Matrix nicht invertierbar.
+la2-4 | la2-iso | Orthogonale Matrizen sind die linearen Isometrien des ℝⁿ.
+la2-4 | la2-28 | Folgerungen: det = ±1, Eigenwerte vom Betrag 1.
+la2-14 | la2-4 | Komplexes Gegenstück.
+la2-ogr | la2-4 | O(n) ist eine Untergruppe von GL(n,ℝ).
+la2-ogr | la1-ugr | Nachweis mit dem Untergruppenkriterium.
+la2-dreh | la2-28 | Eigenwerte vom Betrag 1 führen zu Drehkästchen und ±1.
+la2-isoA | la2-dreh | Die Eigenwerte e^{±iθ} eines Drehkästchens.
+la2-bewegung | la2-iso | Euklidische Bewegungen = lineare Isometrie + Verschiebung.
+la2-affabb | la2-bewegung | Bewegungen sind spezielle affine Abbildungen.
+la2-affin | la1-27 | Lösungsmengen von LGS sind affine Unterräume.
+la2-affabb | la2-affin | Affine Abbildungen bilden affine Unterräume auf affine Unterräume ab.
+la2-gruppenop | la2-ogr | O(n) operiert auf ℝⁿ.
+la2-trig | la1-16 | Trigonalisierbar ⇔ χ zerfällt.
+la2-trig | la1-fta | Über ℂ ist alles trigonalisierbar.
+la2-21 | la1-16 | Cayley-Hamilton setzt die Matrix in ihr eigenes charakteristisches Polynom ein.
+la2-cs2 | la2-21 | Der 2×2-Fall von Cayley-Hamilton.
+la2-39 | la2-cs2 | Inverse mit Cayley-Hamilton.
+la2-hauptv | la2-10 | Haupträume bestehen aus Hauptvektoren (und 0).
+la2-10 | la2-hrz | Der Raum zerfällt in die Haupträume.
+la2-hrz | la2-24 | Auf jedem Hauptraum ist f − λ nilpotent; daraus baut man die Jordanform.
+la2-9 | la2-hrz | Nilpotente Abbildungen sind die Bausteine auf den Haupträumen.
+la2-40 | la2-9 | Eigenschaften nilpotenter Matrizen.
+la2-11 | la2-24 | Die Jordanform besteht aus Jordan-Kästchen.
+la2-24 | la2-trig | Die Jordanform ist eine besonders schöne Dreiecksform.
+la2-24 | la1-17 | Diagonalisierbar ⇔ alle Jordan-Kästchen haben Größe 1.
+la2-25 | la2-24 | So bestimmt man die Kästchen konkret.
+la2-33 | la2-24 | Rechenbeispiel.
+la2-43 | la2-25 | Kästchen aus Rängen bestimmt.
+la2-8 | la2-21 | Cayley-Hamilton ⇒ das Minimalpolynom teilt χ.
+la2-8 | la2-22 | Minimal- und charakteristisches Polynom haben dieselben Nullstellen.
+la2-23 | la1-17 | Diagonalisierbarkeit am Minimalpolynom erkennen.
+la2-34 | la2-23 | Rechenbeispiel.
+la2-15 | la2-10 | Haupträume sind invariante Unterräume.
+la2-12 | la2-30 | Der Bidualraum ist kanonisch isomorph zu V.
+la2-42 | la2-12 | Rechenbeispiel.
+la2-31 | la2-19 | Die Singulärwerte kommen aus dem Spektralsatz für AᵀA.
+la2-31 | la2-cartan | Polar- und Singulärwertzerlegung hängen eng zusammen.
+m-inv | m-farb | Eine Färbung ist eine spezielle Invariante: man zählt Felder pro Farbe.
+m-extrem | m-wider | Das Extremalprinzip endet meist im Widerspruch: es gäbe ein noch kleineres Objekt.
+m-wider | m-kontra | Beide nutzen die Negation; Kontraposition beweist ¬B ⇒ ¬A direkt.
+m-wider | a1-wurzelirr | √2 ∉ ℚ ist der klassische Widerspruchsbeweis.
+m-amgm | a1-konvex | AM-GM folgt aus der Konkavität des Logarithmus.
+m-mod | la1-zn | Rechnen modulo n ist Rechnen in ℤ/nℤ.
+m-faktor | la1-poly | Faktorisieren von Polynomen.
+m-symm | m-rueck | Zwei Strategien für Spiele: Spiegelzug bzw. Gewinnpositionen.
+m-doppelz | m-schub | Beide vergleichen Anzahlen: zwei Zählweisen bzw. Objekte und Fächer.
+m-induk | m-rueck | Gewinnpositionen beweist man typischerweise per Induktion.
+m-diag | m-intervall | Zwei Standardtechniken, um aus unendlich vielen Objekten eines herauszupicken.
+m-schub | a1-19 | Bolzano-Weierstraß ist eine Art unendliches Schubfachprinzip: in einer Hälfte liegen unendlich viele Glieder.
+la1-abb | la1-24 | Für lineare Abbildungen prüft man Injektivität einfach am Kern.
+la1-abb | la1-12 | Ein Isomorphismus ist eine bijektive lineare Abbildung.
+m-substit | m-wider | Zum Schluss immer die Probe: Substitution liefert nur notwendige Bedingungen.
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>
+{
+/* Daten: "#M id | Name | Beschreibung" startet ein Modul; "@Typ | Thema | Titel | id | Quelle" eine Karte
+   (Typ D Definition, S Satz, A Aufgabe, V Vorgehen); "? " Frage, "! " Antwort.
+   Rätsel: "@R | Titel | id", "? ", "~ " Tipp, "! " Lösung, "= " Methoden-IDs.
+   "#E" startet die Zusammenhänge: "id | id | Erklärung".
+   IDs nie ändern (Lernstand und Netz hängen daran); neue Karten mit neuer ID anhängen. */
+const KEY='knwlg-mathe-v1';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
+const S=Object.assign({c:{},r:{},net:{},mods:null,typ:'alle',v:'raetsel'},load());
+if(!S.net||typeof S.net!=='object')S.net={};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id), V=$('view');
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* Daten einlesen */
+const MODS=[], PUZ=[], EDGES=[];
+{let m=null,it=null,f=null,mode='';
+ for(const line of $('data').textContent.split('\n')){
+  if(line.startsWith('#E')){mode='E';it=null;continue}
+  if(mode==='E'){const p=line.split('|').map(s=>s.trim());if(p.length>=3&&p[0])EDGES.push({a:p[0],b:p[1],t:p.slice(2).join(' | ')});continue}
+  if(line.startsWith('#M ')){const [id,name,desc]=line.slice(3).split('|').map(s=>s.trim());m={id,name,desc,cards:[]};it=null;if(id!=='raetsel')MODS.push(m);continue}
+  if(line.startsWith('@')){const p=line.slice(1).split('|').map(s=>s.trim());f=null;
+    if(p[0]==='R'){it={id:p[2],t:p[1],q:'',h:'',a:'',meth:[]};PUZ.push(it)}
+    else{it={id:p[3],k:p[0],top:p[1],t:p[2],src:p[4]||'',q:'',a:'',mod:m};m.cards.push(it)}continue}
+  if(!it)continue;
+  const pre=line.slice(0,2);
+  if(pre==='= '){it.meth=line.slice(2).split(',').map(s=>s.trim()).filter(Boolean);f=null;continue}
+  if(pre==='? '){f='q';it.q=line.slice(2);continue}
+  if(pre==='~ '){f='h';it.h=line.slice(2);continue}
+  if(pre==='! '){f='a';it.a=line.slice(2);continue}
+  if(f)it[f]+='\n'+line;
+ }}
+const ALL=MODS.flatMap(m=>m.cards);
+const BY=Object.fromEntries(ALL.map(c=>[c.id,c]));
+const ADJ={};for(const e of EDGES){if(!BY[e.a]||!BY[e.b])continue;(ADJ[e.a]=ADJ[e.a]||[]).push({o:e.b,t:e.t});(ADJ[e.b]=ADJ[e.b]||[]).push({o:e.a,t:e.t})}
+for(const id of Object.keys(S.net))if(!BY[id])delete S.net[id];
+if(!Array.isArray(S.mods))S.mods=MODS.filter(m=>m.id!=='m').map(m=>m.id);
+{const known=S.seenMods||['a1','la1','la2'];for(const m of MODS)if(!known.includes(m.id)&&m.id!=='m'&&!S.mods.includes(m.id))S.mods.push(m.id)}
+S.seenMods=MODS.map(m=>m.id);
+S.mods=S.mods.filter(id=>MODS.some(m=>m.id===id));if(!S.mods.length)S.mods=MODS.map(m=>m.id);
+
+/* Text mit kleiner Auszeichnung: Leerzeile = Absatz, "- " = Liste, **fett** */
+const md=s=>s.trim().split(/\n\s*\n/).map(p=>{const b=x=>esc(x).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');let o='',t=[],l=[];
+  const ft=()=>{if(t.length)o+='<p>'+t.map(b).join('<br>')+'</p>';t=[]},fl=()=>{if(l.length)o+='<ul>'+l.map(x=>'<li>'+b(x)+'</li>').join('')+'</ul>';l=[]};
+  for(const x of p.split('\n')){if(x.startsWith('- ')){ft();l.push(x.slice(2))}else{fl();t.push(x)}}ft();fl();return o}).join('');
+const tex=el=>{if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}};
+
+/* Datum */
+const now=new Date();
+const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
+const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
+$('date').textContent=fmt(TODAY);
+const puzFor=d=>PUZ[((d-START)%PUZ.length+PUZ.length)%PUZ.length];
+
+const KN={D:'Definition',S:'Satz',A:'Aufgabe',V:'Vorgehen'};
+const KC={D:'',S:' s',A:' a',V:' v'};
+const inNet=id=>!!S.net[id];
+const netBtn=id=>`<button class="pin${inNet(id)?' on':''}" data-pin="${esc(id)}" aria-pressed="${inNet(id)}">${inNet(id)?'Im Netz ✓':'Ins Netz merken'}</button>`;
+const srcLine=c=>c.src?`<p class="src">${esc(c.src)}</p>`:'';
+function pin(id){if(S.net[id])delete S.net[id];else S.net[id]={t:Date.now()};save()}
+
+/* Ansicht wechseln */
+const seg=document.querySelector('.seg');
+const VIEWS={raetsel:()=>Raetsel(),abfrage:()=>Abfrage(),netz:()=>Netz(),stand:()=>Stand()};
+const show=v=>{if(!VIEWS[v])v='raetsel';S.v=v;save();seg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-selected',b.dataset.v===v)});VIEWS[v]();tex(V)};
+seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
+const rerender=()=>{VIEWS[S.v]();tex(V)};
+
+/* ---------- Rätsel ---------- */
+let rDay=TODAY;
+const RL={self:'Selbst gelöst',tipp:'Mit Tipp gelöst',nein:'Lösung angesehen'};
+function streak(){let s=0,d=TODAY;if(!(S.r[d]&&S.r[d].s))d--;while(S.r[d]&&(S.r[d].s==='self'||S.r[d].s==='tipp')){s++;d--}return s}
+function Raetsel(){
+  const p=puzFor(rDay), st=S.r[rDay]||{}, isT=rDay===TODAY;
+  const solved=Object.values(S.r).filter(x=>x.s==='self'||x.s==='tipp').length;
+  const past=[];for(let d=TODAY-1;d>=START&&past.length<30;d--)past.push(d);
+  const meth=p.meth.filter(id=>BY[id]);
+  V.innerHTML=`
+  <article class="paper flip">
+    <div class="kick"><span class="tag">${isT?'Rätsel des Tages':'Rätsel vom '+esc(fmt(rDay))}</span>${st.s?`<span>${esc(RL[st.s])}</span>`:''}</div>
+    <h2>${esc(p.t)}</h2>
+    <div class="txt">${md(p.q)}</div>
+    ${st.h?`<div class="fold"><h3>Tipp</h3><div class="txt">${md(p.h)}</div></div>`:''}
+    ${st.a?`<div class="fold"><h3>Lösung</h3><div class="txt">${md(p.a)}</div>
+      ${meth.length?`<div class="meth"><p class="lbl">Vorgehen dahinter</p>${meth.map(id=>`<div class="mrow"><span>${esc(BY[id].t)}</span>${netBtn(id)}</div>`).join('')}</div>`:''}</div>`:''}
+    <div class="row">
+      ${st.h?'':'<button class="btn" data-a="h">Tipp zeigen</button>'}
+      ${st.a?'':'<button class="btn pri" data-a="a">Lösung aufdecken</button>'}
+    </div>
+    ${st.a?`<p class="lbl">Wie lief es?</p><div class="row" style="margin-top:0">
+      <button class="btn g" data-s="self">Selbst gelöst</button><button class="btn m" data-s="tipp">Mit Tipp</button><button class="btn b" data-s="nein">Nicht gelöst</button></div>`:''}
+    ${!st.a?'<p class="note">Erst knobeln, dann aufdecken. Papier und Stift helfen.</p>':''}
+  </article>
+  ${isT?'':'<button class="mini" data-a="heute">← Zurück zum Rätsel von heute</button>'}
+  <div class="stats"><span><b>${streak()}</b>Tage Serie</span><span><b>${solved}</b>gelöst</span><span><b>${PUZ.length}</b>Rätsel im Vorrat</span></div>
+  <section class="sec"><h2>Frühere Rätsel</h2>
+  ${past.length?`<ul class="arch">${past.map(d=>`<li><button data-d="${d}"><span>${esc(puzFor(d).t)}</span><small>${esc(fmt(d).replace(/^\S+, /,''))}${S.r[d]&&S.r[d].s?' · ✓':''}</small></button></li>`).join('')}</ul>`:'<p class="note">Ab morgen sammeln sich hier die vergangenen Rätsel zum Nachholen.</p>'}
+  </section>`;
+}
+function onRaetsel(b){
+  const st=S.r[rDay]=S.r[rDay]||{};
+  if(b.dataset.a==='h')st.h=1;
+  else if(b.dataset.a==='a')st.a=1;
+  else if(b.dataset.a==='heute')rDay=TODAY;
+  else if(b.dataset.s){st.s=b.dataset.s;if(b.dataset.s==='tipp')st.h=1}
+  else if(b.dataset.d){rDay=+b.dataset.d;window.scrollTo(0,0)}
+  else return false;
+  if(!Object.keys(st).length)delete S.r[rDay];
+  return true;
+}
+
+/* ---------- Abfrage (Karteikasten mit Fächern 0–5) ---------- */
+const GAP=[0,1,3,7,16,35];
+const box=c=>(S.c[c.id]||[0,0])[0];
+const due=c=>{const x=S.c[c.id];return x&&x[0]>0&&x[1]<=TODAY};
+const TYP={alle:'Alles',D:'Definitionen',S:'Sätze',A:'Aufgaben',V:'Vorgehen'};
+let Q=null;
+function pool(){return ALL.filter(c=>S.mods.includes(c.mod.id)&&(S.typ==='alle'||c.k===S.typ))}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function order(P){
+  const d=shuffle(P.filter(due)).sort((a,b)=>S.c[a.id][1]-S.c[b.id][1]);
+  const nw=shuffle(P.filter(c=>!S.c[c.id]));
+  const rest=shuffle(P.filter(c=>S.c[c.id]&&!due(c))).sort((a,b)=>box(a)-box(b));
+  return[...d,...nw,...rest].map(c=>c.id);
+}
+const startQ=(ids,n,label)=>{Q={ids:ids.slice(0,n),i:0,open:false,res:[0,0,0],n,label,src:ids,again:new Set(),rated:new Set()};window.scrollTo(0,0)};
+function Abfrage(){
+  if(Q&&Q.i<Q.ids.length)return Karte();
+  if(Q&&Q.ids.length)return Fertig();
+  const P=pool(), nd=P.filter(due).length, nn=P.filter(c=>!S.c[c.id]).length;
+  V.innerHTML=`
+  <article class="paper flip">
+    <div class="kick"><span class="tag">Abfrage</span><span>${ALL.length} Karten in ${MODS.length} Modulen</span></div>
+    <h2>Was willst du üben?</h2>
+    <p class="lbl">Module</p>
+    <div class="chips">${MODS.map(m=>`<button class="chip${S.mods.includes(m.id)?' on':''}" data-m="${esc(m.id)}" aria-pressed="${S.mods.includes(m.id)}">${esc(m.name)}</button>`).join('')}</div>
+    <p class="lbl">Art</p>
+    <div class="chips">${Object.entries(TYP).map(([k,l])=>`<button class="chip${S.typ===k?' on':''}" data-t="${k}" aria-pressed="${S.typ===k}">${l}</button>`).join('')}</div>
+    <p class="note">${P.length} Karten gewählt · <b>${nd}</b> heute fällig · ${nn} neu</p>
+    <div class="row"><button class="btn pri" data-go="10" ${P.length?'':'disabled'}>10 Karten starten</button><button class="btn" data-go="25" ${P.length?'':'disabled'}>25 Karten</button></div>
+  </article>
+  <p class="note">Fällige Wiederholungen kommen zuerst, dann neue Karten. Was du sicher weißt, kommt nach 1, 3, 7, 16 und 35 Tagen wieder. Was du nicht verstehst, merkst du dir mit „Ins Netz merken“.</p>`;
+}
+function Karte(){
+  const c=BY[Q.ids[Q.i]];
+  V.innerHTML=`
+  <div class="prog" aria-hidden="true"><i style="width:${Q.i/Q.ids.length*100}%"></i></div>
+  <article class="paper flip">
+    <div class="kick"><span class="tag${KC[c.k]}">${KN[c.k]}</span><span>${esc(c.mod.name)} · ${esc(c.top)}</span><span style="margin-left:auto">${Q.i+1} / ${Q.ids.length}</span></div>
+    <h2>${esc(c.t)}</h2>
+    <div class="txt">${md(c.q)}</div>
+    ${Q.open?`<div class="fold"><h3>${c.k==='A'?'Lösung':'Antwort'}</h3><div class="txt">${md(c.a)}</div>${srcLine(c)}</div>
+      <div class="pinrow">${netBtn(c.id)}<span class="note">${(ADJ[c.id]||[]).length} Zusammenhänge</span></div>
+      <p class="lbl">Wie gut wusstest du es?</p>
+      <div class="row" style="margin-top:0"><button class="btn b" data-r="0">Nicht gewusst</button><button class="btn m" data-r="1">Teilweise</button><button class="btn g" data-r="2">Gewusst</button></div>`
+    :`<div class="row"><button class="btn pri" data-open="1">${c.k==='A'?'Lösung zeigen':'Antwort zeigen'}</button></div><p class="note">Erst selbst formulieren, laut oder auf Papier.</p>`}
+  </article>
+  <button class="mini" data-stop="1">Abfrage beenden</button>`;
+}
+function Fertig(){
+  const r=Q.res;
+  V.innerHTML=`<article class="paper flip"><div class="done">
+    <h2>Runde geschafft</h2>
+    <div class="stats" style="justify-content:center"><span><b>${r[2]}</b>gewusst</span><span><b>${r[1]}</b>teilweise</span><span><b>${r[0]}</b>offen</span></div>
+    <div class="row"><button class="btn pri" data-again="1">Noch eine Runde</button><button class="btn" data-stop="1">Zur Auswahl</button></div>
+  </div></article>`;
+}
+function onAbfrage(b){
+  if(b.dataset.m){const id=b.dataset.m;S.mods=S.mods.includes(id)?S.mods.filter(x=>x!==id):[...S.mods,id];if(!S.mods.length)S.mods=[id]}
+  else if(b.dataset.t)S.typ=b.dataset.t;
+  else if(b.dataset.go)startQ(order(pool()),+b.dataset.go);
+  else if(b.dataset.again)startQ(Q.label==='netz'?order(Object.keys(S.net).map(id=>BY[id])):order(pool()),Q.n,Q.label);
+  else if(b.dataset.open)Q.open=true;
+  else if(b.dataset.r){
+    const r=+b.dataset.r, id=Q.ids[Q.i], x=S.c[id]||[0,0];
+    let nb;
+    if(r===0){nb=1;if(!Q.again.has(id)){Q.again.add(id);Q.ids.push(id)}}
+    else if(r===1)nb=Math.max(1,Math.min(x[0],2));
+    else nb=Math.min(x[0]+1,5);
+    S.c[id]=[nb,TODAY+(r===0?0:r===1?1:GAP[nb])];
+    if(!Q.rated.has(id)){Q.rated.add(id);Q.res[r]++}
+    Q.i++;Q.open=false;window.scrollTo(0,0);
+  }
+  else if(b.dataset.stop)Q=null;
+  else return false;
+  return true;
+}
+
+/* ---------- Wissensnetz ---------- */
+const MCOL={a1:'var(--c1)',a2:'var(--c2)',la1:'var(--c3)',la2:'var(--c4)',m:'var(--c5)'};
+const col=c=>MCOL[c.mod.id]||'var(--mute)';
+let NSEL=null, POS={}, VB=null, GB=null, ZOOM=1, PAN=[0,0];
+const short=t=>t.length>24?t.slice(0,22)+'…':t;
+function graphNodes(){
+  const saved=Object.keys(S.net).filter(id=>BY[id]);
+  const set=new Set(saved), kind={};
+  saved.forEach(id=>kind[id]='s');
+  const cnt={};
+  for(const id of saved)for(const n of ADJ[id]||[])if(!set.has(n.o))cnt[n.o]=(cnt[n.o]||0)+1;
+  Object.entries(cnt).filter(([,k])=>k>=2).sort((a,b)=>b[1]-a[1]).slice(0,25).forEach(([id])=>{kind[id]='b'});
+  if(NSEL&&BY[NSEL]){if(!kind[NSEL])kind[NSEL]='g';for(const n of ADJ[NSEL]||[])if(!kind[n.o])kind[n.o]='g'}
+  const ids=Object.keys(kind);
+  const idx=new Set(ids), links=[];
+  for(const e of EDGES)if(idx.has(e.a)&&idx.has(e.b))links.push(e);
+  return{ids,kind,links};
+}
+function layout(ids,links){
+  const n=ids.length;let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const P=ids.map((id,i)=>POS[id]?{x:POS[id].x,y:POS[id].y}:(()=>{
+    const nb=(ADJ[id]||[]).map(x=>POS[x.o]).filter(Boolean);
+    if(nb.length)return{x:nb[0].x+(rnd()-.5)*60,y:nb[0].y+(rnd()-.5)*60};
+    const a=i*2.4;return{x:Math.cos(a)*40*Math.sqrt(i+1),y:Math.sin(a)*40*Math.sqrt(i+1)}})());
+  const I=Object.fromEntries(ids.map((id,i)=>[id,i]));
+  const L=links.map(e=>[I[e.a],I[e.b]]);
+  for(let it=0;it<260;it++){
+    const t=1-it/260, F=P.map(()=>({x:0,y:0}));
+    for(let i=0;i<n;i++)for(let j=i+1;j<n;j++){let dx=P[i].x-P[j].x,dy=P[i].y-P[j].y,d2=dx*dx+dy*dy+.01;if(d2>250000)continue;const f=1200/d2;F[i].x+=dx*f;F[i].y+=dy*f;F[j].x-=dx*f;F[j].y-=dy*f}
+    for(const[a,b]of L){const dx=P[b].x-P[a].x,dy=P[b].y-P[a].y,d=Math.sqrt(dx*dx+dy*dy)+.01,f=(d-95)*.15;F[a].x+=dx/d*f;F[a].y+=dy/d*f;F[b].x-=dx/d*f;F[b].y-=dy/d*f}
+    for(let i=0;i<n;i++){F[i].x-=P[i].x*.004;F[i].y-=P[i].y*.004;const m=Math.hypot(F[i].x,F[i].y),cap=24*t+1;if(m>cap){F[i].x*=cap/m;F[i].y*=cap/m}P[i].x+=F[i].x;P[i].y+=F[i].y}
+  }
+  ids.forEach((id,i)=>POS[id]=P[i]);
+}
+function Netz(){
+  const {ids,kind,links}=graphNodes();
+  const saved=ids.filter(id=>kind[id]==='s');
+  if(!saved.length&&!NSEL){
+    V.innerHTML=`<article class="paper flip"><div class="kick"><span class="tag">Wissensnetz</span></div>
+      <h2>Dein Netz ist noch leer</h2>
+      <div class="txt"><p>Wenn du bei einer Karte etwas nicht verstehst oder nicht weißt, tippe nach dem Aufdecken auf <b>Ins Netz merken</b>. Bei Rätseln kannst du das Vorgehen dahinter merken.</p><p>Hier siehst du dann, wie deine gemerkten Begriffe zusammenhängen: welcher Satz welchen benutzt, was ein Spezialfall wovon ist, wo Analysis und Lineare Algebra sich treffen. Jede Verbindung ist kurz erklärt.</p></div>
+      <div class="row"><button class="btn pri" data-demo="1">Mit drei Begriffen ausprobieren</button></div></article>`;
+    return;
+  }
+  layout(ids,links);
+  const xs=ids.map(id=>POS[id].x),ys=ids.map(id=>POS[id].y);
+  const pad=70,minx=Math.min(...xs)-pad,maxx=Math.max(...xs)+pad,miny=Math.min(...ys)-pad,maxy=Math.max(...ys)+pad;
+  GB=[minx,miny,maxx-minx,maxy-miny];VB=null;
+  const selAdj=new Set(NSEL?(ADJ[NSEL]||[]).map(n=>n.o):[]);
+  const lk=links.map(e=>{const a=POS[e.a],b=POS[e.b],hot=NSEL&&(e.a===NSEL||e.b===NSEL),soft=kind[e.a]!=='s'||kind[e.b]!=='s';
+    return`<line x1="${a.x.toFixed(1)}" y1="${a.y.toFixed(1)}" x2="${b.x.toFixed(1)}" y2="${b.y.toFixed(1)}" class="lk${hot?' hot':''}${soft?' soft':''}"/>`}).join('');
+  const nd=ids.map(id=>{const c=BY[id],p=POS[id],k=kind[id],sel=id===NSEL,dim=NSEL&&!sel&&!selAdj.has(id);
+    const r=k==='s'?11:8;
+    return`<g class="nd ${k}${sel?' sel':''}${dim?' dim':''}" data-n="${esc(id)}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})" tabindex="0" role="button" aria-label="${esc(c.t)}">
+      <circle r="22" class="hit"/>${sel?`<circle r="${r+6}" class="ring"/>`:''}<circle r="${r}" style="${k==='s'?`fill:${col(c)};stroke:${col(c)}`:`stroke:${col(c)}`}"/>
+      <text y="${r+4}" dy="1em">${esc(short(c.t))}</text></g>`}).join('');
+  const usedMods=[...new Set(ids.map(id=>BY[id].mod.id))];
+  V.innerHTML=`
+  <div class="nethead"><h2>Wissensnetz</h2><span class="note">${saved.length} gemerkt · ${links.filter(e=>kind[e.a]==='s'&&kind[e.b]==='s').length} direkte Verbindungen</span></div>
+  <div class="netbox"><svg id="net" aria-label="Netz der gemerkten Begriffe">${lk}${nd}</svg>
+    <div class="zoom"><button data-z="1.4" aria-label="Vergrößern">+</button><button data-z="0.71" aria-label="Verkleinern">−</button><button data-z="0" aria-label="Alles zeigen">⤢</button></div></div>
+  <div class="leg">${usedMods.map(m=>`<span style="--c:${MCOL[m]}">${esc(MODS.find(x=>x.id===m).name)}</span>`).join('')}<span class="ghostleg">grau umrandet: noch nicht gemerkt, verbindet aber deine Begriffe</span></div>
+  <div id="detail">${NSEL?Detail(NSEL):'<p class="note">Tippe auf einen Punkt, um ihn mit seinen Zusammenhängen zu sehen.</p>'}</div>
+  <div class="row"><button class="btn" data-practice="1" ${saved.length?'':'disabled'}>Gemerkte Karten üben (${saved.length})</button><button class="btn" data-relayout="1">Neu anordnen</button></div>`;
+  applyView();bindPan();
+}
+function Detail(id){
+  const c=BY[id];
+  const rel=(ADJ[id]||[]).slice().sort((a,b)=>inNet(b.o)-inNet(a.o));
+  const note=(S.net[id]&&S.net[id].n)||'';
+  return`<article class="paper flip">
+    <div class="kick"><span class="tag${KC[c.k]}">${KN[c.k]}</span><span>${esc(c.mod.name)} · ${esc(c.top)}</span></div>
+    <h2>${esc(c.t)}</h2>
+    <div class="txt">${md(c.q)}</div>
+    <details class="ans"><summary>${c.k==='A'?'Lösung':'Antwort'} zeigen</summary><div class="txt">${md(c.a)}</div>${srcLine(c)}</details>
+    <div class="pinrow">${netBtn(id)}</div>
+    ${inNet(id)?`<label class="lbl" for="nnote">Deine Notiz</label><textarea id="nnote" data-note="${esc(id)}" rows="2" placeholder="Was war unklar? Eigene Merkhilfe …">${esc(note)}</textarea>`:''}
+    <p class="lbl">Zusammenhänge (${rel.length})</p>
+    ${rel.length?`<ul class="rel">${rel.map(n=>{const o=BY[n.o];return`<li><button class="relt" data-n="${esc(n.o)}"><i style="background:${col(o)}"></i>${esc(o.t)}<small>${esc(o.mod.name)}${inNet(n.o)?' · im Netz':''}</small></button><p>${esc(n.t)}</p>${inNet(n.o)?'':`<button class="mini" data-pin="${esc(n.o)}">+ Ins Netz merken</button>`}</li>`}).join('')}</ul>`:'<p class="note">Zu diesem Begriff sind noch keine Zusammenhänge hinterlegt.</p>'}
+  </article>`;
+}
+function applyView(){
+  const s=$('net');if(!s||!GB)return;
+  const W=s.clientWidth||600,H=s.clientHeight||420,fit=Math.min(W/GB[2],H/GB[3]);
+  if(!VB){const k=Math.min(1.3,Math.max(.5,fit));let cx=GB[0]+GB[2]/2,cy=GB[1]+GB[3]/2;const p=NSEL&&POS[NSEL];
+    if(p&&(Math.abs(p.x-cx)>W/k/2-60||Math.abs(p.y-cy)>H/k/2-50)){cx=p.x;cy=p.y}VB=[cx-W/k/2,cy-H/k/2,W/k,H/k,k,fit]}
+  const w=VB[2]/ZOOM,h=VB[3]/ZOOM,cx=VB[0]+VB[2]/2+PAN[0],cy=VB[1]+VB[3]/2+PAN[1];
+  s.setAttribute('viewBox',`${cx-w/2} ${cy-h/2} ${w} ${h}`);
+  const sc=W/w;s.style.setProperty('--fs',(12/Math.min(1,Math.max(sc,.45))).toFixed(1)+'px');
+}
+function bindPan(){
+  const s=$('net');if(!s)return;let st=null;
+  s.addEventListener('pointerdown',e=>{st={x:e.clientX,y:e.clientY,p:PAN.slice(),moved:false};});
+  s.addEventListener('pointermove',e=>{if(!st)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)+Math.abs(dy)>6){st.moved=true;try{s.setPointerCapture(e.pointerId)}catch(_){}}
+    if(st.moved){const k=VB[2]/ZOOM/s.clientWidth;PAN=[st.p[0]-dx*k,st.p[1]-dy*k];applyView()}});
+  const end=e=>{if(st&&!st.moved){const g=e.target.closest&&e.target.closest('.nd');if(g)selectNode(g.dataset.n)}st=null};
+  s.addEventListener('pointerup',end);s.addEventListener('pointercancel',()=>{st=null});
+  s.addEventListener('keydown',e=>{const g=e.target.closest('.nd');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();selectNode(g.dataset.n)}});
+}
+function selectNode(id){NSEL=NSEL===id?null:id;PAN=[0,0];Netz();tex(V);if(NSEL){const d=$('detail');d&&d.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'})}}
+function onNetz(b){
+  if(b.dataset.z!==undefined&&b.closest('.zoom')){const z=+b.dataset.z;if(z===0){ZOOM=VB?Math.min(1,VB[5]/VB[4]):1;PAN=VB?[GB[0]+GB[2]/2-(VB[0]+VB[2]/2),GB[1]+GB[3]/2-(VB[1]+VB[3]/2)]:[0,0]}else ZOOM=Math.min(4,Math.max(.2,ZOOM*z));applyView();return'keep'}
+  if(b.dataset.n&&b.classList.contains('relt')){NSEL=b.dataset.n;window.scrollTo(0,0);return true}
+  if(b.dataset.relayout){POS={};ZOOM=1;PAN=[0,0];return true}
+  if(b.dataset.demo){['a1-31','a1-9','a1-16'].forEach(id=>{S.net[id]={t:Date.now()}});NSEL='a1-31';save();return true}
+  if(b.dataset.practice){const ids=order(Object.keys(S.net).map(id=>BY[id]));startQ(ids,ids.length,'netz');show('abfrage');return'keep'}
+  return false;
+}
+
+/* ---------- Lernstand ---------- */
+function Stand(){
+  const row=m=>{const C=m.cards,t=C.length;
+    const nw=C.filter(c=>!S.c[c.id]).length,lo=C.filter(c=>S.c[c.id]&&box(c)<=2).length,hi=t-nw-lo,du=C.filter(due).length,nn=C.filter(c=>inNet(c.id)).length;
+    const tops=[...new Set(C.map(c=>c.top))];
+    const cnt=Object.entries(KN).map(([k,l])=>[C.filter(c=>c.k===k).length,l]).filter(x=>x[0]);
+    return`<div class="mod"><h3><i class="dot" style="background:${MCOL[m.id]||'var(--mute)'}"></i>${esc(m.name)}</h3>
+      <div class="bar" role="img" aria-label="${hi} sicher, ${lo} in Arbeit, ${nw} neu"><i style="width:${hi/t*100}%;background:var(--good)"></i><i style="width:${lo/t*100}%;background:var(--mid)"></i></div>
+      <div class="leg"><span style="--c:var(--good)">${hi} sicher</span><span style="--c:var(--mid)">${lo} in Arbeit</span><span style="--c:var(--card)">${nw} neu</span><span>${du} fällig</span><span>${nn} im Netz</span></div>
+      <p class="topics">${esc(m.desc)} · ${cnt.map(([n,l])=>n+' '+(n===1?(l==='Vorgehen'?'Vorgehensweise':l):(l==='Satz'?'Sätze':l==='Vorgehen'?'Vorgehensweisen':l+(l.endsWith('e')?'n':'en')))).join(', ')} · Themen: ${tops.map(esc).join(', ')}</p></div>`};
+  V.innerHTML=`<section>${MODS.map(row).join('')}</section>
+  <p class="note">„Sicher“ heißt: mindestens dreimal in Folge gewusst. Lernstand und Netz bleiben nur in diesem Browser gespeichert.</p>
+  <p class="note">Die Karten folgen deinen Skripten (Schnaubelt Ana 1 und 2, Tao, Leuzinger LA) und nennen die Stelle. Weitere Module lassen sich jederzeit ergänzen.</p>
+  <button class="mini" id="reset">Lernstand zurücksetzen</button>
+  <div id="rq" hidden><p class="note">Wirklich alle Karten auf neu setzen? Rätsel und Netz bleiben erhalten.</p><div class="row"><button class="btn b" id="rok">Ja, zurücksetzen</button><button class="btn" id="rno">Abbrechen</button></div></div>`;
+  $('reset').onclick=()=>{$('rq').hidden=false};
+  $('rno').onclick=()=>{$('rq').hidden=true};
+  $('rok').onclick=()=>{S.c={};save();Stand()};
+}
+
+/* Klicks */
+V.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.closest('svg'))return;
+  let r=false;
+  if(b.dataset.pin){pin(b.dataset.pin);r=true}
+  else if(S.v==='raetsel')r=onRaetsel(b);
+  else if(S.v==='abfrage')r=onAbfrage(b);
+  else if(S.v==='netz')r=onNetz(b);
+  if(r===true){save();rerender()}
+});
+V.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note&&S.net[t.dataset.note]){S.net[t.dataset.note].n=t.value;save()}});
+
+show(VIEWS[S.v]?S.v:'raetsel');
+}
+</script>
+</body>
+</html>

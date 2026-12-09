@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tägliches Wissensquiz</title>
+<meta name="claude:search" content="Ein tägliches Allgemeinwissen-Quiz auf Deutsch mit sieben neuen Multiple-Choice-Fragen pro Tag aus über 300 Fragen zu Geschichte, Geografie, Naturwissenschaft, Kultur, Sport, Politik und Technik. Nach jeder Antwort erscheint die Auflösung mit kurzer Erklärung, danach sind beliebig viele Zusatzrunden möglich. Punktestand, Serie und Verlauf werden im Browser gespeichert. Gestaltet wie ein Abreißkalenderblatt, für das Handy optimiert. Ähnlich einem Quiz des Tages oder einer Wissens-App.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: wach, freundlich, knapp – ein Morgenritual, kein Prüfungsbogen
+   IDEA: ein Abreißkalenderblatt – jeden Tag ein neues Blatt mit sieben Fragen
+   PICTURE: das Kalenderblatt mit großer Tageszahl, darunter die Fragekarte selbst
+   COLOUR and TYPE: Kobaltblau als Fläche, Weiß/Tinte, Koralle als Akzent; Archivo + Inter
+   LAYOUT: eine ruhige Spalte, max. 560px, Daumen-Ziele unten, sicher für iPhone-Notch */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5fb,#0d1022);--card:light-dark(#fff,#171b35);--ink:light-dark(#121530,#eef0ff);--mute:light-dark(#5b6080,#a3a8c8);--line:light-dark(#e3e5f0,#2a2f52);--blue:light-dark(#2340d9,#3552f0);--coral:#ff6b57;--ok:light-dark(#11865a,#3fd39a);--okbg:light-dark(#e3f6ee,#123527);--bad:light-dark(#c8341f,#ff8a78);--badbg:light-dark(#fde8e4,#3a1a17)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.top{background:var(--blue);color:#fff;padding:calc(env(safe-area-inset-top) + 20px) max(env(safe-area-inset-right),18px) 56px max(env(safe-area-inset-left),18px)}
+.wrap{max-width:560px;margin:0 auto}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px}
+.sheet{background:#fff;color:#121530;border-radius:14px;width:112px;flex:none;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.18);overflow:hidden;position:relative}
+.sheet::before{content:"";display:block;height:22px;background:var(--coral)}
+.sheet b{display:block;font:800 54px/1 Archivo,sans-serif;padding:8px 0 2px}
+.sheet small{display:block;font-size:13px;padding-bottom:9px;color:#5b6080}
+.ttl{flex:1}
+.ttl h1{font:800 clamp(28px,7vw,40px)/1.05 Archivo,sans-serif;margin:0 0 6px;text-wrap:balance}
+.ttl p{margin:0;opacity:.85;font-size:15px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px}
+.stat{background:rgba(255,255,255,.12);border-radius:12px;padding:8px 10px}
+.stat b{display:block;font:700 22px/1.1 Archivo,sans-serif}
+.stat span{font-size:13px;opacity:.85}
+main{padding:0 max(env(safe-area-inset-right),14px) calc(env(safe-area-inset-bottom) + 32px) max(env(safe-area-inset-left),14px);margin-top:-36px}
+.card{background:var(--card);border-radius:18px;padding:20px;box-shadow:0 10px 30px rgba(18,21,48,.10);border:1px solid var(--line)}
+.dots{display:flex;gap:6px;margin-bottom:16px}
+.dots i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.cur{background:var(--blue)}
+.meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);margin-bottom:8px}
+.cat{font-weight:600;color:var(--blue)}
+:root[data-theme=dark] .cat{color:#9fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cat{color:#9fb0ff}}
+h2{font:700 clamp(21px,5.4vw,26px)/1.25 Archivo,sans-serif;margin:0 0 18px;text-wrap:balance}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;text-align:left;font:500 16px/1.35 Inter,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;transition:transform .12s,border-color .12s}
+.opt:active{transform:scale(.98)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.opt .k{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font:700 14px Archivo,sans-serif;background:var(--card);border:1px solid var(--line)}
+.opt[disabled]{cursor:default}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.right .k{background:var(--ok);color:#fff;border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}
+.opt.wrong .k{background:var(--bad);color:#fff;border-color:var(--bad)}
+.opt.dim{opacity:.55}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;background:var(--bg);font-size:15px}
+.fb strong{display:block;font:700 17px Archivo,sans-serif;margin-bottom:4px}
+.fb.ok strong{color:var(--ok)}.fb.bad strong{color:var(--bad)}
+.btn{display:block;width:100%;min-height:52px;margin-top:16px;border:0;border-radius:14px;background:var(--blue);color:#fff;font:700 17px Archivo,sans-serif;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.score{text-align:center;padding:6px 0 4px}
+.score b{display:block;font:800 clamp(64px,20vw,96px)/1 Archivo,sans-serif;color:var(--blue)}
+:root[data-theme=dark] .score b{color:#9fb0ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .score b{color:#9fb0ff}}
+.score p{margin:6px 0 0;color:var(--mute)}
+.sec{margin-top:22px}
+.sec h3{font:700 17px Archivo,sans-serif;margin:0 0 10px}
+.rev{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.rev li{padding:12px 14px;border-radius:12px;background:var(--bg);font-size:15px;border-left:4px solid var(--ok)}
+.rev li.x{border-left-color:var(--bad)}
+.rev .q{font-weight:600;margin-bottom:3px}
+.rev .a{color:var(--mute)}
+.hist{display:flex;align-items:flex-end;gap:5px;height:110px;padding-top:6px}
+.hist div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;gap:4px}
+.hist span{width:100%;border-radius:5px 5px 2px 2px;background:var(--blue);min-height:3px}
+.hist span.none{background:var(--line)}
+.hist small{font-size:13px;color:var(--mute);line-height:1}
+.note{font-size:13px;color:var(--mute);margin:18px 4px 0;text-align:center}
+@media(prefers-reduced-motion:reduce){.opt{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div class="head">
+    <div class="ttl"><h1>Wissen des Tages</h1><p id="sub">Sieben Fragen, jeden Tag neu.</p></div>
+    <div class="sheet" aria-hidden="true"><b id="dnum">–</b><small id="dmon"></small></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><b id="sStreak">0</b><span>Tage Serie</span></div>
+    <div class="stat"><b id="sAvg">–</b><span>Trefferquote</span></div>
+    <div class="stat"><b id="sDays">0</b><span>Tage gespielt</span></div>
+  </div>
+</div></header>
+<main><div class="wrap">
+  <section class="card" id="app" aria-live="polite"></section>
+  <p class="note">Fragen stammen aus einem festen Katalog mit <span id="qn"></span> Fragen. Eine Frage kommt erst wieder, wenn du alle gesehen hast, also frühestens nach <span id="qr"></span> Runden, egal ob Tages- oder Zusatzrunde. Dein Punktestand bleibt nur in diesem Browser gespeichert.</p>
+</div></main>
+<script>
+{
+const Q=[
+["Geschichte","In welchem Jahr fiel die Berliner Mauer?","1989","1990","1987","1991","Am Abend des 9. November 1989 öffneten sich die Grenzübergänge."],
+["Geschichte","Wer war der erste Bundeskanzler der Bundesrepublik Deutschland?","Konrad Adenauer","Ludwig Erhard","Willy Brandt","Theodor Heuss","Adenauer regierte von 1949 bis 1963. Theodor Heuss war der erste Bundespräsident."],
+["Geschichte","In welchem Jahr begann der Erste Weltkrieg?","1914","1912","1916","1918","Nach dem Attentat von Sarajevo im Juni 1914 begann der Krieg Ende Juli/Anfang August."],
+["Geschichte","Welcher römische Kaiser ließ einen Grenzwall quer durch Britannien bauen?","Hadrian","Nero","Trajan","Augustus","Der Hadrianswall entstand ab 122 n. Chr. im Norden Englands."],
+["Geschichte","Wer veröffentlichte 1517 in Wittenberg 95 Thesen gegen den Ablasshandel?","Martin Luther","Johannes Calvin","Huldrych Zwingli","Philipp Melanchthon","Die Thesen gelten als Startpunkt der Reformation."],
+["Geschichte","Welches Schiff sank 1912 nach der Kollision mit einem Eisberg?","Titanic","Lusitania","Britannic","Bismarck","Die Titanic sank auf ihrer Jungfernfahrt in der Nacht zum 15. April 1912."],
+["Geschichte","In welchem Jahr betraten erstmals Menschen den Mond?","1969","1965","1972","1961","Neil Armstrong und Buzz Aldrin landeten mit Apollo 11 am 20. Juli 1969."],
+["Geschichte","Welche Stadt war bis 1990 Hauptstadt der Bundesrepublik?","Bonn","Frankfurt am Main","Köln","Kassel","Bonn war ab 1949 provisorischer Regierungssitz; 1991 entschied der Bundestag für Berlin."],
+["Geschichte","Welches Ereignis vom 14. Juli 1789 gilt als Beginn der Französischen Revolution?","Sturm auf die Bastille","Hinrichtung Ludwigs XVI.","Krönung Napoleons","Wiener Kongress","Der 14. Juli ist bis heute Frankreichs Nationalfeiertag."],
+["Geschichte","Wer war der erste Präsident der USA?","George Washington","Thomas Jefferson","John Adams","Abraham Lincoln","Washington amtierte von 1789 bis 1797."],
+["Geschichte","Welches Volk erbaute Machu Picchu?","Inka","Maya","Azteken","Olmeken","Die Inka errichteten die Stadt im 15. Jahrhundert in den Anden Perus."],
+["Geschichte","In welchem Jahr wurde der Euro als Bargeld eingeführt?","2002","1999","2000","2004","Als Buchgeld gab es den Euro schon ab 1999, Scheine und Münzen kamen am 1. Januar 2002."],
+["Geschichte","Welche römische Stadt wurde 79 n. Chr. beim Ausbruch des Vesuvs verschüttet?","Pompeji","Ostia","Syrakus","Ravenna","Auch Herculaneum wurde damals begraben."],
+["Geschichte","Wer entwickelte um 1450 den Buchdruck mit beweglichen Lettern in Europa?","Johannes Gutenberg","Albrecht Dürer","Nikolaus Kopernikus","Martin Luther","Gutenberg arbeitete in Mainz; berühmt ist seine 42-zeilige Bibel."],
+["Geschichte","Wessen Grab entdeckte Howard Carter 1922 im Tal der Könige?","Tutanchamun","Ramses II.","Cheops","Echnaton","Das fast unberührte Grab machte den jung verstorbenen Pharao weltberühmt."],
+["Geschichte","Welches Militärbündnis wurde 1949 gegründet?","NATO","Warschauer Pakt","EWG","OSZE","Der Warschauer Pakt folgte erst 1955 als Gegenbündnis."],
+["Geschichte","Welcher Herrscher wurde im Jahr 800 in Rom zum Kaiser gekrönt?","Karl der Große","Otto der Große","Friedrich Barbarossa","Ludwig der Fromme","Papst Leo III. krönte Karl am Weihnachtstag 800."],
+["Geschichte","Welches Jahr gilt traditionell als Ende des Weströmischen Reiches?","476","410","395","1453","476 setzte Odoaker den letzten Kaiser Romulus Augustulus ab. 1453 fiel Konstantinopel, das Ende des Oströmischen Reiches."],
+["Geschichte","Wer war Bundeskanzler bei der Wiedervereinigung 1990?","Helmut Kohl","Helmut Schmidt","Gerhard Schröder","Willy Brandt","Kohl war von 1982 bis 1998 im Amt."],
+["Geschichte","Welche ist die älteste Universität im heutigen Deutschland?","Heidelberg","Leipzig","Tübingen","Göttingen","Die Universität Heidelberg wurde 1386 gegründet."],
+["Geschichte","Wer segelte 1492 im Auftrag Spaniens nach Westen und erreichte Amerika?","Christoph Kolumbus","Vasco da Gama","Ferdinand Magellan","Amerigo Vespucci","Kolumbus glaubte, Indien erreicht zu haben. Nach Vespucci wurde der Kontinent später benannt."],
+["Geschichte","Wer war die erste Frau an der Spitze der deutschen Bundesregierung?","Angela Merkel","Ursula von der Leyen","Annegret Kramp-Karrenbauer","Hannelore Kraft","Merkel war von 2005 bis 2021 Bundeskanzlerin."],
+["Geografie","Was ist die Hauptstadt von Australien?","Canberra","Sydney","Melbourne","Perth","Canberra wurde als Kompromiss zwischen Sydney und Melbourne eigens als Hauptstadt geplant."],
+["Geografie","Welcher ist der längste Fluss Europas?","Wolga","Donau","Rhein","Dnepr","Die Wolga ist rund 3.530 km lang und mündet ins Kaspische Meer."],
+["Geografie","Wie heißt der höchste Berg Deutschlands?","Zugspitze","Watzmann","Feldberg","Brocken","Die Zugspitze ist 2.962 m hoch."],
+["Geografie","Wie viele Bundesländer hat Deutschland?","16","14","15","17","Darunter die drei Stadtstaaten Berlin, Hamburg und Bremen."],
+["Geografie","Welches Land ist flächenmäßig das größte der Erde?","Russland","Kanada","China","USA","Russland ist mit rund 17 Mio. km² fast doppelt so groß wie Kanada."],
+["Geografie","Was ist die Hauptstadt von Kanada?","Ottawa","Toronto","Montreal","Vancouver","Ottawa liegt in der Provinz Ontario an der Grenze zu Québec."],
+["Geografie","Durch welche dieser Hauptstädte fließt die Donau nicht?","Prag","Wien","Budapest","Bratislava","Prag liegt an der Moldau (Vltava)."],
+["Geografie","Welcher ist der größte Ozean?","Pazifik","Atlantik","Indischer Ozean","Arktischer Ozean","Der Pazifik bedeckt rund ein Drittel der Erdoberfläche."],
+["Geografie","Auf welchem Kontinent liegt die Atacama-Wüste?","Südamerika","Afrika","Asien","Australien","Die Atacama in Chile gehört zu den trockensten Orten der Erde."],
+["Geografie","Welches Land hat laut UN seit 2023 die meisten Einwohner?","Indien","China","USA","Indonesien","Indien hat China 2023 überholt, beide haben über 1,4 Milliarden Menschen."],
+["Geografie","Was ist die Hauptstadt der Türkei?","Ankara","Istanbul","Izmir","Antalya","Atatürk machte Ankara 1923 zur Hauptstadt."],
+["Geografie","Welches ist das flächenmäßig größte Bundesland?","Bayern","Niedersachsen","Baden-Württemberg","Nordrhein-Westfalen","Bayern umfasst rund 70.500 km², etwa ein Fünftel Deutschlands."],
+["Geografie","Welcher ist der höchste Berg der Erde?","Mount Everest","K2","Kangchendzönga","Aconcagua","Der Everest ist nach aktueller Messung 8.849 m hoch."],
+["Geografie","An welchem Meer liegt Rostock?","Ostsee","Nordsee","Mittelmeer","Schwarzes Meer","Rostock-Warnemünde ist ein wichtiger Ostseehafen."],
+["Geografie","Welches dieser Länder grenzt nicht an Deutschland?","Ungarn","Tschechien","Luxemburg","Dänemark","Ungarn grenzt an Österreich, aber nicht an Deutschland."],
+["Geografie","Wie viele Nachbarländer hat Deutschland?","9","7","8","10","Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande."],
+["Geografie","Was ist die Hauptstadt von Neuseeland?","Wellington","Auckland","Christchurch","Queenstown","Auckland ist größer, aber Wellington ist Regierungssitz."],
+["Geografie","Welcher ist der größte See, der vollständig in Deutschland liegt?","Müritz","Chiemsee","Starnberger See","Ammersee","Die Müritz in Mecklenburg-Vorpommern misst rund 117 km². Der größere Bodensee teilt sich mit der Schweiz und Österreich."],
+["Geografie","In welchem Land liegt Timbuktu?","Mali","Niger","Marokko","Senegal","Die Stadt am Rand der Sahara war ein Zentrum des Handels und der Gelehrsamkeit."],
+["Geografie","Welche Meerenge trennt Europa und Afrika?","Straße von Gibraltar","Bosporus","Ärmelkanal","Straße von Messina","An der engsten Stelle sind es nur rund 14 km."],
+["Geografie","Welcher ist der längste Fluss Afrikas?","Nil","Kongo","Niger","Sambesi","Der Nil ist rund 6.650 km lang."],
+["Geografie","Was ist die Hauptstadt von Brasilien?","Brasília","Rio de Janeiro","São Paulo","Salvador","Brasília wurde 1960 als Planstadt im Landesinneren eingeweiht."],
+["Geografie","Zu welchem Land gehören die Galápagos-Inseln?","Ecuador","Peru","Chile","Kolumbien","Darwin studierte dort 1835 die Tierwelt."],
+["Geografie","Wie heißt die Hauptstadt von Schottland?","Edinburgh","Glasgow","Aberdeen","Dundee","Glasgow ist zwar größer, Sitz des Parlaments ist aber Edinburgh."],
+["Geografie","Wie viele Zeitzonen hat Russland?","11","9","7","13","Von Kaliningrad bis Kamtschatka sind es elf Zeitzonen."],
+["Geografie","Was ist die Hauptstadt von Island?","Reykjavík","Akureyri","Nuuk","Tórshavn","Nuuk ist die Hauptstadt Grönlands, Tórshavn die der Färöer."],
+["Geografie","Welches ist die größte Insel Deutschlands?","Rügen","Usedom","Sylt","Fehmarn","Rügen in der Ostsee misst rund 926 km²."],
+["Geografie","Welches ist das längste Gebirge der Welt über dem Meeresspiegel?","Anden","Himalaya","Rocky Mountains","Ural","Die Anden ziehen sich über rund 7.500 km entlang Südamerikas."],
+["Geografie","Welcher Fluss fließt durch Paris?","Seine","Loire","Rhône","Garonne","Die Seine mündet bei Le Havre in den Ärmelkanal."],
+["Geografie","In welchem Land stehen die meisten Pyramiden?","Sudan","Ägypten","Mexiko","Peru","Im Sudan stehen über 200 nubische Pyramiden, mehr als in Ägypten."],
+["Geografie","Welche Stadt wird die „Ewige Stadt“ genannt?","Rom","Athen","Jerusalem","Istanbul","Der Beiname geht auf antike Dichter wie Tibull zurück."],
+["Natur & Wissenschaft","Welches chemische Symbol hat Gold?","Au","Ag","Go","Gd","Au kommt vom lateinischen „aurum“. Ag ist Silber."],
+["Natur & Wissenschaft","Wie viele Knochen hat ein erwachsener Mensch ungefähr?","206","186","226","312","Neugeborene haben mehr, viele Knochen wachsen später zusammen."],
+["Natur & Wissenschaft","Welcher Planet ist der Sonne am nächsten?","Merkur","Venus","Mars","Erde","Ein Merkurjahr dauert nur 88 Erdtage."],
+["Natur & Wissenschaft","Welcher ist der größte Planet unseres Sonnensystems?","Jupiter","Saturn","Neptun","Uranus","In Jupiter würde die Erde mehr als 1.300-mal hineinpassen."],
+["Natur & Wissenschaft","Wie schnell ist Licht im Vakuum ungefähr?","300.000 km/s","30.000 km/s","3.000.000 km/s","1.080 km/s","Genau sind es 299.792,458 km pro Sekunde."],
+["Natur & Wissenschaft","Welches Gas macht den größten Teil der Erdatmosphäre aus?","Stickstoff","Sauerstoff","Kohlendioxid","Argon","Stickstoff macht rund 78 % aus, Sauerstoff rund 21 %."],
+["Natur & Wissenschaft","Wer entwickelte die Relativitätstheorie?","Albert Einstein","Isaac Newton","Max Planck","Niels Bohr","Die spezielle Relativitätstheorie erschien 1905, die allgemeine 1915."],
+["Natur & Wissenschaft","Welches Organ produziert Insulin?","Bauchspeicheldrüse","Leber","Niere","Milz","Die Beta-Zellen der Langerhans-Inseln bilden das Hormon."],
+["Natur & Wissenschaft","Wie viel Grad Fahrenheit entsprechen 0 °C?","32 °F","0 °F","100 °F","212 °F","212 °F entsprechen dem Siedepunkt von Wasser, 100 °C."],
+["Natur & Wissenschaft","Welches Element hat die Ordnungszahl 1?","Wasserstoff","Helium","Sauerstoff","Lithium","Wasserstoff ist auch das häufigste Element im Universum."],
+["Natur & Wissenschaft","Wie viele Chromosomen hat eine menschliche Körperzelle normalerweise?","46","23","44","48","23 Paare, Ei- und Samenzellen tragen jeweils 23."],
+["Natur & Wissenschaft","Was misst die Einheit Hertz?","Frequenz","Leistung","Druck","Spannung","1 Hertz bedeutet eine Schwingung pro Sekunde, benannt nach Heinrich Hertz."],
+["Natur & Wissenschaft","Wie heißt der größte Mond des Saturn?","Titan","Ganymed","Europa","Io","Titan hat als einziger Mond eine dichte Atmosphäre. Ganymed (Jupiter) ist der größte Mond im Sonnensystem."],
+["Natur & Wissenschaft","Wer entdeckte mit Erbsen-Experimenten die Regeln der Vererbung?","Gregor Mendel","Charles Darwin","Louis Pasteur","Robert Koch","Der Augustinermönch veröffentlichte seine Ergebnisse 1866."],
+["Natur & Wissenschaft","Welches ist das härteste natürliche Mineral?","Diamant","Korund","Quarz","Topas","Diamant hat auf der Mohs-Skala die Härte 10."],
+["Natur & Wissenschaft","Welche Blutgruppe gilt als Universalspender für rote Blutkörperchen?","0 negativ","AB positiv","A negativ","B positiv","AB positiv gilt dagegen als Universalempfänger."],
+["Natur & Wissenschaft","Wie lange braucht Sonnenlicht ungefähr bis zur Erde?","Gut 8 Minuten","8 Sekunden","1 Stunde","8 Stunden","Bei rund 150 Mio. km Abstand sind es etwa 8 Minuten und 20 Sekunden."],
+["Natur & Wissenschaft","Was entdeckte Alexander Fleming 1928?","Penicillin","Insulin","Röntgenstrahlen","die DNA-Struktur","Ein Schimmelpilz hatte seine Bakterienkulturen zufällig gehemmt."],
+["Natur & Wissenschaft","Welches ist das größte heute lebende Tier?","Blauwal","Pottwal","Walhai","Afrikanischer Elefant","Blauwale werden bis zu rund 30 m lang."],
+["Natur & Wissenschaft","Welches Metall ist bei Raumtemperatur flüssig?","Quecksilber","Blei","Zinn","Natrium","Quecksilber erstarrt erst bei −38,8 °C."],
+["Natur & Wissenschaft","Wer entdeckte 1895 die Röntgenstrahlen?","Wilhelm Conrad Röntgen","Marie Curie","Heinrich Hertz","Robert Koch","Röntgen erhielt dafür 1901 den ersten Physik-Nobelpreis."],
+["Natur & Wissenschaft","Welcher Vogel kann rückwärts fliegen?","Kolibri","Schwalbe","Mauersegler","Specht","Kolibris schlagen bis zu rund 80-mal pro Sekunde mit den Flügeln."],
+["Natur & Wissenschaft","Wie lautet die chemische Formel von Kochsalz?","NaCl","KCl","NaOH","CaCO₃","Natriumchlorid. CaCO₃ ist Kalk."],
+["Natur & Wissenschaft","Welche Schicht der Atmosphäre schützt vor einem Großteil der UV-Strahlung?","Ozonschicht","Troposphäre","Ionosphäre","Exosphäre","Die Ozonschicht liegt in der Stratosphäre in etwa 15 bis 35 km Höhe."],
+["Natur & Wissenschaft","Wie viele Beine hat eine Spinne?","8","6","10","12","Insekten haben sechs Beine, Spinnen gehören zu den Spinnentieren."],
+["Natur & Wissenschaft","Welches ist das schnellste Landtier?","Gepard","Gabelbock","Löwe","Windhund","Geparden erreichen kurzzeitig rund 100 km/h. Der Gabelbock hält dafür länger durch."],
+["Natur & Wissenschaft","Wie heißt der Vorgang, bei dem Pflanzen mit Licht Zucker herstellen?","Photosynthese","Osmose","Fermentation","Zellatmung","Dabei entsteht aus Wasser und CO₂ Zucker und Sauerstoff."],
+["Natur & Wissenschaft","Welches Säugetier kann aktiv fliegen?","Fledermaus","Flughörnchen","Gleitbeutler","Riesengleiter","Die anderen gleiten nur, Fledermäuse fliegen mit Flügelschlag."],
+["Natur & Wissenschaft","Welcher Planet wird „Roter Planet“ genannt?","Mars","Venus","Jupiter","Merkur","Eisenoxid im Staub färbt die Oberfläche rötlich."],
+["Natur & Wissenschaft","Was fressen Große Pandas fast ausschließlich?","Bambus","Eukalyptus","Insekten","Fisch","Ein Panda frisst täglich etwa 12 bis 38 kg Bambus."],
+["Kultur","Wer malte die „Mona Lisa“?","Leonardo da Vinci","Michelangelo","Raffael","Tizian","Das Bild hängt im Louvre in Paris."],
+["Kultur","Wer schrieb „Faust“?","Johann Wolfgang von Goethe","Friedrich Schiller","Gotthold Ephraim Lessing","Heinrich Heine","Faust I erschien 1808, Faust II erst nach Goethes Tod 1832."],
+["Kultur","Wie viele Sinfonien komponierte Ludwig van Beethoven?","9","7","10","12","Die Neunte enthält die „Ode an die Freude“, heute Europahymne."],
+["Kultur","Wer schrieb die Erzählung „Die Verwandlung“?","Franz Kafka","Thomas Mann","Hermann Hesse","Stefan Zweig","Gregor Samsa erwacht darin als Ungeziefer."],
+["Kultur","Welcher Maler schnitt sich 1888 einen Teil seines Ohrs ab?","Vincent van Gogh","Paul Gauguin","Claude Monet","Edvard Munch","Es geschah in Arles nach einem Streit mit Gauguin."],
+["Kultur","Wer komponierte „Die Zauberflöte“?","Wolfgang Amadeus Mozart","Joseph Haydn","Richard Wagner","Ludwig van Beethoven","Die Oper wurde 1791 in Wien uraufgeführt, kurz vor Mozarts Tod."],
+["Kultur","Aus welchem Land stammt Edvard Munch, der Maler von „Der Schrei“?","Norwegen","Schweden","Dänemark","Finnland","Mehrere Fassungen des Bildes hängen in Oslo."],
+["Kultur","Wer schrieb „Romeo und Julia“?","William Shakespeare","Christopher Marlowe","Charles Dickens","Lord Byron","Die Tragödie entstand um 1595."],
+["Kultur","Wer schrieb den Roman „Buddenbrooks“?","Thomas Mann","Heinrich Mann","Theodor Fontane","Hermann Hesse","Für ihn erhielt Mann 1929 den Literaturnobelpreis."],
+["Kultur","Wer bemalte die Decke der Sixtinischen Kapelle?","Michelangelo","Leonardo da Vinci","Raffael","Botticelli","Er arbeitete von 1508 bis 1512 daran."],
+["Kultur","Welcher Kunststil ist eng mit Picasso und Braque verbunden?","Kubismus","Impressionismus","Surrealismus","Expressionismus","Der Kubismus zerlegt Gegenstände in geometrische Formen."],
+["Kultur","Wer schrieb das Drama „Die Räuber“?","Friedrich Schiller","Johann Wolfgang von Goethe","Heinrich von Kleist","Georg Büchner","Die Uraufführung 1782 in Mannheim war ein Skandalerfolg."],
+["Kultur","Welche Band veröffentlichte 1969 das Album „Abbey Road“?","The Beatles","The Rolling Stones","Queen","Pink Floyd","Das Cover zeigt die Band auf dem Zebrastreifen vor dem Londoner Studio."],
+["Kultur","In welcher Stadt steht die Semperoper?","Dresden","Leipzig","München","Berlin","Benannt nach dem Architekten Gottfried Semper."],
+["Kultur","Wer schrieb den Roman „1984“?","George Orwell","Aldous Huxley","Ray Bradbury","H. G. Wells","Von dort stammt der „Große Bruder“, der alles beobachtet."],
+["Kultur","Welcher Komponist wurde in Bonn geboren?","Ludwig van Beethoven","Johann Sebastian Bach","Johannes Brahms","Robert Schumann","Beethoven kam 1770 in Bonn zur Welt. Bach stammt aus Eisenach, Brahms aus Hamburg."],
+["Kultur","Wer schuf die Skulptur „Der Denker“?","Auguste Rodin","Michelangelo","Henry Moore","Camille Claudel","Sie war ursprünglich Teil seines „Höllentors“."],
+["Kultur","Wie heißt der Kapitän in „Moby Dick“?","Ahab","Nemo","Hook","Smollett","Herman Melvilles Roman erschien 1851."],
+["Kultur","Was ist ein Sonett?","Ein Gedicht mit 14 Zeilen","Ein Klavierstück für eine Hand","Ein Roman in Briefform","Ein Theaterstück in einem Akt","Meist aus zwei Quartetten und zwei Terzetten."],
+["Kultur","Welches Instrument hat in der Regel 88 Tasten?","Klavier","Orgel","Akkordeon","Cembalo","52 weiße und 36 schwarze Tasten."],
+["Sprache & Zahlen","Was bedeutet „carpe diem“?","Nutze den Tag","Im Wein liegt Wahrheit","Ich kam, sah und siegte","Gott sei Dank","Der Ausdruck stammt vom römischen Dichter Horaz."],
+["Sprache & Zahlen","Was ist ein Palindrom?","Ein Wort, das vorwärts und rückwärts gleich lautet","Ein Wort mit zwei Bedeutungen","Ein Lehnwort aus dem Griechischen","Ein Wort, das lautmalerisch klingt","Beispiele: „Rentner“, „Otto“, „Reliefpfeiler“."],
+["Sprache & Zahlen","Was ist ein Akronym?","Ein Kurzwort aus Anfangsbuchstaben","Ein Wort mit gegenteiliger Bedeutung","Ein besonders langes Kompositum","Ein veraltetes Wort","Zum Beispiel NATO oder Laser."],
+["Sprache & Zahlen","Wie viele Buchstaben hat das Grundalphabet im Deutschen, ohne Umlaute und ß?","26","24","28","30","Mit Ä, Ö, Ü und ß sind es 30."],
+["Sprache & Zahlen","Wie lautet Pi auf zwei Nachkommastellen gerundet?","3,14","3,41","3,16","2,72","2,72 ist die gerundete Eulersche Zahl e."],
+["Sprache & Zahlen","Wie groß ist die Winkelsumme in einem ebenen Dreieck?","180°","90°","270°","360°","Im Viereck sind es 360°."],
+["Sprache & Zahlen","Welche dieser Zahlen ist eine Primzahl?","97","91","87","51","91 = 7 · 13, 87 = 3 · 29, 51 = 3 · 17."],
+["Sprache & Zahlen","Wie viele Minuten hat ein Tag?","1.440","1.240","1.340","1.640","24 · 60 = 1.440."],
+["Sprache & Zahlen","Welches römische Zahlzeichen steht für 1000?","M","D","C","L","D = 500, C = 100, L = 50."],
+["Sprache & Zahlen","Wie viele Bit hat ein Byte?","8","4","10","16","Ein Byte kann damit 256 verschiedene Werte darstellen."],
+["Sport","Wie lang ist ein Marathon?","42,195 km","40 km","42,5 km","41,195 km","Die Länge wurde 1921 festgelegt, angelehnt an die Strecke von London 1908."],
+["Sport","Wie oft wurde Deutschland bis einschließlich 2022 Fußball-Weltmeister der Männer?","4","3","5","2","1954, 1974, 1990 und 2014."],
+["Sport","In welcher Stadt fanden 1972 die Olympischen Sommerspiele statt?","München","Berlin","Montreal","Mexiko-Stadt","Überschattet wurden sie vom Attentat auf die israelische Mannschaft."],
+["Sport","Wie viele Felder hat ein Schachbrett?","64","36","81","100","8 mal 8 Felder."],
+["Sport","In welcher Sportart steht „Love“ für null Punkte?","Tennis","Badminton","Golf","Squash","Eine verbreitete Erklärung leitet es vom französischen „l’œuf“ (das Ei) ab."],
+["Sport","Wie viele Punkte zählt ein Touchdown im American Football?","6","3","7","5","Danach gibt es die Chance auf einen oder zwei Zusatzpunkte."],
+["Sport","Wo fanden 1896 die ersten Olympischen Spiele der Neuzeit statt?","Athen","Paris","London","Olympia","Initiator war Pierre de Coubertin."],
+["Sport","Wie viele Spieler einer Mannschaft stehen beim Volleyball auf dem Feld?","6","5","7","4","Beim Beachvolleyball sind es zwei."],
+["Sport","Wie viele Ringe hat das olympische Symbol?","5","4","6","7","Sie stehen für die fünf bewohnten Kontinente."],
+["Sport","Wie hoch hängt ein Basketballkorb?","3,05 m","2,75 m","3,25 m","3,50 m","Das entspricht genau 10 Fuß."],
+["Politik & Gesellschaft","Wie viele Mitgliedstaaten hat die Europäische Union (Stand 2025)?","27","25","28","30","Seit dem Austritt Großbritanniens 2020 sind es 27."],
+["Politik & Gesellschaft","Wer wählt den deutschen Bundespräsidenten?","Die Bundesversammlung","Der Bundestag","Der Bundesrat","Das Volk direkt","Sie besteht aus den Bundestagsabgeordneten und ebenso vielen Vertretern der Länder."],
+["Politik & Gesellschaft","Wo hat der Gerichtshof der Europäischen Union seinen Sitz?","Luxemburg","Straßburg","Brüssel","Den Haag","In Straßburg sitzt der Europäische Gerichtshof für Menschenrechte, der nicht zur EU gehört."],
+["Politik & Gesellschaft","Wie lange dauert eine reguläre Wahlperiode des Bundestags?","4 Jahre","5 Jahre","6 Jahre","3 Jahre","In den meisten Bundesländern sind es dagegen fünf Jahre."],
+["Politik & Gesellschaft","Welcher Artikel des Grundgesetzes beginnt mit „Die Würde des Menschen ist unantastbar“?","Artikel 1","Artikel 3","Artikel 5","Artikel 20","Er ist durch die Ewigkeitsklausel vor Änderungen geschützt."],
+["Politik & Gesellschaft","Wo haben die Vereinten Nationen ihren Hauptsitz?","New York","Genf","Wien","Paris","Genf und Wien sind wichtige weitere UN-Standorte."],
+["Politik & Gesellschaft","Welche Währung hat Japan?","Yen","Won","Yuan","Ringgit","Der Won ist die Währung Koreas, der Yuan die Chinas."],
+["Politik & Gesellschaft","Wo hat das Bundesverfassungsgericht seinen Sitz?","Karlsruhe","Leipzig","Berlin","Kassel","In Leipzig sitzt das Bundesverwaltungsgericht."],
+["Politik & Gesellschaft","In welchem Jahr trat das Grundgesetz in Kraft?","1949","1945","1948","1955","Es wurde am 23. Mai 1949 verkündet."],
+["Politik & Gesellschaft","Welche Währung gilt in der Schweiz?","Schweizer Franken","Euro","Krone","Taler","Abgekürzt CHF, von „Confoederatio Helvetica“."],
+["Technik","Wer gilt als Erfinder des World Wide Web?","Tim Berners-Lee","Bill Gates","Vint Cerf","Steve Jobs","Er entwickelte es 1989 am CERN bei Genf."],
+["Technik","Wer baute 1941 mit der Z3 den ersten funktionsfähigen programmierbaren Rechner?","Konrad Zuse","Alan Turing","Charles Babbage","John von Neumann","Die Z3 entstand in Berlin und arbeitete mit Relais."],
+["Technik","Wofür steht die Abkürzung GPS?","Global Positioning System","General Purpose Satellite","Geo Position Service","Global Path Sensor","Das System wird vom US-Militär betrieben. Europas Gegenstück heißt Galileo."],
+["Technik","Wer gründete Apple zusammen mit Steve Wozniak und Ronald Wayne?","Steve Jobs","Bill Gates","Larry Page","Paul Allen","Die Gründung war 1976 in Kalifornien."],
+["Technik","Wer meldete 1886 das erste Automobil mit Verbrennungsmotor zum Patent an?","Carl Benz","Gottlieb Daimler","Rudolf Diesel","Henry Ford","Der Benz Patent-Motorwagen Nummer 1 hatte drei Räder."],
+["Technik","In welcher Einheit wird elektrische Spannung gemessen?","Volt","Ampere","Watt","Ohm","Benannt nach Alessandro Volta. Ampere misst Stromstärke, Ohm den Widerstand."],
+["Technik","Wofür steht „www“ in Internetadressen?","World Wide Web","Wide World Window","Web Wide World","World Web Window","Das Web ist nur ein Dienst des Internets, wie auch E-Mail."],
+["Technik","Wer erfand den nach ihm benannten Selbstzündungsmotor?","Rudolf Diesel","Nikolaus Otto","Carl Benz","Wilhelm Maybach","Diesel erhielt sein Patent 1893."],
+["Technik","Aus welchem Land stammt das Unternehmen Nokia?","Finnland","Schweden","Japan","Südkorea","Nokia wurde 1865 in Finnland als Papierfabrik gegründet."],
+["Geschichte","Wer war der erste römische Kaiser?","Augustus","Julius Caesar","Nero","Tiberius","Caesar war Diktator, aber nie Kaiser. Augustus regierte ab 27 v. Chr."],
+["Geschichte","In welchem Jahr wurde Julius Caesar ermordet?","44 v. Chr.","31 v. Chr.","27 v. Chr.","63 v. Chr.","Er wurde an den Iden des März, dem 15. März, im Senat erstochen."],
+["Geschichte","Welcher Krieg tobte von 1618 bis 1648 in Mitteleuropa?","Dreißigjähriger Krieg","Siebenjähriger Krieg","Hundertjähriger Krieg","Spanischer Erbfolgekrieg","Er endete mit dem Westfälischen Frieden von Münster und Osnabrück."],
+["Geschichte","Wer wurde der „Eiserne Kanzler“ genannt?","Otto von Bismarck","Wilhelm II.","Friedrich Ebert","Paul von Hindenburg","Bismarck war von 1871 bis 1890 der erste Reichskanzler."],
+["Geschichte","In welchem Jahr wurde das Deutsche Kaiserreich gegründet?","1871","1848","1815","1890","Wilhelm I. wurde im Spiegelsaal von Versailles zum Kaiser ausgerufen."],
+["Geschichte","Wer war der erste Reichspräsident der Weimarer Republik?","Friedrich Ebert","Paul von Hindenburg","Gustav Stresemann","Philipp Scheidemann","Ebert amtierte von 1919 bis zu seinem Tod 1925."],
+["Geschichte","In welchem Jahr wurde die Berliner Mauer gebaut?","1961","1949","1953","1968","Der Bau begann in der Nacht zum 13. August 1961."],
+["Geschichte","Welcher US-Präsident wurde 1963 in Dallas ermordet?","John F. Kennedy","Abraham Lincoln","William McKinley","James Garfield","Kennedy wurde am 22. November 1963 erschossen."],
+["Geschichte","Wer hielt 1963 die Rede „I Have a Dream“?","Martin Luther King","Malcolm X","Nelson Mandela","John F. Kennedy","Die Rede fiel beim Marsch auf Washington vor rund 250.000 Menschen."],
+["Geschichte","In welchem Jahr wurde Nelson Mandela Präsident Südafrikas?","1994","1990","1986","2000","1990 wurde er nach 27 Jahren Haft freigelassen."],
+["Geschichte","Welche Flotte wurde 1588 von England besiegt?","Die Spanische Armada","Die französische Flotte","Die niederländische Flotte","Die osmanische Flotte","Danach stieg England zur Seemacht auf."],
+["Geschichte","Welche Dynastie regierte China bis 1912?","Qing","Ming","Han","Tang","Mit dem Ende der Qing-Dynastie wurde China Republik."],
+["Geschichte","Wer war der letzte Zar Russlands?","Nikolaus II.","Alexander III.","Peter der Große","Iwan IV.","Er dankte 1917 ab und wurde 1918 mit seiner Familie ermordet."],
+["Geschichte","In welchem Jahr zerfiel die Sowjetunion?","1991","1989","1993","1985","Ende Dezember 1991 löste sie sich offiziell auf."],
+["Geschichte","Wer führte Indiens Unabhängigkeitsbewegung mit gewaltlosem Widerstand an?","Mahatma Gandhi","Jawaharlal Nehru","Muhammad Ali Jinnah","B. R. Ambedkar","Nehru wurde 1947 erster Premierminister des unabhängigen Indien."],
+["Geschichte","In welchem Jahr wurde Indien unabhängig?","1947","1945","1950","1939","Am 15. August 1947, zugleich mit der Teilung in Indien und Pakistan."],
+["Geschichte","Welche Schlacht beendete 1815 Napoleons Herrschaft endgültig?","Waterloo","Leipzig","Austerlitz","Jena","Danach wurde er auf die Insel St. Helena verbannt."],
+["Geschichte","Welcher Seefahrer leitete die erste Weltumsegelung ab 1519?","Ferdinand Magellan","James Cook","Francis Drake","Vasco da Gama","Magellan starb unterwegs, Juan Sebastián Elcano brachte die Fahrt 1522 zu Ende."],
+["Geschichte","In welcher Stadt wurde 1919 die erste demokratische Verfassung Deutschlands beschlossen?","Weimar","Berlin","Frankfurt am Main","Bonn","Daher der Name Weimarer Republik."],
+["Geschichte","Wo tagte 1848/49 die erste frei gewählte deutsche Nationalversammlung?","Frankfurter Paulskirche","Berliner Reichstag","Kölner Dom","Wartburg","Ihre Reichsverfassung trat nie in Kraft."],
+["Geschichte","Welche Stadt galt als „Königin der Hanse“?","Lübeck","Hamburg","Bremen","Danzig","Lübeck war Hauptort des Städtebundes."],
+["Geschichte","Wer war die letzte Pharaonin Ägyptens?","Kleopatra VII.","Hatschepsut","Nofretete","Nefertari","Nach ihrem Tod 30 v. Chr. wurde Ägypten römische Provinz."],
+["Geschichte","Was geschah am 1. September 1939?","Deutschland überfiel Polen","Japan griff Pearl Harbor an","Die Alliierten landeten in der Normandie","Das Münchner Abkommen wurde unterzeichnet","Damit begann der Zweite Weltkrieg in Europa."],
+["Geschichte","An welchem Tag landeten die Alliierten in der Normandie („D-Day“)?","6. Juni 1944","8. Mai 1945","1. September 1939","22. Juni 1941","Am 22. Juni 1941 überfiel Deutschland die Sowjetunion."],
+["Geschichte","In welchem Jahr wurden die Römischen Verträge zur Gründung der EWG unterzeichnet?","1957","1949","1951","1967","1951 entstand bereits die Montanunion (EGKS)."],
+["Geschichte","Wer war 1961 der erste Mensch im Weltall?","Juri Gagarin","Neil Armstrong","Alexei Leonow","John Glenn","Leonow machte 1965 den ersten Weltraumausstieg."],
+["Geschichte","Auf welche Insel wurde Napoleon 1814 zuerst verbannt?","Elba","St. Helena","Korsika","Sardinien","Korsika war seine Heimat. Von Elba kehrte er 1815 für die „Herrschaft der hundert Tage“ zurück."],
+["Geografie","Was ist die Hauptstadt von Marokko?","Rabat","Casablanca","Marrakesch","Fès","Casablanca ist die größte Stadt des Landes."],
+["Geografie","Was ist die Hauptstadt von Vietnam?","Hanoi","Ho-Chi-Minh-Stadt","Huế","Đà Nẵng","Ho-Chi-Minh-Stadt, das frühere Saigon, ist die größte Stadt."],
+["Geografie","Was ist die Hauptstadt von Nigeria?","Abuja","Lagos","Kano","Ibadan","Abuja löste Lagos 1991 als Hauptstadt ab."],
+["Geografie","Was ist die Hauptstadt von Pakistan?","Islamabad","Karatschi","Lahore","Peschawar","Islamabad wurde in den 1960er-Jahren als Hauptstadt geplant."],
+["Geografie","Welche Stadt ist Sitz der Schweizer Regierung?","Bern","Zürich","Genf","Basel","Bern wird offiziell „Bundesstadt“ genannt."],
+["Geografie","Was ist die Hauptstadt von Myanmar?","Naypyidaw","Rangun","Mandalay","Bagan","Die Militärregierung verlegte die Hauptstadt 2005/06 von Rangun dorthin."],
+["Geografie","Was ist die Hauptstadt von Kasachstan?","Astana","Almaty","Taschkent","Bischkek","Taschkent ist die Hauptstadt Usbekistans, Bischkek die Kirgistans."],
+["Geografie","Was ist die Hauptstadt von Slowenien?","Ljubljana","Zagreb","Maribor","Bratislava","Zagreb ist die Hauptstadt Kroatiens, Bratislava die der Slowakei."],
+["Geografie","Welche ist die zweitgrößte Stadt Deutschlands?","Hamburg","München","Köln","Frankfurt am Main","Hamburg hat rund 1,9 Millionen Einwohner."],
+["Geografie","In welchem Bundesland liegt der Brocken?","Sachsen-Anhalt","Niedersachsen","Thüringen","Sachsen","Der höchste Berg des Harzes ist 1.141 m hoch."],
+["Geografie","Welcher Fluss fließt durch Dresden?","Elbe","Oder","Saale","Spree","Die Elbe mündet bei Cuxhaven in die Nordsee."],
+["Geografie","Welcher Fluss fließt durch die Mitte Berlins?","Spree","Elbe","Oder","Saale","In Spandau mündet die Spree in die Havel."],
+["Geografie","Welche ist die größte Wüste der Erde, wenn man Kältewüsten mitzählt?","Antarktis","Sahara","Gobi","Arabische Wüste","Die Sahara ist die größte Hitzewüste."],
+["Geografie","Welcher ist der tiefste See der Erde?","Baikalsee","Tanganjikasee","Kaspisches Meer","Lago Maggiore","Der Baikalsee in Sibirien ist rund 1.640 m tief."],
+["Geografie","Wie heißt der höchste Wasserfall der Erde?","Salto Ángel","Niagarafälle","Victoriafälle","Iguazú-Fälle","Er liegt in Venezuela und stürzt rund 979 m tief."],
+["Geografie","Welches ist der kleinste Staat der Erde?","Vatikanstadt","Monaco","San Marino","Liechtenstein","Er ist nur rund 0,44 km² groß."],
+["Geografie","Wie heißt der höchste Berg Afrikas?","Kilimandscharo","Mount Kenia","Ruwenzori","Toubkal","Der Kilimandscharo in Tansania ist 5.895 m hoch."],
+["Geografie","Wie heißt der höchste Berg der Alpen?","Mont Blanc","Matterhorn","Großglockner","Zugspitze","Der Mont Blanc ist rund 4.806 m hoch."],
+["Geografie","In welchem Land liegt der größte Teil des Amazonas-Regenwalds?","Brasilien","Peru","Kolumbien","Venezuela","Rund 60 % des Regenwalds liegen in Brasilien."],
+["Geografie","In welchem Gewässer kann man wegen des hohen Salzgehalts kaum untergehen?","Totes Meer","Kaspisches Meer","Rotes Meer","Aralsee","Das Tote Meer liegt zudem rund 430 m unter dem Meeresspiegel."],
+["Geografie","Durch welchen Londoner Stadtteil verläuft der Nullmeridian?","Greenwich","Westminster","Camden","Kensington","Seit 1884 ist er international als Längengrad 0 festgelegt."],
+["Geografie","Welche Stadt liegt auf zwei Kontinenten?","Istanbul","Kairo","Moskau","Athen","Der Bosporus trennt den europäischen vom asiatischen Teil."],
+["Geografie","Wie viele Einwohner hat Deutschland ungefähr?","83 Millionen","72 Millionen","95 Millionen","65 Millionen","Deutschland ist damit das bevölkerungsreichste Land der EU."],
+["Geografie","Welches Bundesland hat die meisten Einwohner?","Nordrhein-Westfalen","Bayern","Baden-Württemberg","Niedersachsen","In NRW leben rund 18 Millionen Menschen."],
+["Geografie","Was ist die Landeshauptstadt von Thüringen?","Erfurt","Weimar","Jena","Gera","Weimar ist für Goethe, Schiller und das Bauhaus bekannt."],
+["Geografie","Was ist die Landeshauptstadt von Niedersachsen?","Hannover","Braunschweig","Oldenburg","Osnabrück","Hannover ist auch Messe- und Expo-Stadt."],
+["Geografie","Was ist die Landeshauptstadt von Rheinland-Pfalz?","Mainz","Koblenz","Trier","Ludwigshafen","Mainz liegt gegenüber von Wiesbaden, der Hauptstadt Hessens."],
+["Geografie","Was ist die Landeshauptstadt von Schleswig-Holstein?","Kiel","Lübeck","Flensburg","Neumünster","Kiel ist bekannt für die Kieler Woche."],
+["Geografie","Was ist die Landeshauptstadt von Brandenburg?","Potsdam","Cottbus","Frankfurt (Oder)","Brandenburg an der Havel","Potsdam ist bekannt für Schloss Sanssouci."],
+["Geografie","Welches Land hat die längste Küstenlinie der Welt?","Kanada","Norwegen","Indonesien","Russland","Kanadas Küste misst über 200.000 km."],
+["Geografie","Welches Gebirge gilt in Russland als Grenze zwischen Europa und Asien?","Ural","Altai","Karpaten","Pamir","Das Gebirge zieht sich rund 2.500 km von Nord nach Süd."],
+["Geografie","In welchem Land steht die Tempelanlage Angkor Wat?","Kambodscha","Thailand","Laos","Vietnam","Sie ist sogar auf der Flagge Kambodschas abgebildet."],
+["Geografie","In welcher Stadt steht die Christusstatue „Cristo Redentor“?","Rio de Janeiro","São Paulo","Lissabon","Buenos Aires","Sie steht auf dem Berg Corcovado und ist rund 30 m hoch."],
+["Geografie","Was ist die Hauptstadt von Argentinien?","Buenos Aires","Córdoba","Montevideo","Rosario","Montevideo ist die Hauptstadt Uruguays, gegenüber am Río de la Plata."],
+["Geografie","Welcher ist der kleinste Kontinent?","Australien","Europa","Antarktika","Südamerika","Australien wird oft mit Ozeanien zusammengefasst."],
+["Geografie","Welches Land hat die meisten Inseln?","Schweden","Norwegen","Indonesien","Philippinen","Schweden zählt rund 267.000 Inseln, die meisten davon unbewohnt."],
+["Natur & Wissenschaft","Welches Element hat das Symbol Fe?","Eisen","Fluor","Francium","Phosphor","Fe kommt vom lateinischen „ferrum“."],
+["Natur & Wissenschaft","Welches Element hat das Symbol K?","Kalium","Kupfer","Kohlenstoff","Krypton","Kupfer ist Cu, Kohlenstoff C, Krypton Kr."],
+["Natur & Wissenschaft","Welchen pH-Wert hat reines Wasser bei 25 °C?","7","0","5","14","Unter 7 ist sauer, über 7 basisch."],
+["Natur & Wissenschaft","Welches ist das größte Organ des Menschen?","Die Haut","Die Leber","Die Lunge","Der Darm","Die Haut hat eine Fläche von rund 1,5 bis 2 m²."],
+["Natur & Wissenschaft","Wo im Körper liegt der kleinste Knochen des Menschen?","Im Ohr","Im kleinen Zeh","In der Nase","Im kleinen Finger","Der Steigbügel im Mittelohr ist nur rund 3 mm groß."],
+["Natur & Wissenschaft","Womit beschäftigt sich die Ornithologie?","Vögel","Insekten","Fische","Pilze","Pilze erforscht die Mykologie, Insekten die Entomologie."],
+["Natur & Wissenschaft","Wie viele Planeten hat unser Sonnensystem?","8","9","7","10","Pluto gilt seit 2006 als Zwergplanet."],
+["Natur & Wissenschaft","Wie heißt unsere Heimatgalaxie?","Milchstraße","Andromeda","Sombrero","Dreiecksnebel","Die Andromeda-Galaxie ist unsere große Nachbarin."],
+["Natur & Wissenschaft","In welcher Einheit wird Kraft gemessen?","Newton","Joule","Pascal","Watt","Joule misst Energie, Pascal Druck, Watt Leistung."],
+["Natur & Wissenschaft","Was beschreibt Einsteins Formel E = mc²?","Masse und Energie sind gleichwertig","Die Schwerkraft zwischen Körpern","Die Brechung von Licht","Die Erhaltung des Impulses","c steht für die Lichtgeschwindigkeit."],
+["Natur & Wissenschaft","Welches Vitamin bildet der Körper mithilfe von Sonnenlicht?","Vitamin D","Vitamin C","Vitamin A","Vitamin B12","UV-B-Strahlung startet die Bildung in der Haut."],
+["Natur & Wissenschaft","Der Mangel welches Vitamins verursacht Skorbut?","Vitamin C","Vitamin D","Vitamin B1","Vitamin K","Seefahrer litten früher daran, bis man Zitrusfrüchte mitnahm."],
+["Natur & Wissenschaft","Welcher Farbstoff macht Pflanzen grün?","Chlorophyll","Carotin","Melanin","Hämoglobin","Carotin färbt etwa Möhren orange."],
+["Natur & Wissenschaft","Wie viele Zähne hat ein Erwachsener einschließlich Weisheitszähnen?","32","28","30","36","Ohne Weisheitszähne sind es 28."],
+["Natur & Wissenschaft","Welcher Stoff transportiert Sauerstoff im Blut?","Hämoglobin","Insulin","Kollagen","Keratin","Er sitzt in den roten Blutkörperchen und enthält Eisen."],
+["Natur & Wissenschaft","Welches Tier hat drei Herzen?","Krake","Regenwurm","Hai","Frosch","Zwei Herzen versorgen die Kiemen, eines den Körper."],
+["Natur & Wissenschaft","Welches Säugetier legt Eier?","Schnabeltier","Faultier","Gürteltier","Koala","Neben dem Schnabeltier legen nur die Ameisenigel Eier."],
+["Natur & Wissenschaft","Wie lange ist eine Elefantenkuh ungefähr trächtig?","22 Monate","9 Monate","12 Monate","30 Monate","Das ist die längste Tragzeit aller Landsäugetiere."],
+["Natur & Wissenschaft","Welches dieser Tiere ist kein Insekt?","Skorpion","Ameise","Libelle","Käfer","Skorpione gehören wie Spinnen zu den Spinnentieren."],
+["Natur & Wissenschaft","Wie viel Prozent der Erdoberfläche sind ungefähr mit Wasser bedeckt?","71 %","50 %","60 %","85 %","Rund 97 % des Wassers ist Salzwasser."],
+["Natur & Wissenschaft","Was misst die Beaufort-Skala?","Windstärke","Erdbebenstärke","Härte von Mineralen","Lautstärke","Sie reicht von 0 (Windstille) bis 12 (Orkan)."],
+["Natur & Wissenschaft","Wo liegt der absolute Nullpunkt?","−273,15 °C","−100 °C","−459,67 °C","0 °C","−459,67 ist derselbe Wert in Grad Fahrenheit."],
+["Natur & Wissenschaft","Wer veröffentlichte 1687 das Gravitationsgesetz?","Isaac Newton","Galileo Galilei","Johannes Kepler","Nikolaus Kopernikus","Es erschien in seinem Werk „Principia“."],
+["Natur & Wissenschaft","Wer begründete das heliozentrische Weltbild der Neuzeit?","Nikolaus Kopernikus","Claudius Ptolemäus","Galileo Galilei","Tycho Brahe","Ptolemäus vertrat das ältere, geozentrische Weltbild."],
+["Natur & Wissenschaft","Wer erhielt 1903 als erste Frau einen Nobelpreis?","Marie Curie","Bertha von Suttner","Lise Meitner","Rosalind Franklin","Curie erhielt 1911 einen zweiten Nobelpreis, für Chemie."],
+["Natur & Wissenschaft","Welche Form hat die DNA?","Doppelhelix","Dreifachhelix","Ring","Kugel","Watson und Crick beschrieben sie 1953, mit Daten von Rosalind Franklin."],
+["Natur & Wissenschaft","Welcher Planet rotiert quasi auf der Seite liegend?","Uranus","Neptun","Saturn","Venus","Seine Achse ist um rund 98° geneigt."],
+["Natur & Wissenschaft","Auf welchem Planeten dauert ein Tag länger als ein Jahr?","Venus","Merkur","Mars","Neptun","Eine Drehung dauert 243 Erdtage, ein Umlauf um die Sonne nur 225."],
+["Natur & Wissenschaft","Womit misst man den Luftdruck?","Barometer","Hygrometer","Anemometer","Thermometer","Das Hygrometer misst Luftfeuchte, das Anemometer Wind."],
+["Natur & Wissenschaft","Wie heißt der innerste Teil der Erde?","Innerer Kern","Erdmantel","Erdkruste","Asthenosphäre","Er besteht vor allem aus festem Eisen und Nickel."],
+["Kultur","Wer schrieb „Die Leiden des jungen Werthers“?","Johann Wolfgang von Goethe","Friedrich Schiller","Novalis","Friedrich Hölderlin","Der Roman von 1774 machte Goethe über Nacht berühmt."],
+["Kultur","Wer schrieb den Roman „Der Steppenwolf“?","Hermann Hesse","Thomas Mann","Robert Musil","Alfred Döblin","Hesse erhielt 1946 den Literaturnobelpreis."],
+["Kultur","Wer schrieb „Effi Briest“?","Theodor Fontane","Theodor Storm","Gottfried Keller","Wilhelm Raabe","Der Roman erschien 1895/96."],
+["Kultur","Wer schrieb das Dramenfragment „Woyzeck“?","Georg Büchner","Heinrich von Kleist","Friedrich Schiller","Gerhart Hauptmann","Büchner starb 1837 mit nur 23 Jahren."],
+["Kultur","Wer schrieb „Die Blechtrommel“?","Günter Grass","Heinrich Böll","Siegfried Lenz","Martin Walser","Hauptfigur ist Oskar Matzerath, der beschließt, nicht mehr zu wachsen."],
+["Kultur","Wer schrieb „Der kleine Prinz“?","Antoine de Saint-Exupéry","Jules Verne","Victor Hugo","Albert Camus","Saint-Exupéry war selbst Pilot."],
+["Kultur","Wer schrieb „Krieg und Frieden“?","Leo Tolstoi","Fjodor Dostojewski","Anton Tschechow","Alexander Puschkin","Der Roman spielt zur Zeit der Napoleonischen Kriege."],
+["Kultur","Wer schrieb „Don Quijote“?","Miguel de Cervantes","Lope de Vega","Gabriel García Márquez","Pedro Calderón de la Barca","Der Ritter kämpft darin gegen Windmühlen."],
+["Kultur","Wer schrieb „Hundert Jahre Einsamkeit“?","Gabriel García Márquez","Jorge Luis Borges","Isabel Allende","Pablo Neruda","Der Kolumbianer erhielt 1982 den Literaturnobelpreis."],
+["Kultur","Wer schrieb „Der Herr der Ringe“?","J. R. R. Tolkien","C. S. Lewis","J. K. Rowling","George R. R. Martin","Tolkien war Professor für Altenglisch in Oxford."],
+["Kultur","Wer malte „Die Sternennacht“?","Vincent van Gogh","Claude Monet","Paul Cézanne","Paul Gauguin","Er malte sie 1889 in der Heilanstalt von Saint-Rémy."],
+["Kultur","Wer malte „Das Mädchen mit dem Perlenohrring“?","Johannes Vermeer","Rembrandt","Peter Paul Rubens","Frans Hals","Das Bild hängt im Mauritshuis in Den Haag."],
+["Kultur","Wer malte „Guernica“?","Pablo Picasso","Salvador Dalí","Joan Miró","Francisco de Goya","Es zeigt die Bombardierung der baskischen Stadt 1937."],
+["Kultur","Welcher Maler ist für seine zerfließenden Uhren bekannt?","Salvador Dalí","René Magritte","Joan Miró","Max Ernst","Das Bild heißt „Die Beständigkeit der Erinnerung“ (1931)."],
+["Kultur","Wer malte „Die Nachtwache“?","Rembrandt","Johannes Vermeer","Peter Paul Rubens","Anthonis van Dyck","Sie hängt im Rijksmuseum in Amsterdam."],
+["Kultur","Wer malte „Der Wanderer über dem Nebelmeer“?","Caspar David Friedrich","Albrecht Dürer","Adolph Menzel","Carl Spitzweg","Er gilt als wichtigster Maler der deutschen Romantik."],
+["Kultur","Welche Kunstschule gründete Walter Gropius 1919 in Weimar?","Bauhaus","Deutscher Werkbund","Wiener Secession","Die Brücke","Das Bauhaus zog später nach Dessau und Berlin."],
+["Kultur","Wer komponierte „Die vier Jahreszeiten“?","Antonio Vivaldi","Johann Sebastian Bach","Georg Friedrich Händel","Arcangelo Corelli","Es sind vier Violinkonzerte aus dem Jahr 1725."],
+["Kultur","Wer komponierte „Der Ring des Nibelungen“?","Richard Wagner","Richard Strauss","Giuseppe Verdi","Carl Maria von Weber","Der Zyklus aus vier Opern dauert rund 15 Stunden."],
+["Kultur","Wer komponierte das „Weihnachtsoratorium“?","Johann Sebastian Bach","Georg Friedrich Händel","Georg Philipp Telemann","Wolfgang Amadeus Mozart","Es wurde 1734/35 in Leipzig uraufgeführt."],
+["Kultur","Wer komponierte das Oratorium „Messiah“ mit dem berühmten „Halleluja“?","Georg Friedrich Händel","Johann Sebastian Bach","Joseph Haydn","Henry Purcell","Händel lebte lange in London."],
+["Kultur","Wer komponierte die Oper „La Traviata“?","Giuseppe Verdi","Giacomo Puccini","Gioachino Rossini","Georges Bizet","Sie wurde 1853 in Venedig uraufgeführt."],
+["Kultur","Wer komponierte die Oper „Carmen“?","Georges Bizet","Giuseppe Verdi","Jacques Offenbach","Giacomo Puccini","Sie spielt in Sevilla."],
+["Kultur","Wer komponierte das Ballett „Schwanensee“?","Pjotr Tschaikowski","Igor Strawinsky","Sergei Prokofjew","Sergei Rachmaninow","Auch „Der Nussknacker“ stammt von ihm."],
+["Kultur","Wer wurde „King of Pop“ genannt?","Michael Jackson","Elvis Presley","Prince","Freddie Mercury","Elvis hieß dagegen „King of Rock ’n’ Roll“."],
+["Kultur","Welches bekannte Kunstmuseum steht in Madrid?","Prado","Uffizien","Rijksmuseum","Eremitage","Die Uffizien stehen in Florenz, die Eremitage in St. Petersburg."],
+["Kultur","Welcher Herrscher ließ das Taj Mahal für seine verstorbene Frau errichten?","Shah Jahan","Akbar","Babur","Aurangzeb","Das Mausoleum in Agra wurde um 1648 fertig."],
+["Kultur","Wer entwarf die Kirche Sagrada Família in Barcelona?","Antoni Gaudí","Le Corbusier","Santiago Calatrava","Oscar Niemeyer","Gebaut wird seit 1882, Gaudí starb 1926."],
+["Kultur","Welcher Film gewann als erster nicht-englischsprachiger den Oscar als bester Film?","Parasite","Roma","Das Leben der Anderen","Die fabelhafte Welt der Amélie","Der südkoreanische Film gewann 2020."],
+["Kultur","Wer drehte die Filme „Psycho“ und „Die Vögel“?","Alfred Hitchcock","Stanley Kubrick","Steven Spielberg","Orson Welles","Hitchcock gilt als „Master of Suspense“."],
+["Kultur","In welchem Stück fällt der Satz „Sein oder Nichtsein“?","Hamlet","Macbeth","Othello","König Lear","Alle vier sind Tragödien von Shakespeare."],
+["Kultur","Welcher deutsche Film gewann 2007 den Oscar als bester fremdsprachiger Film?","Das Leben der Anderen","Good Bye, Lenin!","Der Untergang","Lola rennt","Er erzählt von einem Stasi-Hauptmann in Ost-Berlin."],
+["Kultur","Auf wessen Gedichten beruht das Musical „Cats“?","T. S. Eliot","Oscar Wilde","Lewis Carroll","Rudyard Kipling","Andrew Lloyd Webber vertonte Eliots Katzengedichte."],
+["Sprache & Zahlen","Was bedeutet „veni, vidi, vici“?","Ich kam, sah und siegte","Nutze den Tag","Im Wein liegt Wahrheit","Die Würfel sind gefallen","Caesar soll so 47 v. Chr. einen schnellen Sieg gemeldet haben."],
+["Sprache & Zahlen","Wie nennt man ein Wort mit gegenteiliger Bedeutung?","Antonym","Synonym","Homonym","Pseudonym","Ein Synonym hat dagegen die gleiche Bedeutung."],
+["Sprache & Zahlen","Wie nennt man ein Wort mit mehreren Bedeutungen, etwa „Bank“?","Homonym","Synonym","Antonym","Metapher","„Bank“ kann eine Sitzbank oder ein Geldinstitut sein."],
+["Sprache & Zahlen","Wie viele Seiten hat ein Hexagon?","6","5","7","8","Bienenwaben bestehen aus Sechsecken."],
+["Sprache & Zahlen","Wie heißt ein Vieleck mit acht Ecken?","Oktagon","Hexagon","Pentagon","Dodekagon","Ein Stoppschild ist achteckig."],
+["Sprache & Zahlen","Wie viel sind 15 % von 200?","30","15","20","45","10 % sind 20, 5 % sind 10."],
+["Sprache & Zahlen","Was ist die Quadratwurzel aus 144?","12","14","11","72","12 · 12 = 144."],
+["Sprache & Zahlen","Wie viele Sekunden hat eine Stunde?","3.600","360","6.000","36.000","60 · 60 = 3.600."],
+["Sprache & Zahlen","Wie viele Nullen hat eine Milliarde?","9","6","10","12","Eine Million hat sechs Nullen."],
+["Sprache & Zahlen","Was ist im Deutschen eine Billion?","Tausend Milliarden","Tausend Millionen","Hundert Milliarden","Eine Million Milliarden","Das englische „billion“ entspricht der deutschen Milliarde."],
+["Sprache & Zahlen","Welche Zahl steht römisch für XL?","40","60","90","400","X vor L bedeutet 50 minus 10."],
+["Sprache & Zahlen","Welches Jahr ist MMXXVI?","2026","2024","2016","1526","MM = 2000, XX = 20, VI = 6."],
+["Sprache & Zahlen","Wie viel ist 2 hoch 10?","1.024","1.000","512","2.048","Deshalb hatte ein Kilobyte früher 1.024 Byte."],
+["Sprache & Zahlen","Wie heißt die längste Seite im rechtwinkligen Dreieck?","Hypotenuse","Kathete","Sekante","Tangente","Nach Pythagoras gilt a² + b² = c²."],
+["Sprache & Zahlen","Welche Zahl folgt in der Fibonacci-Folge 1, 1, 2, 3, 5, 8, …?","13","11","12","16","Jede Zahl ist die Summe der beiden vorherigen."],
+["Sprache & Zahlen","Was bedeutet „Status quo“?","Der gegenwärtige Zustand","Der frühere Zustand","Der Rang einer Person","Das Endergebnis","Der frühere Zustand heißt „Status quo ante“."],
+["Sprache & Zahlen","Was ist eine Metapher?","Ein bildhafter, übertragener Ausdruck","Eine starke Übertreibung","Wörter mit gleichem Anlaut","Eine Frage, die keine Antwort erwartet","Beispiel: „Das Leben ist eine Reise“. Die anderen sind Hyperbel, Alliteration und rhetorische Frage."],
+["Sprache & Zahlen","Wie viele Tage hat ein Schaltjahr?","366","365","364","367","Der 29. Februar kommt alle vier Jahre hinzu, mit Ausnahmen bei vollen Jahrhunderten."],
+["Sprache & Zahlen","Wie viele ganze Wochen hat ein Jahr?","52","48","50","54","Dazu kommen ein oder zwei Tage."],
+["Sport","Wie viele Spieler einer Mannschaft stehen beim Handball auf dem Feld?","7","6","8","11","Sechs Feldspieler und ein Torwart."],
+["Sport","Wie viele Grand-Slam-Turniere gibt es im Tennis pro Jahr?","4","3","5","6","Australian Open, French Open, Wimbledon und US Open."],
+["Sport","Auf welchem Belag wird in Wimbledon gespielt?","Rasen","Sand","Hartplatz","Teppich","Bei den French Open spielt man auf Sand."],
+["Sport","In wie viele Drittel ist ein Eishockeyspiel unterteilt?","3","2","4","5","Jedes Drittel dauert 20 Minuten reine Spielzeit."],
+["Sport","Welches ist die höchste Punktzahl in einem Bowlingspiel?","300","200","250","360","Dafür braucht man zwölf Strikes hintereinander."],
+["Sport","Welches Land gewann 1930 die erste Fußball-Weltmeisterschaft?","Uruguay","Argentinien","Brasilien","Italien","Uruguay war auch Gastgeber."],
+["Sport","Wo finden die Olympischen Sommerspiele 2028 statt?","Los Angeles","Brisbane","Paris","Tokio","Brisbane ist 2032 an der Reihe, Paris war 2024 Gastgeber."],
+["Sport","In welcher Sportart gibt es einen „Albatros“?","Golf","Badminton","Cricket","Segeln","Es bedeutet drei Schläge unter Par auf einem Loch."],
+["Sport","Wie viele Löcher hat ein regulärer Golfplatz?","18","9","12","24","Kleinere Plätze haben oft nur neun."],
+["Sport","Welcher Sportler hat die meisten olympischen Goldmedaillen gewonnen?","Michael Phelps","Usain Bolt","Carl Lewis","Larissa Latynina","Der US-Schwimmer holte 23-mal Gold."],
+["Sport","Aus welchem Land stammt Judo?","Japan","China","Korea","Thailand","Jigoro Kano begründete es 1882."],
+["Sport","Wie viele Spieler pro Team stehen beim Rugby Union auf dem Feld?","15","11","13","7","Beim Rugby League sind es 13, bei Siebener-Rugby sieben."],
+["Sport","In welcher Zeit lief Usain Bolt 2009 seinen 100-m-Weltrekord?","9,58 s","9,69 s","9,72 s","9,49 s","Er stellte ihn bei der WM in Berlin auf."],
+["Sport","In welcher Stadt fanden 2006 die Olympischen Winterspiele statt?","Turin","Vancouver","Salt Lake City","Sotschi","Vancouver war 2010 Gastgeber, Sotschi 2014."],
+["Sport","Wie viele Tore erzielt ein Spieler bei einem Hattrick?","3","2","4","5","Der Begriff stammt ursprünglich aus dem Cricket."],
+["Politik & Gesellschaft","Wie viele Stimmen hat man bei der Bundestagswahl?","2","1","3","4","Mit der Erststimme wählt man im Wahlkreis, mit der Zweitstimme eine Partei."],
+["Politik & Gesellschaft","In welcher Stadt hat das Europäische Parlament seinen offiziellen Sitz?","Straßburg","Brüssel","Luxemburg","Frankfurt am Main","Ausschüsse und viele Sitzungen finden in Brüssel statt."],
+["Politik & Gesellschaft","Wo sitzt die Europäische Zentralbank?","Frankfurt am Main","Brüssel","Luxemburg","Paris","Sie ist für den Euro zuständig."],
+["Politik & Gesellschaft","Wie viele ständige Mitglieder hat der UN-Sicherheitsrat?","5","10","7","15","USA, Russland, China, Frankreich und Großbritannien. Insgesamt hat der Rat 15 Mitglieder."],
+["Politik & Gesellschaft","Welches dieser Länder ist kein ständiges Mitglied des UN-Sicherheitsrats?","Deutschland","Frankreich","China","Russland","Deutschland war mehrfach nichtständiges Mitglied."],
+["Politik & Gesellschaft","Wie hoch ist die Sperrklausel bei der Bundestagswahl?","5 %","3 %","4 %","10 %","Ausnahmen gelten etwa für Parteien nationaler Minderheiten."],
+["Politik & Gesellschaft","Ab welchem Alter darf man bei der Bundestagswahl wählen?","18","16","21","17","Bei der Europawahl liegt die Grenze in Deutschland seit 2024 bei 16."],
+["Politik & Gesellschaft","Wer wählt den Bundeskanzler oder die Bundeskanzlerin?","Der Bundestag","Die Bundesversammlung","Das Volk direkt","Der Bundesrat","Der Bundespräsident schlägt dafür eine Person vor."],
+["Politik & Gesellschaft","Wo hat die NATO ihr Hauptquartier?","Brüssel","Washington","Den Haag","Genf","Das Hauptquartier liegt seit 1967 in Brüssel."],
+["Politik & Gesellschaft","In welcher Stadt sitzt der Internationale Strafgerichtshof?","Den Haag","Genf","Straßburg","New York","Er verfolgt unter anderem Kriegsverbrechen und Völkermord."],
+["Politik & Gesellschaft","In welcher Stadt wird der Friedensnobelpreis verliehen?","Oslo","Stockholm","Genf","Kopenhagen","Die übrigen Nobelpreise werden in Stockholm vergeben."],
+["Politik & Gesellschaft","Wie viele Sitze hat der Bundestag laut dem seit 2025 geltenden Wahlrecht?","630","598","709","736","Die Reform schaffte Überhang- und Ausgleichsmandate ab."],
+["Politik & Gesellschaft","Wofür steht die Abkürzung WHO?","Weltgesundheitsorganisation","Welthandelsorganisation","Weltarbeitsorganisation","Welternährungsprogramm","Die Welthandelsorganisation heißt WTO."],
+["Politik & Gesellschaft","Welche Währung hat Großbritannien?","Pfund Sterling","Euro","Dollar","Krone","Großbritannien hat den Euro nie eingeführt."],
+["Politik & Gesellschaft","Wie viele EU-Länder nutzen 2026 den Euro?","21","19","20","27","Kroatien kam 2023 hinzu, Bulgarien am 1. Januar 2026."],
+["Technik","Wofür steht CPU?","Central Processing Unit","Computer Power Unit","Central Program Utility","Core Processing Usage","Gemeint ist der Hauptprozessor eines Computers."],
+["Technik","Wofür steht USB?","Universal Serial Bus","Unified System Board","Universal Storage Box","User Signal Bridge","Der Standard kam 1996 auf."],
+["Technik","Wofür steht HTML?","Hypertext Markup Language","High Transfer Media Link","Hyperlink Text Mode Layout","Home Tool Markup Language","Mit HTML werden Webseiten beschrieben."],
+["Technik","Welches Unternehmen steht hinter dem Betriebssystem Android?","Google","Apple","Microsoft","Samsung","Google kaufte das Start-up Android 2005."],
+["Technik","In welchem Jahr kam das erste iPhone auf den Markt?","2007","2005","2008","2010","Steve Jobs stellte es im Januar 2007 vor."],
+["Technik","Wer meldete 1876 das Telefon zum Patent an?","Alexander Graham Bell","Thomas Edison","Philipp Reis","Guglielmo Marconi","Philipp Reis hatte schon 1861 einen Fernsprecher vorgeführt."],
+["Technik","Aus welchem Material bestehen die meisten Computerchips?","Silizium","Kupfer","Aluminium","Graphit","Silizium ist ein Halbleiter, daher „Silicon Valley“."],
+["Technik","Welche Firma stellte 1971 den ersten Mikroprozessor vor?","Intel","IBM","AMD","Texas Instruments","Der Intel 4004 hatte rund 2.300 Transistoren."],
+["Technik","Wofür steht WLAN?","Wireless Local Area Network","Wide Link Access Node","Wireless Line Access Network","World Local Area Net","Gemeint ist ein drahtloses lokales Netzwerk."],
+["Technik","Wie hieß der erste künstliche Satellit im All?","Sputnik 1","Explorer 1","Wostok 1","Telstar","Die Sowjetunion startete ihn 1957."],
+["Technik","Welche Raumsonde ist das am weitesten entfernte menschengemachte Objekt?","Voyager 1","Pioneer 10","New Horizons","Voyager 2","Sie startete 1977 und hat den interstellaren Raum erreicht."],
+["Technik","Womit misst man die Luftfeuchtigkeit?","Hygrometer","Barometer","Anemometer","Thermometer","Das Anemometer misst die Windgeschwindigkeit."],
+["Technik","Welches Verkehrsmittel fuhr 1835 erstmals zwischen Nürnberg und Fürth?","Eisenbahn","Straßenbahn","Automobil","Luftschiff","Die Lokomotive hieß „Adler“."],
+["Technik","Wer baute ab 1900 die ersten lenkbaren Starrluftschiffe?","Ferdinand von Zeppelin","Otto Lilienthal","Gottlieb Daimler","Wilbur Wright","Das erste stieg 1900 über dem Bodensee auf."],
+["Technik","Wem gelang 1903 der erste gesteuerte Motorflug?","Den Brüdern Wright","Otto Lilienthal","Louis Blériot","Ferdinand von Zeppelin","Der erste Flug in Kitty Hawk dauerte zwölf Sekunden."],
+["Technik","In welcher Einheit wird elektrische Leistung angegeben?","Watt","Volt","Ampere","Ohm","Benannt nach James Watt, dem Verbesserer der Dampfmaschine."]
+];
+const N=7, KEY="knwlg-quiz-v1", EPOCH=Date.UTC(2026,11,1);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rng=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const shuffle=(arr,seed)=>{const r=rng(seed),a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const now=new Date();
+const keyOf=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const today=keyOf(now);
+const dayNo=d=>Math.floor((Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())-EPOCH)/864e5);
+function dailySet(d){
+  const n=dayNo(d), per=Math.floor(Q.length/N), cyc=Math.floor(n/per), pos=((n%per)+per)%per;
+  const order=shuffle(Q.map((_,i)=>i),9001+cyc);
+  return order.slice(pos*N,pos*N+N).map(i=>({i,opts:shuffle(Q[i].slice(2,6),i*131+cyc*7+5)}));
+}
+let store={days:{},seen:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.days)store=Object.assign({seen:[]},s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+const seen=new Set(store.seen);
+const ALL=Q.map((_,i)=>i);
+function pick(seed){
+  let pool=ALL.filter(i=>!seen.has(i));
+  if(pool.length<N){seen.clear();pool=ALL}
+  const ids=shuffle(pool,seed).slice(0,N);ids.forEach(i=>seen.add(i));store.seen=[...seen];save();return ids;
+}
+const toSet=(ids,seed)=>ids.map(i=>({i,opts:shuffle(Q[i].slice(2,6),i*131+seed)}));
+function dailyRound(){
+  const rec=store.days[today];
+  if(rec&&rec.ids)return toSet(rec.ids,dayNo(now));
+  if(rec&&rec.a&&rec.a.length){const st=dailySet(now);st.forEach(x=>seen.add(x.i));store.seen=[...seen];save();return st}
+  const ids=pick(dayNo(now)*7919+13);store.days[today]={a:[],done:false,ids};save();return toSet(ids,dayNo(now));
+}
+let rounds=0;
+let mode="daily", set=dailyRound(), ans=(store.days[today]&&store.days[today].a)||[], cur=ans.length, picked=null;
+function stats(){
+  const ds=Object.keys(store.days).filter(k=>store.days[k].done).sort();
+  let right=0,total=0;ds.forEach(k=>{const a=store.days[k].a;total+=a.length;right+=a.filter(x=>x.ok).length});
+  let streak=0;const d=new Date(now);if(!(store.days[today]&&store.days[today].done))d.setDate(d.getDate()-1);
+  while(store.days[keyOf(d)]&&store.days[keyOf(d)].done){streak++;d.setDate(d.getDate()-1)}
+  $("sStreak").textContent=streak;$("sDays").textContent=ds.length;
+  $("sAvg").textContent=total?Math.round(right/total*100)+" %":"–";
+}
+function dots(){return`<div class="dots">${set.map((_,k)=>`<i class="${k<ans.length?(ans[k].ok?"ok":"bad"):k===cur?"cur":""}"></i>`).join("")}</div>`}
+function render(){
+  stats();
+  if(cur>=set.length)return done();
+  const s=set[cur], q=Q[s.i], correct=q[2], ok=picked!==null&&s.opts[picked]===correct;
+  $("app").innerHTML=dots()+`<div class="meta"><span class="cat">${esc(q[0])}</span><span>${mode==="daily"?"Frage":"Zusatzrunde · Frage"} ${cur+1} von ${set.length}</span></div>
+  <h2>${esc(q[1])}</h2><div class="opts">${s.opts.map((o,k)=>{let c="";if(picked!==null){c=o===correct?"right":k===picked?"wrong":"dim"}
+  return`<button class="opt ${c}" data-k="${k}" ${picked!==null?"disabled":""}><span class="k">${"ABCD"[k]}</span><span>${esc(o)}</span></button>`}).join("")}</div>
+  ${picked!==null?`<div class="fb ${ok?"ok":"bad"}"><strong>${ok?"Richtig!":"Leider falsch – richtig ist: "+esc(correct)}</strong>${esc(q[6])}</div>
+  <button class="btn" id="next">${cur+1<set.length?"Nächste Frage":"Ergebnis ansehen"}</button>`:""}`;
+  if(picked!==null)$("next").focus({preventScroll:true});
+}
+function done(){
+  const right=ans.filter(x=>x.ok).length;
+  const msg=right===N?"Perfekt! Alle richtig.":right>=5?"Starke Runde.":right>=3?"Solide, morgen geht mehr.":"Morgen ist ein neuer Tag.";
+  const days=[];for(let k=13;k>=0;k--){const d=new Date(now);d.setDate(d.getDate()-k);const e=store.days[keyOf(d)];
+    const v=e&&e.done?e.a.filter(x=>x.ok).length:null;days.push(`<div title="${keyOf(d)}"><span class="${v===null?"none":""}" style="height:${v===null?3:Math.max(6,v/N*100)}%"></span><small>${d.getDate()}</small></div>`)}
+  $("app").innerHTML=dots()+`<div class="score"><b>${right}/${set.length}</b><p>${mode==="daily"?esc(msg)+" Neue Fragen gibt es morgen.":`Zusatzrunde ${rounds}, zählt nicht zur Tageswertung.`}</p></div>
+  <button class="btn" id="practice">${mode==="daily"?"Neue Runde starten":"Noch eine Runde"}</button>
+  ${mode!=="daily"?`<button class="btn ghost" id="back">Zurück zur heutigen Runde</button>`:""}
+  <div class="sec"><h3>Deine Antworten</h3><ul class="rev">${set.map((s,k)=>{const q=Q[s.i],a=ans[k];
+    return`<li class="${a&&a.ok?"":"x"}"><div class="q">${esc(q[1])}</div><div class="a">${a&&a.ok?"✓ "+esc(q[2]):"✗ "+esc(a?a.c:"–")} · richtig: ${esc(q[2])}</div></li>`}).join("")}</ul></div>
+  <div class="sec"><h3>Letzte 14 Tage</h3><div class="hist">${days.join("")}</div></div>`;
+}
+$("app").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.k!==undefined&&picked===null){
+    picked=+b.dataset.k;const s=set[cur],c=s.opts[picked];ans.push({c,ok:c===Q[s.i][2]});
+    if(mode==="daily"){store.days[today]={a:ans,done:ans.length>=set.length,ids:set.map(x=>x.i)};save()}
+    render();
+  }else if(b.id==="next"){cur++;picked=null;render();window.scrollTo({top:0,behavior:"smooth"})}
+  else if(b.id==="practice"){mode="practice";rounds++;const r=Math.floor(Math.random()*1e9);
+    set=toSet(pick(r),r);ans=[];cur=0;picked=null;render();window.scrollTo({top:0,behavior:"smooth"})}
+  else if(b.id==="back"){mode="daily";set=dailyRound();ans=store.days[today].a;cur=ans.length;picked=null;render()}
+});
+const wd=now.toLocaleDateString("de-DE",{weekday:"long"});
+$("dnum").textContent=now.getDate();
+$("dmon").textContent=now.toLocaleDateString("de-DE",{month:"long"});
+$("sub").textContent=`${wd}, ${now.toLocaleDateString("de-DE",{day:"numeric",month:"long",year:"numeric"})} · sieben Fragen`;
+$("qn").textContent=Q.length;$("qr").textContent=Math.floor(Q.length/N);
+render();
+}
+</script>
+</body>
+</html>
