@@ -149,6 +149,29 @@ html,body{overscroll-behavior-y:contain}
 .gscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 0 30px}
 .gbody>[hidden]{display:none}
 #laender{max-width:760px}
+.quota{font-size:13px;color:var(--mute);margin:-6px 2px 14px}
+.quota b{color:var(--ink)}
+.fcset{margin-top:22px;border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+.fcset summary{cursor:pointer;color:var(--mute);font-weight:600;min-height:32px}
+.fcset label{display:block;margin:10px 0;color:var(--mute)}
+.fcset input{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.fc{background:var(--card);border-radius:18px;padding:18px;margin-bottom:14px}
+.fc h3{font:700 19px/1.3 Inter,sans-serif;margin:0 0 10px}
+.verd{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;margin-bottom:10px;background:var(--bg);border:1.5px solid var(--line)}
+.verd.ok{color:light-dark(#11865a,#3fd39a);border-color:currentColor}.verd.no{color:light-dark(#c8341f,#ff8a78);border-color:currentColor}.verd.mix{color:light-dark(#9a6400,#f3c25b);border-color:currentColor}
+.fc p{margin:0 0 12px;line-height:1.55}
+.sides{display:grid;gap:10px;margin:4px 0 12px}
+.side{border-radius:14px;padding:12px 14px;background:var(--bg);border-left:4px solid}
+.side.pro{border-color:light-dark(#11865a,#3fd39a)}.side.con{border-color:light-dark(#c8341f,#ff8a78)}
+.side h4{margin:0 0 6px;font:700 15px Inter,sans-serif}
+.side ul{margin:0;padding-left:18px}.side li{margin:4px 0;line-height:1.45}
+.srcs{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.srcs a{display:block;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px;font-weight:600}
+.srcs a span{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.fc .src-h{font:700 15px Inter,sans-serif;margin:14px 0 4px}
+.gsugg{width:100%;border:0;height:84px;margin-top:10px;background:transparent}
+.fc .meta{font-size:12px;color:var(--mute);margin-top:10px}
+@media(min-width:620px){.sides{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -181,11 +204,27 @@ html,body{overscroll-behavior-y:contain}
 </div>
 </section>
 <section class="tab wrap" id="t-fakten" hidden>
+<div class="seg" id="fSeg"><button class="segb" data-f="check">Faktencheck</button><button class="segb" data-f="stat">Statistik</button></div>
+<div id="f-check">
+<p class="sub">Stell eine Behauptung oder Frage. Die KI sucht bei Google nach seriösen Quellen und zeigt beide Seiten.</p>
+<form class="search" id="fcForm" role="search" autocomplete="off"><input id="fcQ" type="search" placeholder="Stimmt es, dass …?" enterkeyhint="search" aria-label="Behauptung prüfen"><button class="btn" type="submit">Prüfen</button></form>
+<div class="chips" id="fcChips"></div>
+<p class="quota" id="fcQuota"></p>
+<div id="fcOut"></div>
+<details class="fcset" id="fcSet"><summary>Einstellungen</summary>
+<label>Gemini-Schlüssel<input id="fcKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"></label>
+<label>Tageslimit pro Modell (siehe AI Studio)<input id="fcLim" type="number" min="1" max="2000" inputmode="numeric"></label>
+<button class="btn ghost" type="button" id="fcSave">Speichern</button>
+<p class="sub">Der Schlüssel bleibt nur in diesem Browser auf deinem Gerät. Fragen gehen direkt an Google, im Gratis-Tarif darf Google sie zur Verbesserung seiner Produkte nutzen.</p>
+</details>
+</div>
+<div id="f-stat" hidden>
 <p class="sub">Frag nach Thema, Land und Jahr, zum Beispiel „Geburtenrate China 2020“ oder „Arbeitslosigkeit Deutschland Spanien“.</p>
 <form class="search" id="sSearch" role="search" autocomplete="off"><input id="sQ" type="search" placeholder="Was willst du wissen?" enterkeyhint="search" aria-label="Statistik suchen"><button class="btn" type="submit">Suchen</button></form>
 <div class="chips" id="sChips"></div>
 <div id="sOut"></div>
 <p class="foot">Zahlen live von der Weltbank (World Development Indicators). Tippe auf eine Karte, um die Statistik mit Verlauf und Quelle zu öffnen.</p>
+</div>
 </section>
 <section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
 </main>
@@ -546,6 +585,115 @@ lb.addEventListener('click',e=>{
   finish(ok,false);
 });
 nextLand();
+
+/* Faktencheck (Gemini, Gratis-Tarif, Schlüssel nur lokal) */
+{
+const MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite'];
+const SYS=`Du bist ein sorgfältiger, unparteiischer Faktenprüfer. Recherchiere mit der Google-Suche und stütze dich nur auf seriöse Quellen: Wissenschaft und Fachzeitschriften, Behörden und Statistikämter, Nachrichtenagenturen und Qualitätsmedien, anerkannte Fachverbände und Faktencheck-Redaktionen. Keine Foren, keine Werbeseiten.
+Antworte auf Deutsch, knapp und sachlich, und halte dich exakt an dieses Format ohne Markdown-Überschriften:
+EINORDNUNG: <genau eins von: Stimmt | Stimmt größtenteils | Teils, teils | Ansichtssache | Eher falsch | Falsch | Unklar>
+KURZ: <2 bis 3 Sätze neutrale Antwort mit den wichtigsten Zahlen und Fakten>
+DAFÜR:
+- <stärkstes Argument oder Beleg dafür, möglichst mit Zahl, Jahr oder Quelle im Satz>
+- <weiteres>
+DAGEGEN:
+- <stärkstes Argument oder Beleg dagegen>
+- <weiteres>
+FAZIT: <1 bis 2 Sätze, was man sicher sagen kann und was offen bleibt>
+Gib bei Meinungs- und Geschmacksfragen (zum Beispiel „bester Spieler aller Zeiten“) beiden Seiten gleich viel Gewicht und gleich viele Punkte, und nenne die Kriterien, an denen es hängt. Erfinde keine Zahlen. Schreib keine URLs in den Text. Das heutige Datum ist ${new Date().toLocaleDateString('de-DE')}.`;
+const EX=['Ist Ronaldo der beste Fußballer aller Zeiten?','Macht Kaffee süchtig?','Ist Atomkraft klimafreundlich?','Hat Deutschland die höchsten Strompreise Europas?','Nutzen wir nur 10 Prozent unseres Gehirns?'];
+const ptDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
+function resetAt(){const n=new Date(),pt=new Date(n.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),d=n-pt;const m=new Date(pt);m.setHours(24,0,0,0);return new Date(m.getTime()+d).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
+const lim=()=>Math.max(1,+store.get('fcLim',20)||20);
+function q(){let x=store.get('fcQ',null);if(!x||x.day!==ptDay())x={day:ptDay(),n:{},out:{}};return x}
+function bump(m,out){const x=q();x.n[m]=(x.n[m]||0)+1;if(out)x.out[m]=1;store.set('fcQ',x)}
+function exhaust(m){const x=q();x.out[m]=1;store.set('fcQ',x)}
+function left(m){const x=q();return x.out[m]?0:Math.max(0,lim()-(x.n[m]||0))}
+function showQuota(){
+  const key=store.get('fcKey','');const el=$('fcQuota');
+  if(!key){el.innerHTML='';return}
+  const x=q(),used=MODELS.reduce((s,m)=>s+(x.n[m]||0),0),rest=MODELS.reduce((s,m)=>s+left(m),0),tot=lim()*MODELS.length;
+  el.innerHTML=`Heute noch etwa <b>${rest} von ${tot}</b> Faktenchecks frei (${used} genutzt). Neues Kontingent ab ${resetAt()} Uhr. <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">Genaue Nutzung bei Google</a>`;
+}
+function setup(){
+  $('fcOut').innerHTML=`<div class="fc"><h3>Einmalig einrichten, kostenlos</h3>
+  <p>Der Faktencheck nutzt Googles KI Gemini im Gratis-Tarif. Dafür brauchst du einen eigenen kostenlosen Schlüssel:</p>
+  <ol><li>Öffne <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> und melde dich mit deinem Google-Konto an.</li>
+  <li>Tippe auf „API-Schlüssel erstellen“ (Englisch: „Create API key“). Keine Kreditkarte nötig.</li>
+  <li>Kopiere den Schlüssel (beginnt mit „AIza“) und füge ihn unten unter Einstellungen ein.</li></ol>
+  <p class="sub">Solange du kein Abrechnungskonto hinterlegst, kostet es nichts. Ist das Tageskontingent leer, kommt einfach eine Meldung.</p></div>`;
+  $('fcSet').open=true;
+}
+const VCLS={'Stimmt':'ok','Stimmt größtenteils':'ok','Falsch':'no','Eher falsch':'no','Teils, teils':'mix','Ansichtssache':'mix','Unklar':'mix'};
+function parse(t){
+  t=t.replace(/\*\*/g,'');
+  const sec=(name,next)=>{const r=new RegExp(name+':\\s*([\\s\\S]*?)(?=\\n\\s*(?:'+next+'):|$)','i');const m=t.match(r);return m?m[1].trim():''};
+  const all='EINORDNUNG|KURZ|DAFÜR|DAGEGEN|FAZIT';
+  const list=s=>s.split('\n').map(l=>l.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);
+  const o={v:sec('EINORDNUNG',all).split('\n')[0].replace(/[<>.]/g,'').trim(),k:sec('KURZ',all),pro:list(sec('DAFÜR',all)),con:list(sec('DAGEGEN',all)),f:sec('FAZIT',all)};
+  if(!o.k&&!o.pro.length)o.k=t.trim();
+  return o;
+}
+function render(r){
+  const o=parse(r.text);
+  const srcs=r.src.map(s=>`<li><a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title||'Quelle')}<span>über Google-Suche geöffnet</span></a></li>`).join('');
+  $('fcOut').innerHTML=`<article class="fc"><h3>${esc(r.q)}</h3>
+  ${o.v?`<span class="verd ${VCLS[o.v]||'mix'}">${esc(o.v)}</span>`:''}
+  ${o.k?`<p>${esc(o.k)}</p>`:''}
+  ${o.pro.length||o.con.length?`<div class="sides"><div class="side pro"><h4>Dafür spricht</h4><ul>${o.pro.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+  <div class="side con"><h4>Dagegen spricht</h4><ul>${o.con.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`:''}
+  ${o.f?`<p><b>Fazit:</b> ${esc(o.f)}</p>`:''}
+  <div class="src-h">Quellen (${r.src.length})</div>${r.src.length?`<ul class="srcs">${srcs}</ul>`:'<p class="sub">Die KI hat diesmal keine Quellen geliefert. Prüfe die Aussage lieber nach.</p>'}
+  ${r.sugg?`<iframe class="gsugg" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Google-Suchvorschläge" srcdoc="${esc('<base target=_blank>'+r.sugg)}"></iframe>`:''}
+  <div class="meta">KI-Antwort von Google Gemini (${esc(r.m)}), ${esc(r.at)}. KI kann sich irren, wichtige Punkte bitte in den Quellen nachlesen.</div></article>`;
+}
+async function ask(m,qq,key){
+  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
+  try{
+    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:'Prüfe: '+qq}]}],tools:[{google_search:{}}],generationConfig:{temperature:0.3}})});
+    const j=await res.json().catch(()=>({}));
+    return {status:res.status,j};
+  }finally{clearTimeout(to)}
+}
+let busy=false;
+async function check(qq){
+  qq=(qq||'').trim();if(!qq||busy)return;
+  const key=store.get('fcKey','');if(!key){setup();return}
+  busy=true;$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p class="sub">Suche Quellen und wäge ab, das dauert etwa 10 bis 30 Sekunden …</p></div>`;
+  let err='';
+  try{
+    for(const m of MODELS){
+      if(!left(m))continue;
+      let r;try{r=await ask(m,qq,key)}catch(e){err=e.name==='AbortError'?'Google hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.':'Keine Verbindung zu Google. Der Faktencheck funktioniert nur in der App unter thethefault.github.io, nicht in der Claude-Vorschau.';break}
+      if(r.status===429){exhaust(m);err='Das heutige Gratis-Kontingent ist aufgebraucht. Ab '+resetAt()+' Uhr geht es wieder.';continue}
+      if(r.status===400||r.status===403){const msg=(r.j.error&&r.j.error.message)||'';err=/key/i.test(msg)?'Der Schlüssel wurde nicht akzeptiert. Prüfe ihn unter Einstellungen.':'Google hat die Anfrage abgelehnt: '+msg;if(/key/i.test(msg))$('fcSet').open=true;break}
+      if(r.status>=500){err='Google ist gerade überlastet. Versuch es gleich noch einmal.';bump(m);continue}
+      if(r.status!==200){err='Unerwartete Antwort von Google ('+r.status+').';break}
+      bump(m);
+      const c=(r.j.candidates||[])[0]||{};const text=((c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');
+      if(!text){err='Google hat keine Antwort geliefert (vielleicht gesperrtes Thema). Formuliere die Frage etwas anders.';break}
+      const gm=c.groundingMetadata||{};const seen=new Set();
+      const src=(gm.groundingChunks||[]).map(g=>g.web).filter(w=>w&&/^https:\/\//.test(w.uri)&&!seen.has(w.title)&&seen.add(w.title));
+      const res={q:qq,text,src,m,sugg:(gm.searchEntryPoint&&gm.searchEntryPoint.renderedContent)||'',at:new Date().toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
+      store.set('fcLast',res);render(res);err='';break;
+    }
+    if(err)$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc(err)}</p></div>`;
+    else if(!$('fcOut').querySelector('article')&&!MODELS.some(left))$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc('Das heutige Gratis-Kontingent ist aufgebraucht. Ab '+resetAt()+' Uhr geht es wieder.')}</p></div>`;
+  }finally{busy=false;showQuota()}
+}
+function showF(f){store.set('fsub',f);$('f-check').hidden=f!=='check';$('f-stat').hidden=f!=='stat';document.querySelectorAll('#fSeg .segb').forEach(b=>b.classList.toggle('act',b.dataset.f===f))}
+$('fSeg').addEventListener('click',e=>{const b=e.target.closest('.segb');if(b)showF(b.dataset.f)});
+showF(store.get('fsub','check')==='stat'?'stat':'check');
+$('fcChips').innerHTML=EX.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');
+$('fcChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('fcQ').value=b.textContent;check(b.textContent)});
+$('fcForm').addEventListener('submit',e=>{e.preventDefault();$('fcQ').blur();check($('fcQ').value)});
+$('fcKey').value=store.get('fcKey','');$('fcLim').value=lim();
+$('fcSave').addEventListener('click',()=>{store.set('fcKey',$('fcKey').value.trim());store.set('fcLim',Math.max(1,+$('fcLim').value||20));$('fcSet').open=false;showQuota();
+  const last=store.get('fcLast',null);if(!store.get('fcKey',''))setup();else if(last)render(last);else $('fcOut').innerHTML=''});
+if(!store.get('fcKey',''))setup();else{const last=store.get('fcLast',null);if(last)render(last)}
+showQuota();
+}
 
 /* Tabs */
 const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','merkfeld.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
