@@ -30,13 +30,20 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
 a{color:var(--acc)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
-header{padding:calc(14px + env(safe-area-inset-top)) 0 12px;border-bottom:3px double var(--ink)}
-.mast{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
-h1{font-size:clamp(34px,8vw,52px)}
-.date{color:var(--mute);font-size:15px}
+header{position:fixed;top:0;left:0;right:0;z-index:12;height:calc(64px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center}
+header .wrap{width:100%}
+body{padding-top:calc(64px + env(safe-area-inset-top))}
+.mast{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.greet{font:700 24px/1.1 Spectral,Georgia,serif;margin:0}
+.dline{color:var(--mute);font-size:13px;margin-top:2px}
+.kw{flex:none;text-align:center;border:1.5px solid var(--acc);color:var(--acc);border-radius:10px;padding:4px 9px;line-height:1.1}
+.kw b{display:block;font:700 18px Spectral,Georgia,serif}
+.kw small{font-size:11px;font-weight:600}
+
+
 section.tab{padding:22px max(4vw,16px) calc(96px + env(safe-area-inset-bottom))}
 section.tab.wrap{max-width:760px}
-section.frame{padding:0;position:fixed;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom)) 0;z-index:3;background:var(--bg)}
+section.frame{padding:0;position:fixed;inset:calc(64px + env(safe-area-inset-top)) 0 calc(64px + env(safe-area-inset-bottom)) 0;z-index:3;background:var(--bg)}
 section.frame iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px env(safe-area-inset-bottom)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;border-radius:12px}
@@ -44,7 +51,6 @@ section.frame iframe{border:0;width:100%;height:100%;display:block;background:va
 .tabbar a.on{color:var(--acc)}
 .tabbar a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .foot{font-size:13px;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:10px}
-body.framed header{display:none}
 h2{font-size:30px;margin-bottom:4px}
 .sub{color:var(--mute);font-size:14px;margin:0 0 16px}
 .news{list-style:none;margin:0;padding:0}
@@ -140,13 +146,13 @@ html,body{overscroll-behavior-y:contain}
 .subbar .seg{margin:0 auto;max-width:520px;background:var(--card)}
 .gbody{flex:1;position:relative;min-height:0}
 .gbody>iframe,.gscroll{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:var(--bg)}
-.gscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 0 30px}
+.gscroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:22px 0 30px}
 .gbody>[hidden]{display:none}
 #laender{max-width:760px}
 </style>
 </head>
 <body>
-<header><div class="wrap mast"><h1>Mein Tag</h1><span class="date" id="today">Heute</span></div></header>
+<header><div class="wrap mast"><div><p class="greet" id="greet">Hallo Felix</p><div class="dline" id="today">Heute</div></div><div class="kw" aria-label="Kalenderwoche"><small>KW</small><b id="kw">–</b></div></div></header>
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-heute">
@@ -169,14 +175,12 @@ html,body{overscroll-behavior-y:contain}
 <iframe data-src="quiz.html" title="Wissensquiz" id="g-quiz" hidden></iframe>
 <iframe data-src="merkfeld.html" title="Merkfeld" id="g-merkfeld" hidden></iframe>
 <div class="gscroll" id="g-laender" hidden><div class="wrap" id="laender">
-<h2>Länder der Welt</h2>
 <p class="sub">Erst selbst eintippen. Liegst du daneben, bekommst du vier ähnliche Länder zur Auswahl. Danach gibt es einen Steckbrief.</p>
 <div class="panel" id="landBox"></div>
 </div></div>
 </div>
 </section>
 <section class="tab wrap" id="t-statistik" hidden>
-<h2>Statistik-Suche</h2>
 <p class="sub">Frag nach Thema, Land und Jahr, zum Beispiel „Geburtenrate China 2020“ oder „Arbeitslosigkeit Deutschland Spanien“.</p>
 <form class="search" id="sSearch" role="search" autocomplete="off"><input id="sQ" type="search" placeholder="Was willst du wissen?" enterkeyhint="search" aria-label="Statistik suchen"><button class="btn" type="submit">Suchen</button></form>
 <div class="chips" id="sChips"></div>
@@ -208,6 +212,8 @@ const now=new Date();
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
 $('today').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+{const hr=now.getHours();$('greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend')+', Felix';
+ const d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));const dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));$('kw').textContent=Math.ceil(((d-y0)/864e5+1)/7);}
 
 /* Nachrichten */
 let nd={items:[]};
@@ -258,7 +264,7 @@ async function searchNews(q){
   }catch(e){html=''}
   const more=`<div class="ext"><a class="extc" href="https://www.tagesschau.de/suche?searchText=${encodeURIComponent(q)}" target="_blank" rel="noopener">Auf tagesschau.de weitersuchen</a><a class="extc" href="https://news.google.com/search?q=${encodeURIComponent(q)}&hl=de&gl=DE&ceid=DE:de" target="_blank" rel="noopener">In Google News suchen</a></div>`;
   box.innerHTML=`<div class="hrow"><h2>Suche: ${esc(q)}</h2><button class="link" id="nClear" type="button">Zurück</button></div>
-  <p class="sub">${html?count+' Artikel bei tagesschau.de, die neuesten zuerst':'Die Live-Suche ist hier nicht erreichbar.'}</p>
+  <p class="sub">${html?'Die neuesten Treffer von tagesschau.de':'Die Live-Suche ist hier nicht erreichbar.'}</p>
   ${local.length?`<ul class="news">${local.map(it=>`<li><span class="cat">Morgenüberblick · ${esc(it.cat)}</span><h3>${esc(it.title)}</h3><p>${esc(it.text)}</p></li>`).join('')}</ul>`:''}
   <ul class="news live">${html}</ul>${more}`;
 }
@@ -538,6 +544,8 @@ lb.addEventListener('click',e=>{
 nextLand();
 
 /* Tabs */
+const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','merkfeld.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
+function trim(f){try{const css=TRIM[f.dataset.src];const d=f.contentDocument;if(css&&d&&!d.getElementById('shellTrim')){const s=d.createElement('style');s.id='shellTrim';s.textContent=css+'body{padding-top:0!important}';d.head.appendChild(s)}}catch(e){}}
 const TABS=['heute','spiele','statistik','mathe'];
 const GAMES=['quiz','merkfeld','laender'];
 let game=store.get('game','quiz');if(!GAMES.includes(game))game='quiz';
@@ -545,7 +553,7 @@ function showGame(g){
   if(!GAMES.includes(g))g='quiz';game=g;store.set('game',g);
   GAMES.forEach(k=>{$('g-'+k).hidden=k!==g});
   document.querySelectorAll('#gSeg .segb').forEach(b=>b.classList.toggle('act',b.dataset.g===g));
-  const f=$('g-'+g);if(f.tagName==='IFRAME'&&!f.src)f.src=f.dataset.src;
+  const f=$('g-'+g);if(f.tagName==='IFRAME'&&!f.src){f.addEventListener('load',()=>trim(f));f.src=f.dataset.src}
 }
 function show(t){
   if(GAMES.includes(t)){game=t;t='spiele'}
@@ -553,7 +561,7 @@ function show(t){
   TABS.forEach(k=>{$('t-'+k).hidden=k!==t});
   document.querySelectorAll('.tabbar a').forEach(a=>{a.classList.toggle('on',a.dataset.t===t);a.setAttribute('aria-current',a.dataset.t===t?'page':'false')});
   if(t==='spiele')showGame(game);
-  const f=$('t-'+t).querySelector(':scope>iframe');if(f&&!f.src)f.src=f.dataset.src;
+  const f=$('t-'+t).querySelector(':scope>iframe');if(f&&!f.src){f.addEventListener('load',()=>trim(f));f.src=f.dataset.src}
   document.body.classList.toggle('framed',$('t-'+t).classList.contains('frame'));
   store.set('tab',t);window.scrollTo(0,0);
 }
