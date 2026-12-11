@@ -180,10 +180,25 @@ html,body{overscroll-behavior-y:contain}
 .chip.act{background:var(--acc);color:light-dark(#fff,#0d0e18);border-color:var(--acc)}
 .lrow{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
 .lrow .btn{min-height:44px;padding:10px 16px}
+/* Ruhigeres Design (11.12.2026): weniger Rahmen, kleinere Titel, gedämpfte Akzente */
+.dline{color:var(--ink);font:600 17px/1.2 Inter,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
+.kw{border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:3px 8px}
+.kw b{font:600 16px Inter,system-ui,sans-serif;color:var(--ink)}
+.kw small{font-size:10px;letter-spacing:.06em}
+header,.tabbar{border-color:transparent;box-shadow:0 0 0 .5px var(--line)}
+h2{font-size:24px;letter-spacing:-.01em}
+.news li:first-child h3{font-size:21px}
+.news h3{font-size:18px}
+.news li{padding:16px 0}
+.cat{font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+.btn.ghost,.opt,.lform input,.search input,.extc,.chip,.srcs a,.verd,.fcset input,.stat{border-width:1px}
+.panel,.fc{border-radius:16px}
+.foot{border-top:0;margin-top:28px}
+.ver{font-size:12px;color:var(--mute);text-align:center;margin:18px 0 0;opacity:.8;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
-<header><div class="wrap mast"><div><p class="greet" id="greet">Hallo Felix</p><div class="dline" id="today">Heute</div></div><div class="kw" aria-label="Kalenderwoche"><small>KW</small><b id="kw">–</b></div></div></header>
+<header><div class="wrap mast"><div><div class="dline" id="today">Heute</div></div><div class="kw" aria-label="Kalenderwoche"><small>KW</small><b id="kw">–</b></div></div></header>
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-heute">
@@ -199,6 +214,7 @@ html,body{overscroll-behavior-y:contain}
 <ul class="news" id="news"></ul>
 </div>
 <p class="foot">Live-Meldungen und Suche über die öffentliche tagesschau-Schnittstelle. Der Morgenüberblick wird täglich von Claude per Websuche zusammengestellt. Spielstände bleiben nur auf diesem Gerät.</p>
+<p class="ver">Version <span id="ver">11.12.2026, 15:55 Uhr</span></p>
 </section>
 <section class="tab frame" id="t-spiele" hidden>
 <div class="subbar"><div class="seg" id="gSeg"><button class="segb" data-g="quiz">Quiz</button><button class="segb" data-g="merkfeld">Merkfeld</button><button class="segb" data-g="laender">Länder</button></div></div>
@@ -249,8 +265,9 @@ const store={get(k,d){try{const v=localStorage.getItem('mt_'+k);return v==null?d
 const now=new Date();
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+{const v=$('ver');if(v&&v.textContent.startsWith('__'))v.textContent='Vorschau (nicht gebaut)'}
 $('today').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-{const hr=now.getHours();$('greet').textContent=(hr<5?'Gute Nacht':hr<11?'Guten Morgen':hr<18?'Guten Tag':'Guten Abend')+', Felix';
+{
  const d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));const dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));$('kw').textContent=Math.ceil(((d-y0)/864e5+1)/7);}
 
 /* Nachrichten */
