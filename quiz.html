@@ -106,6 +106,7 @@ h2{font:700 clamp(21px,5.4vw,26px)/1.25 Archivo,sans-serif;margin:0 0 18px;text-
 </div></main>
 <script>
 {
+/* NACHSCHUB zuletzt: 2026-12-11 (die tägliche Aufgabe legt alle 3 Tage neue Fragen unten in Q an) */
 const Q=[
 ["Antike","Welcher Fluss machte mit seinen jährlichen Überschwemmungen die Landwirtschaft im alten Ägypten überhaupt erst möglich?","Der Nil","Der Euphrat","Der Jordan","Der Indus","Die Nilflut brachte jedes Jahr fruchtbaren Schlamm auf die Felder. Weil die Bewässerung gemeinsam organisiert werden musste, entstand früh eine starke Zentralverwaltung mit Schreibern, Vorratslagern und einem Pharao an der Spitze. Auch Kalender und Vermessungskunst entwickelten sich aus der Notwendigkeit, die Flut vorherzusagen und Felder neu aufzuteilen.","e"],
 ["Antike","In welcher Region entstanden um 3300 v. Chr. mit der Keilschrift eine der ersten Schriften der Menschheit und die ersten Stadtstaaten wie Uruk?","In Mesopotamien zwischen Euphrat und Tigris","Im Niltal in Ägypten","Auf der griechischen Insel Kreta","Im Industal im heutigen Pakistan","Die Sumerer erfanden die Keilschrift zunächst zur Buchhaltung über Getreide und Vieh. Schrift ermöglichte Verwaltung, Gesetze (später den Codex Hammurapi) und Literatur wie das Gilgamesch-Epos. Mesopotamien gilt deshalb als eine Wiege der Zivilisation; Städte, Bürokratie und Schrift entstanden hier in engem Zusammenhang.","m"],
@@ -273,6 +274,9 @@ if(store.v!==2){ /* Umzug vom alten Tagesformat */
 }
 store.days=store.days||{};store.cd=store.cd||{};store.recent=store.recent||[];store.lvl=store.lvl||"all";
 for(const k in store.cd)if(!(k in BY))delete store.cd[k];store.recent=store.recent.filter(id=>id in BY);
+/* ans = je beantwortete Fragen; neu nachgeladene (nie beantwortete) Fragen kommen bevorzugt */
+if(!store.ans)store.ans=[...new Set(store.recent.concat(Object.keys(store.cd)))];store.ans=store.ans.filter(id=>id in BY);
+const ANS=new Set(store.ans);
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
 const cdLeft=id=>{const u=store.cd[id];return u&&u>Date.now()?u:0};
 function prune(){const t=Date.now();for(const k in store.cd)if(store.cd[k]<=t)delete store.cd[k]}
@@ -283,7 +287,8 @@ function newRound(){
   const pool=poolOf(store.lvl), inPool=new Set(pool);
   const W=Math.max(0,Math.min(20*N,pool.length-3*N));
   const rec=store.recent.filter(id=>inPool.has(id)).slice(-W), recS=new Set(rec);
-  let ids=shuffle(pool.filter(id=>!cdLeft(id)&&!recS.has(id))).slice(0,N);
+  const free=shuffle(pool.filter(id=>!cdLeft(id)&&!recS.has(id)));
+  let ids=free.filter(id=>!ANS.has(id)).concat(free.filter(id=>ANS.has(id))).slice(0,N);
   if(ids.length<N){const more=store.recent.filter(id=>inPool.has(id)&&!cdLeft(id)&&!ids.includes(id));ids=ids.concat(more.slice(0,N-ids.length))}
   if(ids.length<N){const cdq=pool.filter(id=>cdLeft(id)&&!ids.includes(id)).sort((a,b)=>store.cd[a]-store.cd[b]);ids=ids.concat(cdq.slice(0,N-ids.length));note="Fast alle Fragen dieser Stufe sind gerade in Pause. Ein paar kommen deshalb früher wieder."}
   store.cur={ids,a:[],t:Date.now(),lvl:store.lvl,opts:ids.map(id=>shuffle(Q[BY[id]].slice(2,6)))};save();
@@ -341,6 +346,7 @@ $("app").addEventListener("click",e=>{
     picked=+b.dataset.k;const id=c.ids[k],q=Q[BY[id]],ch=c.opts[k][picked],ok=ch===q[2];
     c.a.push({c:ch,ok});c.t=Date.now();
     store.recent=store.recent.filter(x=>x!==id).concat(id).slice(-200);
+    if(!ANS.has(id)){ANS.add(id);store.ans.push(id)}
     if(ok)store.cd[id]=Date.now()+Math.round(coolDays(q[7])*DAY);else delete store.cd[id];
     const t=today(),d=store.days[t]||(store.days[t]={r:0,n:0,ok:0});d.n++;if(ok)d.ok++;
     if(c.a.length>=c.ids.length)d.r++;
