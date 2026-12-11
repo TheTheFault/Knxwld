@@ -243,11 +243,11 @@ h2{font-size:24px;letter-spacing:-.01em}
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-start" hidden>
-<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">11.12. 17:49</b></div></div>
+<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">11.12. 18:45</b></div></div>
 <div class="streak"><div class="n" id="sN">0</div><div class="t"><b id="sNt">Tage in Folge</b><span id="sNs">alles abgehakt</span><div class="week" id="sWeek"></div></div></div>
 <ul class="todo" id="sTodo"></ul>
 <div id="sMsg"></div>
-<p class="ver">Version <span id="ver">11.12.2026, 17:49 Uhr</span></p>
+<p class="ver">Version <span id="ver">11.12.2026, 18:45 Uhr</span></p>
 </section>
 <section class="tab wrap" id="t-heute">
 <form class="search" id="nSearch" role="search" autocomplete="off"><input id="nQ" type="search" placeholder="Nachrichten durchsuchen, z. B. Rente" enterkeyhint="search" aria-label="Nachrichten durchsuchen"><button class="btn" type="submit">Suchen</button></form>
@@ -714,7 +714,7 @@ window.addEventListener('pagehide',()=>renderStart(true));
 </script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-(function(){const MY='11.12. 17:49';let hid=0;
+(function(){const MY='11.12. 18:45';let hid=0;
  async function check(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==MY){if(location.hash==='#start'||!location.hash)location.reload();else if(!document.getElementById('updBar')){const b=document.createElement('button');b.id='updBar';b.textContent='Neue Version – tippen zum Laden';b.onclick=()=>location.reload();document.body.appendChild(b)}}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>60000)check()});
