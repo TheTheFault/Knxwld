@@ -183,7 +183,7 @@ html,body{overscroll-behavior-y:contain}
 /* Ruhigeres Design (11.12.2026): weniger Rahmen, kleinere Titel, gedämpfte Akzente */
 .dline{color:var(--ink);font:600 17px/1.2 Inter,system-ui,sans-serif;margin:0;letter-spacing:-.01em}
 .kw{border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:3px 8px}
-.kw b{font:600 16px Inter,system-ui,sans-serif;color:var(--ink)}
+.kw b{font:600 13px/1.25 Inter,system-ui,sans-serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}
 .kw small{font-size:10px;letter-spacing:.06em}
 header,.tabbar{border-color:transparent;box-shadow:0 0 0 .5px var(--line)}
 h2{font-size:24px;letter-spacing:-.01em}
@@ -220,7 +220,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 </style>
 </head>
 <body>
-<header><div class="wrap mast"><div><div class="dline" id="today">Heute</div></div><div class="kw" aria-label="Kalenderwoche"><small>KW</small><b id="kw">–</b></div></div></header>
+<header><div class="wrap mast"><div><div class="dline" id="today">Heute</div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">11.12. 16:55</b></div></div></header>
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-heute">
@@ -236,7 +236,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 <ul class="news" id="news"></ul>
 </div>
 <p class="foot">Live-Meldungen und Suche über die öffentliche tagesschau-Schnittstelle. Der Morgenüberblick wird täglich von Claude per Websuche zusammengestellt. Spielstände bleiben nur auf diesem Gerät.</p>
-<p class="ver">Version <span id="ver">11.12.2026, 15:59 Uhr</span></p>
+<p class="ver">Version <span id="ver">11.12.2026, 16:55 Uhr</span></p>
 </section>
 <section class="tab frame" id="t-spiele" hidden>
 <div class="subbar"><div class="seg" id="gSeg"><button class="segb" data-g="quiz">Quiz</button><button class="segb" data-g="merkfeld">Merkfeld</button><button class="segb" data-g="laender">Länder</button></div></div>
@@ -271,10 +271,10 @@ const store={get(k,d){try{const v=localStorage.getItem('mt_'+k);return v==null?d
 const now=new Date();
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-{const v=$('ver');if(v&&v.textContent.startsWith('__'))v.textContent='Vorschau (nicht gebaut)'}
+{const v=$('ver');if(v&&v.textContent.startsWith('__'))v.textContent='Vorschau (nicht gebaut)';const t=$('verTop');if(t&&t.textContent.startsWith('__'))t.textContent='Vorschau'}
 $('today').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
 {
- const d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));const dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));$('kw').textContent=Math.ceil(((d-y0)/864e5+1)/7);}
+ const d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));const dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));}
 
 /* Nachrichten */
 let nd={items:[]};
