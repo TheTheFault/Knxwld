@@ -2299,7 +2299,7 @@ W: Für die Fields-Medaille war er mit über 40 zu alt; er bekam 1998 eine Sonde
 const KEY='knwlg-mathe-v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const S=Object.assign({c:{},r:{},net:{},kp:{},mods:null,typ:'alle',v:'raetsel'},load());
-if(S.v==='stand')S.v='abfrage';if(!S.kp||typeof S.kp!=='object')S.kp={};
+if(S.v==='stand')S.v='abfrage';if(!S.kp||typeof S.kp!=='object')S.kp={};if(!S.rx||typeof S.rx!=='object')S.rx={};
 if(!S.net||typeof S.net!=='object')S.net={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id), V=$('view');
@@ -2361,17 +2361,24 @@ seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.
 const rerender=()=>{VIEWS[S.v]();tex(V)};
 
 /* ---------- Rätsel ---------- */
-let rDay=TODAY;
+let rDay=TODAY, rExtra=null;
+/* Zusatzrätsel: nach dem Rätsel des Tages direkt das nächste noch nicht bearbeitete (Stand in S.rx, zählt nicht für die Serie) */
+function nextPuz(){const used=new Set([...Object.keys(S.rx).filter(id=>S.rx[id].s)]);
+  for(let d=START;d<=TODAY;d++)if(S.r[d]&&S.r[d].s)used.add(puzFor(d).id);
+  used.add(puzFor(TODAY).id);
+  const n=PUZ.length,i0=PUZ.indexOf(puzFor(TODAY));
+  for(let k=1;k<=n;k++){const q=PUZ[(i0+k)%n];if(!used.has(q.id))return q.id}return null}
 const RL={self:'Selbst gelöst',tipp:'Mit Tipp gelöst',nein:'Lösung angesehen'};
 function streak(){let s=0,d=TODAY;if(!(S.r[d]&&S.r[d].s))d--;while(S.r[d]&&(S.r[d].s==='self'||S.r[d].s==='tipp')){s++;d--}return s}
 function Raetsel(){
-  const p=puzFor(rDay), st=S.r[rDay]||{}, isT=rDay===TODAY;
-  const solved=Object.values(S.r).filter(x=>x.s==='self'||x.s==='tipp').length;
+  const p=rExtra?PUZ.find(q=>q.id===rExtra):puzFor(rDay), st=(rExtra?S.rx[rExtra]:S.r[rDay])||{}, isT=rDay===TODAY&&!rExtra;
+  const solved=[...Object.values(S.r),...Object.values(S.rx)].filter(x=>x.s==='self'||x.s==='tipp').length;
+  const nx=st.s?nextPuz():null;
   const past=[];for(let d=TODAY-1;d>=START&&past.length<30;d--)past.push(d);
   const meth=p.meth.filter(id=>BY[id]);
   V.innerHTML=`
   <article class="paper flip">
-    <div class="kick"><span class="tag">${isT?'Rätsel des Tages':'Rätsel vom '+esc(fmt(rDay))}</span>${st.s?`<span>${esc(RL[st.s])}</span>`:''}</div>
+    <div class="kick"><span class="tag">${rExtra?'Zusatzrätsel':isT?'Rätsel des Tages':'Rätsel vom '+esc(fmt(rDay))}</span>${st.s?`<span>${esc(RL[st.s])}</span>`:''}</div>
     <h2>${esc(p.t)}</h2>
     <div class="txt">${md(p.q)}</div>
     ${st.h?`<div class="fold"><h3>Tipp</h3><div class="txt">${md(p.h)}</div></div>`:''}
@@ -2384,6 +2391,7 @@ function Raetsel(){
     ${st.a?`<p class="lbl">Wie lief es?</p><div class="row" style="margin-top:0">
       <button class="btn g" data-s="self">Selbst gelöst</button><button class="btn m" data-s="tipp">Mit Tipp</button><button class="btn b" data-s="nein">Nicht gelöst</button></div>`:''}
     ${!st.a?'<p class="note">Erst knobeln, dann aufdecken. Papier und Stift helfen.</p>':''}
+    ${st.s?(nx?'<div class="row"><button class="btn pri" data-a="next">Nächstes Rätsel</button></div>':'<p class="note">Du hast alle Rätsel im Vorrat bearbeitet.</p>'):''}
   </article>
   ${isT?'':'<button class="mini" data-a="heute">← Zurück zum Rätsel von heute</button>'}
   <div class="stats"><span><b>${streak()}</b>Tage Serie</span><span><b>${solved}</b>gelöst</span><span><b>${PUZ.length}</b>Rätsel im Vorrat</span></div>
@@ -2392,14 +2400,16 @@ function Raetsel(){
   </section>`;
 }
 function onRaetsel(b){
-  const st=S.r[rDay]=S.r[rDay]||{};
+  if(b.dataset.a==='next'){rExtra=nextPuz();window.scrollTo(0,0);return true}
+  const R=rExtra?S.rx:S.r, k=rExtra||rDay;
+  const st=R[k]=R[k]||{};
   if(b.dataset.a==='h')st.h=1;
   else if(b.dataset.a==='a')st.a=1;
-  else if(b.dataset.a==='heute')rDay=TODAY;
+  else if(b.dataset.a==='heute'){rDay=TODAY;rExtra=null}
   else if(b.dataset.s){st.s=b.dataset.s;if(b.dataset.s==='tipp')st.h=1}
-  else if(b.dataset.d){rDay=+b.dataset.d;window.scrollTo(0,0)}
+  else if(b.dataset.d){rDay=+b.dataset.d;rExtra=null;window.scrollTo(0,0)}
   else return false;
-  if(!Object.keys(st).length)delete S.r[rDay];
+  if(!Object.keys(st).length)delete R[k];
   return true;
 }
 
