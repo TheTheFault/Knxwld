@@ -32,7 +32,7 @@ a{color:var(--acc)}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
 header{position:fixed;top:0;left:0;right:0;z-index:12;height:calc(64px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top);background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);display:flex;align-items:center}
 header .wrap{width:100%}
-body{padding-top:calc(64px + env(safe-area-inset-top))}
+body{padding-top:calc(10px + env(safe-area-inset-top))}
 .mast{display:flex;justify-content:space-between;align-items:center;gap:12px}
 .greet{font:700 24px/1.1 Spectral,Georgia,serif;margin:0}
 .dline{color:var(--mute);font-size:13px;margin-top:2px}
@@ -43,9 +43,9 @@ body{padding-top:calc(64px + env(safe-area-inset-top))}
 
 section.tab{padding:22px max(4vw,16px) calc(96px + env(safe-area-inset-bottom))}
 section.tab.wrap{max-width:760px}
-section.frame{padding:0;position:fixed;inset:calc(64px + env(safe-area-inset-top)) 0 calc(64px + env(safe-area-inset-bottom)) 0;z-index:3;background:var(--bg)}
+section.frame{padding:0;position:fixed;inset:env(safe-area-inset-top) 0 calc(64px + env(safe-area-inset-bottom)) 0;z-index:3;background:var(--bg)}
 section.frame iframe{border:0;width:100%;height:100%;display:block;background:var(--bg)}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:light-dark(rgba(255,255,255,.94),rgba(13,14,24,.94));-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px env(safe-area-inset-bottom)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:56px;text-decoration:none;color:var(--mute);font-size:12px;font-weight:600;border-radius:12px}
 .tabbar svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a.on{color:var(--acc)}
@@ -195,6 +195,26 @@ h2{font-size:24px;letter-spacing:-.01em}
 .panel,.fc{border-radius:16px}
 .foot{border-top:0;margin-top:28px}
 .ver{font-size:12px;color:var(--mute);text-align:center;margin:18px 0 0;opacity:.8;font-variant-numeric:tabular-nums}
+/* Startseite: Tagesübersicht (seit 11.12.2026) */
+#t-start{max-width:560px}
+.shead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:18px 0 6px}
+.shead h1{font-size:34px;letter-spacing:-.02em}.shead .dl{color:var(--mute);font-size:15px;margin-top:4px}
+.kw{flex:none;text-align:center;border:1px solid var(--line);color:var(--mute);border-radius:8px;padding:3px 8px;line-height:1.15}
+.kw b{display:block;font:600 13px/1.25 Inter,system-ui,sans-serif;color:var(--ink);white-space:nowrap;font-variant-numeric:tabular-nums}.kw small{font-size:10px;letter-spacing:.06em}
+.streak{display:flex;align-items:center;gap:16px;margin:16px 0 22px}
+.streak .n{font:700 46px/1 Spectral,Georgia,serif;color:var(--acc);font-variant-numeric:tabular-nums}
+.streak .t{font-size:14px;color:var(--mute);line-height:1.35}.streak .t b{color:var(--ink);display:block;font-size:16px}
+.week{display:flex;gap:6px;margin-top:8px}.week i{width:22px;height:22px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:600 10px Inter,sans-serif;font-style:normal;color:var(--mute)}
+.week i.full{background:var(--acc);color:light-dark(#fff,#0d0e18)}.week i.part{box-shadow:inset 0 0 0 2px var(--acc)}.week i.now{outline:1.5px solid var(--ink);outline-offset:1.5px}
+.todo{list-style:none;margin:0;padding:0}
+.todo a{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:56px}
+.todo .ck{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center}
+.todo .ck svg{width:15px;height:15px;fill:none;stroke:light-dark(#fff,#0d0e18);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.todo .done .ck{background:var(--good);border-color:var(--good)}.todo .done .ck svg{opacity:1}
+.todo .tx{flex:1}.todo b{display:block;font-weight:600}.todo small{color:var(--mute);font-size:13px}
+.todo .done b{color:var(--mute)}.todo .go{color:var(--mute);font-size:20px}
+.allgood{margin:18px 0 0;padding:14px 16px;border-radius:14px;background:var(--card);font-size:15px}
+#updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer}
 /* Tagesartikel (seit 11.12.2026, ersetzt Fakten) */
 #aCnt:not(:empty){margin-left:6px;font-weight:400;opacity:.65}
 .art{max-width:680px;margin:6px auto 0}
@@ -220,9 +240,15 @@ h2{font-size:24px;letter-spacing:-.01em}
 </style>
 </head>
 <body>
-<header><div class="wrap mast"><div><div class="dline" id="today">Heute</div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">11.12. 16:55</b></div></div></header>
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
+<section class="tab wrap" id="t-start" hidden>
+<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">11.12. 17:49</b></div></div>
+<div class="streak"><div class="n" id="sN">0</div><div class="t"><b id="sNt">Tage in Folge</b><span id="sNs">alles abgehakt</span><div class="week" id="sWeek"></div></div></div>
+<ul class="todo" id="sTodo"></ul>
+<div id="sMsg"></div>
+<p class="ver">Version <span id="ver">11.12.2026, 17:49 Uhr</span></p>
+</section>
 <section class="tab wrap" id="t-heute">
 <form class="search" id="nSearch" role="search" autocomplete="off"><input id="nQ" type="search" placeholder="Nachrichten durchsuchen, z. B. Rente" enterkeyhint="search" aria-label="Nachrichten durchsuchen"><button class="btn" type="submit">Suchen</button></form>
 <div id="nResults"></div>
@@ -236,7 +262,6 @@ h2{font-size:24px;letter-spacing:-.01em}
 <ul class="news" id="news"></ul>
 </div>
 <p class="foot">Live-Meldungen und Suche über die öffentliche tagesschau-Schnittstelle. Der Morgenüberblick wird täglich von Claude per Websuche zusammengestellt. Spielstände bleiben nur auf diesem Gerät.</p>
-<p class="ver">Version <span id="ver">11.12.2026, 16:55 Uhr</span></p>
 </section>
 <section class="tab frame" id="t-spiele" hidden>
 <div class="subbar"><div class="seg" id="gSeg"><button class="segb" data-g="quiz">Quiz</button><button class="segb" data-g="merkfeld">Merkfeld</button><button class="segb" data-g="laender">Länder</button></div></div>
@@ -255,7 +280,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 </section>
 <section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
 </main>
-<nav class="tabbar" aria-label="Bereiche"><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#artikel" data-t="artikel"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z M12 6.5v14"/></svg><span>Artikel</span></a></nav>
+<nav class="tabbar" aria-label="Bereiche"><a href="#start" data-t="start"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.2 12.3l2.6 2.6 5-5.4"/></svg><span>Start</span></a><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#artikel" data-t="artikel"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z M12 6.5v14"/></svg><span>Artikel</span></a></nav>
 
 <script id="articleData" type="application/json">
 {"articles": [{"date": "2026-12-11", "type": "Ereignis", "title": "Wie die Hieroglyphen entziffert wurden", "lead": "Fast anderthalb Jahrtausende lang konnte niemand die Schrift der alten Ägypter lesen. Ein zufälliger Fund im Nildelta und ein besessener junger Franzose änderten das im Herbst 1822 innerhalb weniger Wochen.", "facts": [["Zeitraum", "1799 bis 1824"], ["Schlüsselfund", "Stein von Rosette (196 v. Chr.)"], ["Entzifferer", "Jean-François Champollion"], ["Wegbereiter", "Thomas Young"], ["Durchbruch", "14. September 1822"]], "sections": [{"h": "Eine vergessene Schrift", "p": ["Die letzte bekannte Hieroglypheninschrift stammt aus dem Jahr 394 n. Chr. auf der Nilinsel Philae. Danach geriet das Wissen um die Schrift vollständig in Vergessenheit. Gelehrte der Antike und der Renaissance hielten die Zeichen für reine Symbolbilder voller geheimer Weisheit, nicht für eine Schrift, die Laute wiedergibt. Diese Annahme blockierte jede Entzifferung über Jahrhunderte."]}, {"h": "Der Fund von Rosette", "p": ["Im Juli 1799, während Napoleons Feldzug in Ägypten, stießen französische Soldaten bei Bauarbeiten an einem Fort nahe der Stadt Rosette (arabisch Raschid) auf eine dunkle Steinplatte mit drei Textblöcken. Die Gelehrten der Expedition erkannten sofort ihren Wert.", "Der Stein trägt ein Priesterdekret aus dem Jahr 196 v. Chr. zu Ehren des Königs Ptolemaios V. Es ist dreimal geschrieben: in Hieroglyphen, in Demotisch, der Alltagsschrift der Zeit, und in Altgriechisch. Griechisch konnte man lesen. Damit gab es zum ersten Mal einen Text, dessen Inhalt man kannte, in einer Schrift, die man nicht lesen konnte.", "Nach der französischen Niederlage fiel der Stein 1801 im Vertrag von Alexandria an die Briten. Seit 1802 steht er im British Museum in London. Abschriften verbreiteten sich aber schnell unter Gelehrten in ganz Europa."]}, {"h": "Erste Schritte: Thomas Young", "p": ["Der englische Arzt und Physiker Thomas Young arbeitete ab 1814 an dem Stein. Er erkannte, dass die ovalen Umrahmungen, die sogenannten Kartuschen, Königsnamen enthalten, und konnte im Namen Ptolemaios einige Zeichen richtig als Laute deuten. Young glaubte aber, dass nur fremde Namen lautlich geschrieben seien und der Rest der Schrift symbolisch bleibe. Dieser Irrtum hielt ihn vom vollen Durchbruch ab."]}, {"h": "Champollion", "p": ["Jean-François Champollion, 1790 in Figeac geboren, war ein Sprachtalent mit einer Leidenschaft für Ägypten. Schon als Jugendlicher lernte er Koptisch, die späte Form der ägyptischen Sprache, die in der koptischen Kirche bis heute als Liturgiesprache überlebt hat. Dieses Wissen sollte entscheidend werden.", "Champollion verglich die Kartuschen von Ptolemaios und Kleopatra und fand so weitere Lautzeichen. Im September 1822 erhielt er Abschriften von Inschriften aus Abu Simbel. Darin las er mit seinen Lautwerten den Namen Ramses und kurz darauf Thutmosis, also rein ägyptische Königsnamen aus einer Zeit lange vor den Griechen. Damit war bewiesen, dass die Hieroglyphen schon immer auch Laute wiedergaben.", "Der Überlieferung nach stürmte er am 14. September 1822 ins Büro seines Bruders, rief „Ich hab's!“ und fiel in Ohnmacht. Am 27. September stellte er seine Ergebnisse in einem Brief an den Sekretär der Pariser Akademie, Bon-Joseph Dacier, vor. Dieses Datum gilt als Geburtsstunde der Ägyptologie."]}, {"h": "Wie die Schrift funktioniert", "p": ["Champollions eigentliche Leistung war die Einsicht, dass die Hieroglyphen ein Mischsystem sind. Manche Zeichen stehen für einen, zwei oder drei Konsonanten, andere für ganze Wörter, und stumme Deutezeichen zeigen am Wortende, zu welcher Bedeutungsgruppe ein Wort gehört, etwa Mensch, Gebäude oder Bewegung. Vokale werden nicht geschrieben, weshalb wir die genaue Aussprache vieler Wörter bis heute nicht kennen.", "1824 legte er mit dem „Précis du système hiéroglyphique“ eine systematische Darstellung vor. Er reiste 1828 bis 1830 selbst nach Ägypten, um seine Thesen an den Tempeln zu prüfen, und erhielt danach den ersten Lehrstuhl für Ägyptologie am Collège de France. Er starb 1832 mit nur 41 Jahren."]}, {"h": "Was davon bleibt", "p": ["Mit der Entzifferung öffnete sich die Geschichte von drei Jahrtausenden ägyptischer Kultur aus erster Hand: Königslisten, Verträge, Gebete, Briefe und Literatur. Der Stein von Rosette wurde so berühmt, dass sein Name heute sprichwörtlich für jeden Schlüssel zum Verständnis von etwas Unbekanntem steht."]}], "links": [["Stein von Rosette", "https://de.wikipedia.org/wiki/Stein_von_Rosette"], ["Jean-François Champollion", "https://de.wikipedia.org/wiki/Jean-Fran%C3%A7ois_Champollion"], ["Ägyptische Hieroglyphen", "https://de.wikipedia.org/wiki/%C3%84gyptische_Hieroglyphen"]]}]}
@@ -271,8 +296,8 @@ const store={get(k,d){try{const v=localStorage.getItem('mt_'+k);return v==null?d
 const now=new Date();
 const pad=n=>String(n).padStart(2,'0');
 const dayKey=`${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
-{const v=$('ver');if(v&&v.textContent.startsWith('__'))v.textContent='Vorschau (nicht gebaut)';const t=$('verTop');if(t&&t.textContent.startsWith('__'))t.textContent='Vorschau'}
-$('today').textContent=now.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+{const t=$('verTop');if(t&&t.textContent.startsWith('__'))t.textContent='Vorschau'}
+$('sDay').textContent=now.toLocaleDateString('de-DE',{weekday:'long'});$('sDate').textContent=now.toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
 {
  const d=new Date(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate()));const dn=d.getUTCDay()||7;d.setUTCDate(d.getUTCDate()+4-dn);const y0=new Date(Date.UTC(d.getUTCFullYear(),0,1));}
 
@@ -520,6 +545,7 @@ function panZoom(svg){
 }
 function finish(ok,typed){
   const k=L.cur.k;L.cur.phase='done';L.total++;
+  {const ld=store.get('landDays',{});ld[dayKey]=(ld[dayKey]||0)+1;store.set('landDays',ld)}
   if(ok&&typed){L.right++;L.run++;if(L.run>L.best){L.best=L.run;store.set('landBest',L.best)}}
   else{if(ok)L.helped++;L.run=0}
   $('lStats').innerHTML=statsHTML();
@@ -584,6 +610,8 @@ function article(a,back){
 ${(a.sections||[]).map((s,i)=>`<h3 id="as${i}">${esc(s.h)}</h3>${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}
 ${(a.links||[]).length?`<div class="more">Weiterlesen${a.links.map(([t,u])=>/^https:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:'').join('')}</div>`:''}
 </article>`;
+  if(a.date===dayKey){const end=document.createElement('div');end.style.height='1px';$('aOut').querySelector('.art').appendChild(end);
+    if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){markDone('artikel');io.disconnect()}});io.observe(end)}else markDone('artikel')}
   if(back)$('aBack').onclick=()=>{showA(view);window.scrollTo(0,0)};
   $('aSave').onclick=e=>{toggle(a);const on=isSaved(a);e.target.classList.toggle('on',on);e.target.textContent=on?'Gemerkt ✓':'Merken'};
 }
@@ -607,10 +635,53 @@ $('aOut').addEventListener('click',e=>{const a=e.target.closest('[data-sec]');if
 showA(view==='merk'||view==='archiv'?view:'heute');
 }
 
+/* Startseite: Haken pro Bereich aus den Spielständen der Seiten, Serie = Tage mit allen Haken (Log mt_doneLog) */
+function markDone(k){const m=store.get('manDone',{});(m[dayKey]=m[dayKey]||{})[k]=1;Object.keys(m).sort().slice(0,-40).forEach(x=>delete m[x]);store.set('manDone',m)}
+const LS=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return {}}};
+const dkey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const LAND_GOAL=5;
+const AREAS=[
+ {k:'news',t:'Nachrichten',s:'Aktuelles und Morgenüberblick',h:'heute'},
+ {k:'artikel',t:'Artikel des Tages',s:'bis zum Ende gelesen',h:'artikel'},
+ {k:'quiz',t:'Geschichtsquiz',s:'eine Runde mit 7 Fragen',h:'quiz'},
+ {k:'merkfeld',t:'Merkfeld',s:'ein Durchgang',h:'merkfeld'},
+ {k:'laender',t:'Länderquiz',s:LAND_GOAL+' Länder',h:'laender'},
+ {k:'abfrage',t:'Mathe-Abfrage',s:'Karten wiederholt',h:'mathe'},
+ {k:'raetsel',t:'Rätsel des Tages',s:'Mathe-Rätsel bearbeitet',h:'mathe'}];
+function doneToday(){
+  const d={},man=(store.get('manDone',{})[dayKey])||{};
+  d.news=!!man.news;d.artikel=!!man.artikel;
+  const q=(LS('knwlg-quiz-v1').days||{})[dayKey];d.quiz=!!(q&&q.r>0);d.quizN=q?q.n||0:0;
+  d.merkfeld=(LS('merkfeld.v1').runs||[]).some(r=>dkey(new Date(r.at))===dayKey);
+  d.landN=store.get('landDays',{})[dayKey]||0;d.laender=d.landN>=LAND_GOAL;
+  const M=LS('knwlg-mathe-v1'),T=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),GAP=[0,1,3,7,16,35];
+  d.abfN=Object.values(M.c||{}).filter(x=>Array.isArray(x)&&x[1]>T&&x[1]===T+GAP[x[0]]).length;
+  const snap=store.get('mSnap',{});const sig=JSON.stringify(M.c||{}).length+':'+Object.keys(M.c||{}).length;
+  if(snap.d!==dayKey){store.set('mSnap',{d:dayKey,sig,ch:0})}else if(snap.sig!==sig&&!snap.ch){snap.ch=1;store.set('mSnap',snap)}
+  d.abfrage=d.abfN>0||!!(store.get('mSnap',{}).ch);
+  const r=(M.r||{})[T];d.raetsel=!!(r&&r.s);
+  return d;
+}
+function renderStart(quiet){
+  const d=doneToday(),n=AREAS.filter(a=>d[a.k]).length;
+  const log=store.get('doneLog',{});log[dayKey]=n+'/'+AREAS.length;Object.keys(log).sort().slice(0,-400).forEach(x=>delete log[x]);store.set('doneLog',log);
+  if(quiet)return;
+  const full=k=>{const v=log[k];if(!v)return 0;const [a,b]=v.split('/').map(Number);return a>=b?2:a>0?1:0};
+  let s=0;const c=new Date(now);if(full(dayKey)<2)c.setDate(c.getDate()-1);while(full(dkey(c))===2){s++;c.setDate(c.getDate()-1)}
+  $('sN').textContent=s;$('sNt').textContent=s===1?'Tag in Folge':'Tage in Folge';
+  $('sNs').textContent=n===AREAS.length?'heute alles geschafft':`heute ${n} von ${AREAS.length} abgehakt`;
+  const w=[];for(let i=6;i>=0;i--){const x=new Date(now);x.setDate(x.getDate()-i);const f=full(dkey(x));w.push(`<i class="${f===2?'full':f===1?'part':''}${i===0?' now':''}" title="${x.toLocaleDateString('de-DE')}">${x.toLocaleDateString('de-DE',{weekday:'narrow'})}</i>`)}
+  $('sWeek').innerHTML=w.join('');
+  const sub=a=>a.k==='laender'&&!d.laender&&d.landN?`${d.landN} von ${LAND_GOAL} Ländern`:a.k==='quiz'&&!d.quiz&&d.quizN?`${d.quizN} von 7 Fragen`:a.k==='abfrage'&&d.abfN?`${d.abfN} Karten gewusst`:a.s;
+  $('sTodo').innerHTML=AREAS.map(a=>`<li><a href="#${a.h}" data-go="${a.h}" class="${d[a.k]?'done':''}"><span class="ck"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="tx"><b>${a.t}</b><small>${esc(sub(a))}</small></span><span class="go">›</span></a></li>`).join('');
+  $('sMsg').innerHTML=n===AREAS.length?'<p class="allgood">Alles erledigt für heute. Bis morgen!</p>':'';
+}
+$('sTodo').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const g=a.dataset.go,t=GAMES.includes(g)?'spiele':g;if(t==='spiele')game=g;try{history.replaceState(null,'','#'+t)}catch(_){}show(t)});
+
 /* Tabs */
 const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','merkfeld.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
 function trim(f){try{const css=TRIM[f.dataset.src];const d=f.contentDocument;if(css&&d&&!d.getElementById('shellTrim')){const s=d.createElement('style');s.id='shellTrim';s.textContent=css+'body{padding-top:0!important}';d.head.appendChild(s)}}catch(e){}}
-const TABS=['spiele','mathe','heute','artikel'];
+const TABS=['start','spiele','mathe','heute','artikel'];
 const GAMES=['quiz','merkfeld','laender'];
 let game=store.get('game','quiz');if(!GAMES.includes(game))game='quiz';
 function showGame(g){
@@ -623,19 +694,32 @@ function showGame(g){
 function show(t){
   if(t==='statistik'||t==='fakten')t='artikel';
   if(GAMES.includes(t)){game=t;t='spiele'}
-  if(!TABS.includes(t))t='heute';
+  if(!TABS.includes(t))t='start';
   TABS.forEach(k=>{$('t-'+k).hidden=k!==t});
   document.querySelectorAll('.tabbar a').forEach(a=>{a.classList.toggle('on',a.dataset.t===t);a.setAttribute('aria-current',a.dataset.t===t?'page':'false')});
   if(t==='spiele')showGame(game);
   const f=$('t-'+t).querySelector(':scope>iframe');if(f&&!f.src){f.addEventListener('load',()=>trim(f));f.src=f.dataset.src}
   document.body.classList.toggle('framed',$('t-'+t).classList.contains('frame'));
   store.set('tab',t);window.scrollTo(0,0);
+  if(t==='heute')markDone('news');
+  renderStart();
 }
 $('gSeg').addEventListener('click',e=>{const b=e.target.closest('.segb');if(b)showGame(b.dataset.g)});
 document.querySelector('.tabbar').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();try{history.replaceState(null,'','#'+a.dataset.t)}catch(_){}show(a.dataset.t)});
 window.addEventListener('hashchange',()=>show(location.hash.slice(1)));
-try{history.replaceState(null,'','#spiele')}catch(_){}show('spiele');
+try{history.replaceState(null,'','#start')}catch(_){}show('start');
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderStart();else renderStart(true)});
+window.addEventListener('pagehide',()=>renderStart(true));
 }
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(function(){const MY='11.12. 17:49';let hid=0;
+ async function check(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
+  if(v&&v!==MY){if(location.hash==='#start'||!location.hash)location.reload();else if(!document.getElementById('updBar')){const b=document.createElement('button');b.id='updBar';b.textContent='Neue Version – tippen zum Laden';b.onclick=()=>location.reload();document.body.appendChild(b)}}}catch(e){}}
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>60000)check()});
+ addEventListener('online',check);setTimeout(check,4000);
+})();
 </script>
 </body>
 </html>

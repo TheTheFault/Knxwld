@@ -2,7 +2,7 @@
   "name": "Mein Tag kompakt",
   "short_name": "Mein Tag",
   "lang": "de",
-  "start_url": "./#heute",
+  "start_url": "./#start",
   "scope": "./",
   "display": "standalone",
   "background_color": "#ffffff",
