@@ -1,6 +1,6 @@
 /* Offline-Modus für „Mein Tag kompakt“: immer zuerst das Netz (damit neue Versionen sofort da sind),
-   ohne Netz die zuletzt geladene Fassung aus dem Speicher. Build: 20261211164901 */
-const CACHE='mt-20261211164901';
+   ohne Netz die zuletzt geladene Fassung aus dem Speicher. Build: 20261211174552 */
+const CACHE='mt-20261211174552';
 const CORE=['./','index.html','quiz.html','merkfeld.html','mathe.html','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(u=>new Request(u,{cache:'reload'})))).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==CACHE&&k.startsWith('mt-'))await caches.delete(k);await self.clients.claim()})())});
