@@ -123,6 +123,10 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .kph{font-size:17px;margin:18px 0 6px;color:var(--acc);letter-spacing:.01em}
 a.btn.lnk{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 details.lst{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}details.lst summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:44px;display:flex;align-items:center}
+.exo.sel{border-color:var(--acc);background:light-dark(#eef0ff,#1b1f3d)}
+.pxbar{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:0 0 8px;color:var(--mute);font-size:14px;font-weight:600}
+.pxbar b{font:700 22px Spectral,Georgia,serif;color:var(--ink);font-variant-numeric:tabular-nums}.pxbar b.low{color:var(--bad)}
+.pxpc{font:700 44px/1 Spectral,Georgia,serif;margin:6px 0 4px}
 </style>
 </head>
 <body>
@@ -2439,6 +2443,8 @@ function order(P){
 }
 const startQ=(ids,n,label)=>{Q={ids:ids.slice(0,n),i:0,open:false,res:[0,0,0],n,label,src:ids,again:new Set(),rated:new Set(),ex:null};Q.ty=Q.ids.map(id=>pickType(BY[id]));window.scrollTo(0,0)};
 function Abfrage(){
+  if(S.px)return Pruefung();
+  if(XS==='setup')return PxSetup();
   if(Q&&Q.i<Q.ids.length)return Karte();
   if(Q&&Q.ids.length)return Fertig();
   const P=pool(), nd=P.filter(due).length, nn=P.filter(c=>!S.c[c.id]).length;
@@ -2454,6 +2460,12 @@ function Abfrage(){
     <div class="chips">${Object.entries(FORM).map(([k,l])=>`<button class="chip${S.form===k?' on':''}" data-f="${k}" aria-pressed="${S.form===k}">${l}</button>`).join('')}</div>
     <p class="note">${P.length} Karten gewählt · <b>${nd}</b> heute fällig · ${nn} neu</p>
     <div class="row"><button class="btn pri" data-go="10" ${P.length?'':'disabled'}>10 Karten starten</button><button class="btn" data-go="25" ${P.length?'':'disabled'}>25 Karten</button></div>
+  </article>
+  <article class="paper flip" style="margin-top:18px">
+    <div class="kick"><span class="tag a">Prüfung</span><span>mit Zeitlimit</span></div>
+    <h2>Prüfungsmodus</h2>
+    <p class="txt">Ein Modul wie in der Klausur: gemischte Aufgaben, die Uhr läuft, Auswertung erst am Ende. Fehler landen danach in der Wiederholung.</p>
+    <div class="row"><button class="btn pri" data-xsetup="1">Prüfung einrichten</button></div>
   </article>
   <p class="note">Gemischt wechselt zwischen Begriff erkennen, Lückentext und Schritte ordnen; richtig gelöst zählt wie „Gewusst“. Fällige Wiederholungen kommen zuerst, dann neue Karten. Was du sicher weißt, kommt nach 1, 3, 7, 16 und 35 Tagen wieder. Was du nicht verstehst, merkst du dir mit „Ins Netz merken“.</p>
   <details class="lst" id="lst"${stOpen?' open':''}><summary>Lernstand nach Modulen</summary>${Stand()}</details>`;
@@ -2486,12 +2498,13 @@ function Fertig(){
   </div></article>`;
 }
 function onAbfrage(b){
+  if(S.px||XS==='setup'||b.dataset.xsetup){if(b.dataset.xsetup){XS='setup';Q=null;window.scrollTo(0,0);return true}return onPx(b)}
   if(Q&&Q.ex&&Q.ex.at===Q.i&&Q.i<Q.ids.length&&onEx(b))return true;
   if(b.dataset.f){S.form=b.dataset.f;return true}
   if(b.dataset.m){const id=b.dataset.m;S.mods=S.mods.includes(id)?S.mods.filter(x=>x!==id):[...S.mods,id];if(!S.mods.length)S.mods=[id]}
   else if(b.dataset.t)S.typ=b.dataset.t;
   else if(b.dataset.go)startQ(order(pool()),+b.dataset.go);
-  else if(b.dataset.again)startQ(Q.label==='netz'?order(Object.keys(S.net).map(id=>BY[id])):order(pool()),Q.n,Q.label);
+  else if(b.dataset.again)startQ(Q.label==='px'?Q.src:Q.label==='netz'?order(Object.keys(S.net).map(id=>BY[id])):order(pool()),Q.n,Q.label);
   else if(b.dataset.open)Q.open=true;
   else if(b.dataset.r){
     const r=+b.dataset.r, id=Q.ids[Q.i], x=S.c[id]||[0,0];
@@ -2562,7 +2575,7 @@ const showOpt=(t,k)=>k==='f'?'$'+t+'$':esc(t);
 function exBody(c,x){
   if(x.ty==='mc'){
     return`<p class="lbl">Welcher Begriff oder Satz wird hier beschrieben?</p><div class="txt exq">${md(x.txt)}</div>
-    <div class="exopts">${x.opts.map(id=>{let cl='';if(x.done){cl=id===c.id?' ok':id===x.pick?' no':' dim'}return`<button class="exo${cl}" data-mc="${esc(id)}" ${x.done?'disabled':''}>${esc(BY[id].t)}</button>`}).join('')}</div>`;
+    <div class="exopts">${x.opts.map(id=>{let cl='';if(x.done){cl=id===c.id?' ok':id===x.pick?' no':' dim'}else if(id===x.pick)cl=' sel';return`<button class="exo${cl}" data-mc="${esc(id)}" ${x.done?'disabled':''}>${esc(BY[id].t)}</button>`}).join('')}</div>`;
   }
   if(x.ty==='gap'){
     let h=md(x.raw);
@@ -2596,8 +2609,8 @@ function KarteEx(c,x){
   </article>
   <button class="mini" data-stop="1">Abfrage beenden</button>`;
 }
-function onEx(b){
-  const c=BY[Q.ids[Q.i]],x=Q.ex;if(!x||x.done)return false;
+function onEx(b,x=Q&&Q.ex){
+  if(!x||x.done)return false;
   if(b.dataset.mc){x.pick=b.dataset.mc;x.done=true;return true}
   if(b.dataset.bk!==undefined){const i=x.fill.indexOf(null);if(i>=0)x.fill[i]=+b.dataset.bk;return true}
   if(b.dataset.gp!==undefined){x.fill[+b.dataset.gp]=null;return true}
@@ -2605,6 +2618,117 @@ function onEx(b){
   if(b.dataset.ou){x.seq.pop();return true}
   if(b.dataset.ck){x.done=true;return true}
   return false;
+}
+
+/* ---------- Prüfungsmodus (Felix-Wunsch 11.12.: ein Modul, Zeitlimit, Auswertung erst am Ende, Fehler ins Wiederholen) ----------
+   Laufende Prüfung in S.px (übersteht Neuladen), Verlauf in S.xh [{d,mod,n,p,sec}]. Aufgaben (A) werden auf Papier gelöst und
+   selbst bewertet (1 / ½ / 0 Punkte), alle anderen Karten als Auswahl, Lückentext oder Ordnen ohne Rückmeldung bis zum Schluss. */
+const PXL=[[10,20],[15,30],[20,45],[30,90]];
+if(!Array.isArray(S.xh))S.xh=[];if(!MODS.some(m=>m.id===S.pxm))S.pxm=MODS.some(m=>m.id==='a2')?'a2':MODS[0].id;if(!PXL[S.pxl])S.pxl=1;
+if(S.px&&(!Array.isArray(S.px.ids)||S.px.ids.some(id=>!BY[id])))S.px=null;
+let XS=null, XQ=false;
+const modName=id=>(MODS.find(m=>m.id===id)||{name:id}).name;
+const mmss=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function pxPick(mod,n){
+  const C=ALL.filter(c=>c.mod.id===mod);
+  const rr=list=>{const g={};shuffle(list.slice()).forEach(c=>(g[c.top]=g[c.top]||[]).push(c));const ks=shuffle(Object.keys(g)),out=[];let k=0;
+    while(out.length<list.length){const a=g[ks[k%ks.length]];if(a.length)out.push(a.pop());k++}return out};
+  const A=rr(C.filter(c=>c.k==='A')),O=rr(C.filter(c=>c.k!=='A'));
+  const na=Math.min(A.length,Math.round(n*.35));const L=[...A.slice(0,na),...O.slice(0,n-na)];
+  if(L.length<n)L.push(...A.slice(na,na+n-L.length));
+  return shuffle(L).map(c=>c.id);
+}
+function pxType(c){if(c.k==='A')return'karte';const ok=['mc'];if(canGap(c))ok.push('gap');if(canOrd(c))ok.push('ord');return ok[Math.floor(Math.random()*ok.length)]}
+function pxStart(){const [n,min]=PXL[S.pxl],ids=pxPick(S.pxm,n),t=Date.now();
+  S.px={mod:S.pxm,ids,ty:ids.map(id=>pxType(BY[id])),ans:[],i:0,open:false,ex:null,start:t,end:t+min*60000,min,done:false};Q=null;XS=null;XQ=false;window.scrollTo(0,0)}
+function pxFinish(){const P=S.px;if(!P||P.done)return;P.done=true;P.fin=Math.min(Date.now(),P.end);P.ex=null;
+  P.ids.forEach((id,i)=>{const a=P.ans[i];if(a===undefined)return;const x=S.c[id]||[0,0];
+    if(a===1){const nb=Math.min(x[0]+1,5);S.c[id]=[nb,TODAY+GAP[nb]]}
+    else if(a===.5){const nb=Math.max(1,Math.min(x[0],2));S.c[id]=[nb,TODAY+1]}
+    else S.c[id]=[1,TODAY]});
+  const p=P.ans.reduce((s,a)=>s+(a||0),0);S.xh.push({d:TODAY,mod:P.mod,n:P.ids.length,p,sec:Math.round((P.fin-P.start)/1000)});S.xh=S.xh.slice(-30);window.scrollTo(0,0)}
+setInterval(()=>{const P=S.px;if(!P||P.done)return;
+  if(Date.now()>=P.end){pxFinish();save();if(S.v==='abfrage')rerender();return}
+  const t=$('tm');if(t){const l=P.end-Date.now();t.textContent=mmss(l);t.classList.toggle('low',l<300000)}},1000);
+function PxSetup(){
+  const hist=S.xh.slice(-6).reverse();
+  V.innerHTML=`<article class="paper flip">
+    <div class="kick"><span class="tag a">Prüfung</span><span>mit Zeitlimit</span></div>
+    <h2>Prüfung einrichten</h2>
+    <p class="lbl">Modul</p>
+    <div class="chips">${MODS.map(m=>`<button class="chip${S.pxm===m.id?' on':''}" data-xm="${esc(m.id)}" aria-pressed="${S.pxm===m.id}">${esc(m.name)}</button>`).join('')}</div>
+    <p class="lbl">Umfang</p>
+    <div class="chips">${PXL.map(([n,min],i)=>`<button class="chip${S.pxl===i?' on':''}" data-xl="${i}" aria-pressed="${S.pxl===i}">${n} Aufgaben · ${min} Min</button>`).join('')}</div>
+    <p class="note">Gemischt aus allen Themen von ${esc(modName(S.pxm))}, etwa ein Drittel Rechen- und Beweisaufgaben. Rückmeldung gibt es erst am Ende. Rechenaufgaben löst du auf Papier und bewertest sie danach selbst.</p>
+    <div class="row"><button class="btn pri" data-xgo="1">Prüfung starten</button><button class="btn" data-xback="1">Zurück</button></div>
+  </article>
+  ${hist.length?`<section class="sec"><h2>Letzte Prüfungen</h2><ul class="arch">${hist.map(h=>`<li><button disabled style="cursor:default"><span>${esc(modName(h.mod))} · ${h.n} Aufgaben</span><small>${Math.round(h.p/h.n*100)} % · ${new Date(h.d*864e5).toLocaleDateString('de-DE',{day:'numeric',month:'short',timeZone:'UTC'})}</small></button></li>`).join('')}</ul></section>`:''}`;
+}
+function Pruefung(){
+  const P=S.px;if(P.done)return PxErg();
+  const c=BY[P.ids[P.i]],ty=P.ty[P.i],l=P.end-Date.now();
+  let body;
+  if(ty==='karte'){
+    body=`<h2>${esc(c.t)}</h2><div class="txt">${md(c.q)}</div>
+    ${P.open?`<div class="fold"><h3>Lösung</h3><div class="txt">${md(c.a)}</div>${srcLine(c)}</div>
+      <p class="lbl">Wie viel davon hattest du?</p>
+      <div class="row" style="margin-top:0"><button class="btn b" data-xr="0">Nichts</button><button class="btn m" data-xr="1">Teilweise</button><button class="btn g" data-xr="2">Vollständig</button></div>`
+    :`<div class="row"><button class="btn pri" data-xo="1">Lösung zeigen und bewerten</button></div><p class="note">Erst auf Papier lösen, wie in der Klausur.</p>`}`;
+  }else{
+    if(!P.ex||P.ex.at!==P.i)P.ex=Object.assign(mkEx(c,ty),{at:P.i});const x=P.ex;
+    body=`${ty==='mc'?'':`<h2>${esc(c.t)}</h2>`}${exBody(c,x).replace('>Prüfen</button>','>Abgeben</button>')}
+    ${ty==='mc'?`<div class="row"><button class="btn pri" data-ck="1" ${x.pick?'':'disabled'}>Abgeben</button></div>`:''}`;
+  }
+  V.innerHTML=`
+  <div class="pxbar"><span>Prüfung · ${esc(modName(P.mod))}</span><span>Noch <b id="tm" class="${l<300000?'low':''}">${mmss(l)}</b></span></div>
+  <div class="prog" aria-hidden="true"><i style="width:${P.i/P.ids.length*100}%"></i></div>
+  <article class="paper flip">
+    <div class="kick"><span class="tag${KC[c.k]}">${KN[c.k]}</span><span>${esc(c.top)}${ty!=='karte'?' · '+esc(FORM[ty]):''}</span><span style="margin-left:auto">${P.i+1} / ${P.ids.length}</span></div>
+    ${body}
+  </article>
+  <div class="row" style="justify-content:space-between"><button class="mini" data-xk="1">Überspringen</button>${XQ?`<span><button class="mini" data-xe="2" style="color:var(--bad)">Ja, jetzt auswerten</button> <button class="mini" data-xe="0">Weiter prüfen</button></span>`:`<button class="mini" data-xe="1">Prüfung beenden</button>`}</div>`;
+}
+function pxWrong(P){return P.ids.filter((id,i)=>P.ans[i]!==1)}
+function PxErg(){
+  const P=S.px,n=P.ids.length,pts=P.ans.reduce((s,a)=>s+(a||0),0),pc=Math.round(pts/n*100),wr=pxWrong(P);
+  const fmtP=x=>String(x).replace('.',',');
+  const tops={};P.ids.forEach((id,i)=>{const t=BY[id].top;(tops[t]=tops[t]||[0,0]);tops[t][0]+=P.ans[i]||0;tops[t][1]++});
+  const sym=a=>a===1?['✓','var(--good)']:a===.5?['½','var(--mid)']:a===0?['✗','var(--bad)']:a===null?['übersprungen','var(--mute)']:['nicht erreicht','var(--mute)'];
+  const allIn=wr.length&&wr.every(inNet);
+  V.innerHTML=`<article class="paper flip"><div class="done">
+    <div class="kick" style="justify-content:center"><span class="tag a">Auswertung</span><span>${esc(modName(P.mod))}</span></div>
+    <h2>${fmtP(pts)} von ${n} Punkten</h2>
+    <p class="pxpc" style="color:${pc>=50?'var(--good)':'var(--bad)'}">${pc} %</p>
+    <div class="stats" style="justify-content:center"><span><b>${P.ans.filter(a=>a===1).length}</b>richtig</span><span><b>${P.ans.filter(a=>a===.5).length}</b>teilweise</span><span><b>${n-P.ans.filter(a=>a===1||a===.5).length}</b>offen</span><span><b>${mmss(P.fin-P.start)}</b>von ${P.min} Min</span></div>
+    <p class="note">${pc>=50?'Das hätte für die übliche 50-%-Grenze gereicht.':'Unter der üblichen 50-%-Grenze, die Fehler unten lohnen sich.'}</p>
+  </div>
+  ${wr.length?`<div class="row"><button class="btn pri" data-xw="1">${wr.length} Fehler jetzt üben</button><button class="btn" data-xn="1" ${allIn?'disabled':''}>${allIn?'Alle im Netz ✓':'Fehler ins Netz merken'}</button></div>
+  <p class="note">Falsch, teilweise und übersprungen gelöste Karten sind ab heute in der normalen Abfrage fällig.</p>`:''}
+  </article>
+  <section class="sec"><h2>Nach Themen</h2>${Object.entries(tops).sort((a,b)=>a[1][0]/a[1][1]-b[1][0]/b[1][1]).map(([t,[p,m]])=>`<div class="mrow"><span>${esc(t)}</span><small class="note" style="margin:0">${fmtP(p)} / ${m}</small></div><div class="bar" style="margin:0 0 6px"><i style="width:${p/m*100}%;background:${p/m>=.5?'var(--good)':'var(--bad)'}"></i></div>`).join('')}</section>
+  <section class="sec"><h2>Alle Aufgaben</h2><ul class="rel">${P.ids.map((id,i)=>{const c=BY[id],[s,cl]=sym(P.ans[i]);return`<li><details class="ans" style="margin:0;border:0;padding:0"><summary><span style="color:${cl};font-weight:700;margin-right:6px">${s}</span>${esc(c.t)}</summary>
+    <div class="txt" style="margin-top:8px">${md(c.q)}</div><div class="fold"><div class="txt">${md(c.a)}</div>${srcLine(c)}</div><div class="pinrow">${netBtn(c.id)}</div></details></li>`}).join('')}</ul></section>
+  <div class="row"><button class="btn" data-xx="1">Neue Prüfung</button><button class="btn" data-xq="1">Zur Abfrage</button></div>`;
+}
+function onPx(b){
+  const d=b.dataset;
+  if(XS==='setup'&&!(S.px&&!S.px.done)){
+    if(d.xm){S.pxm=d.xm;return true}if(d.xl!==undefined){S.pxl=+d.xl;return true}
+    if(d.xgo){pxStart();return true}if(d.xback){XS=null;return true}return false}
+  const P=S.px;if(!P)return false;
+  if(P.done){
+    if(d.xw){const w=pxWrong(P);S.px=null;startQ(w,w.length,'px');return true}
+    if(d.xn){pxWrong(P).forEach(id=>{if(!S.net[id])S.net[id]={t:Date.now()}});return true}
+    if(d.xx){S.px=null;XS='setup';return true}if(d.xq){S.px=null;XS=null;return true}return false}
+  const next=a=>{P.ans[P.i]=a;P.i++;P.open=false;P.ex=null;XQ=false;window.scrollTo(0,0);if(P.i>=P.ids.length)pxFinish()};
+  if(d.xe){XQ=d.xe==='1';if(d.xe==='2')pxFinish();return true}
+  if(d.xk){next(null);return true}
+  if(d.xo){P.open=true;return true}
+  if(d.xr){next([0,.5,1][+d.xr]);return true}
+  const x=P.ex;if(!x)return false;
+  if(d.mc){x.pick=d.mc;return true}
+  if(d.ck){x.done=true;const ok=exCorrect(BY[P.ids[P.i]],x);next(ok?1:0);return true}
+  return onEx(b,x);
 }
 
 /* ---------- Wissensnetz ---------- */
