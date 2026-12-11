@@ -2299,7 +2299,7 @@ W: Für die Fields-Medaille war er mit über 40 zu alt; er bekam 1998 eine Sonde
 const KEY='knwlg-mathe-v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
 const S=Object.assign({c:{},r:{},net:{},kp:{},mods:null,typ:'alle',v:'raetsel'},load());
-if(S.v==='stand')S.v='abfrage';if(!S.kp||typeof S.kp!=='object')S.kp={};if(!S.rx||typeof S.rx!=='object')S.rx={};
+if(S.v==='stand')S.v='abfrage';if(!S.kp||typeof S.kp!=='object')S.kp={};if(!S.rx||typeof S.rx!=='object')S.rx={};if(!S.pd||typeof S.pd!=='object')S.pd={};
 if(!S.net||typeof S.net!=='object')S.net={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id), V=$('view');
@@ -2344,7 +2344,17 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-const puzFor=d=>PUZ[((d-START)%PUZ.length+PUZ.length)%PUZ.length];
+/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-11 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+   Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
+   Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
+const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
+function puzFor(d){const id=S.pd[d];if(id){const p=PUZ.find(q=>q.id===id);if(p)return p}
+  if(d!==TODAY)return legacyPuz(d);
+  const used=new Set(Object.keys(S.rx).filter(k=>S.rx[k].s));
+  for(let x=START;x<TODAY;x++)if(S.r[x]&&S.r[x].s)used.add(puzFor(x).id);
+  const n=PUZ.length,i0=PUZ.indexOf(legacyPuz(d));let p=legacyPuz(d);
+  for(let k=0;k<n;k++){const q=PUZ[(i0+k)%n];if(!used.has(q.id)){p=q;break}}
+  S.pd[d]=p.id;save();return p}
 
 const KN={D:'Definition',S:'Satz',A:'Aufgabe',V:'Vorgehen'};
 const KC={D:'',S:' s',A:' a',V:' v'};
