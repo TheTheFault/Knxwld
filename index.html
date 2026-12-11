@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0e18" media="(prefers-color-scheme: dark)">
 
-<meta name="claude:search" content="Eine persönliche Tages-App fürs Handy mit Tab-Leiste unten. Heute zeigt Live-Nachrichten mit Stichwortsuche und Ziehen zum Aktualisieren sowie einen Morgenüberblick, Spiele bündelt Wissensquiz, das Gedächtnisspiel Merkfeld und ein Länderquiz, Statistik sucht Weltbank-Zahlen nach Thema, Land und Jahr, dazu ein Mathe-Trainer. Schlichter Zeitungsstil in Weiß und Ultramarin.">
+<meta name="claude:search" content="Eine persönliche Tages-App fürs Handy mit Tab-Leiste unten. Heute zeigt Live-Nachrichten mit Stichwortsuche und Ziehen zum Aktualisieren sowie einen Morgenüberblick, Spiele bündelt Wissensquiz, das Gedächtnisspiel Merkfeld und ein Länderquiz, Artikel bringt täglich einen Lexikon-Artikel zu einem Konzept, einer Person oder einem Ereignis, die man sich merken kann, dazu ein Mathe-Trainer. Schlichter Zeitungsstil in Weiß und Ultramarin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -195,6 +195,28 @@ h2{font-size:24px;letter-spacing:-.01em}
 .panel,.fc{border-radius:16px}
 .foot{border-top:0;margin-top:28px}
 .ver{font-size:12px;color:var(--mute);text-align:center;margin:18px 0 0;opacity:.8;font-variant-numeric:tabular-nums}
+/* Tagesartikel (seit 11.12.2026, ersetzt Fakten) */
+#aCnt:not(:empty){margin-left:6px;font-weight:400;opacity:.65}
+.art{max-width:680px;margin:6px auto 0}
+.art .kick{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.art h2{font-size:30px;line-height:1.12;margin:6px 0 12px}
+.art .lead{font:500 19px/1.5 Spectral,Georgia,serif;margin:0 0 18px}
+.art .box{margin:0 0 18px;padding:12px 14px;border-radius:14px;background:var(--card);display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px}
+.art .box dt{color:var(--mute)}.art .box dd{margin:0;font-weight:600}
+.art .toc{margin:0 0 8px;padding:0;list-style:none;counter-reset:t;font-size:15px}
+.art .toc li{counter-increment:t}.art .toc a{display:block;padding:6px 0;text-decoration:none}.art .toc a::before{content:counter(t)". ";color:var(--mute)}
+.art h3{font-size:21px;margin:26px 0 8px;scroll-margin-top:calc(80px + env(safe-area-inset-top))}
+.art p{font-size:17px;line-height:1.65;margin:0 0 14px}
+.art .more{margin-top:24px;font-size:14px;color:var(--mute)}.art .more a{display:block;padding:5px 0}
+.save{font:600 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:7px 13px;min-height:36px;cursor:pointer;text-transform:none;letter-spacing:0}
+.save.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0d0e18)}
+.alist{list-style:none;margin:0;padding:0}
+.alist li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.alist button.open{flex:1;text-align:left;background:none;border:0;color:var(--ink);padding:14px 0;cursor:pointer;font:inherit}
+.alist b{display:block;font:700 18px/1.25 Spectral,Georgia,serif}.alist small{color:var(--mute);font-size:13px}
+.alist .x{flex:none;background:none;border:0;color:var(--mute);font-size:22px;width:40px;height:40px;cursor:pointer}
+.back{background:none;border:0;color:var(--acc);font:600 15px Inter,sans-serif;padding:6px 0;min-height:36px;cursor:pointer}
+.empty{color:var(--mute);text-align:center;padding:40px 10px}
 </style>
 </head>
 <body>
@@ -214,7 +236,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 <ul class="news" id="news"></ul>
 </div>
 <p class="foot">Live-Meldungen und Suche über die öffentliche tagesschau-Schnittstelle. Der Morgenüberblick wird täglich von Claude per Websuche zusammengestellt. Spielstände bleiben nur auf diesem Gerät.</p>
-<p class="ver">Version <span id="ver">11.12.2026, 15:55 Uhr</span></p>
+<p class="ver">Version <span id="ver">11.12.2026, 15:59 Uhr</span></p>
 </section>
 <section class="tab frame" id="t-spiele" hidden>
 <div class="subbar"><div class="seg" id="gSeg"><button class="segb" data-g="quiz">Quiz</button><button class="segb" data-g="merkfeld">Merkfeld</button><button class="segb" data-g="laender">Länder</button></div></div>
@@ -227,33 +249,17 @@ h2{font-size:24px;letter-spacing:-.01em}
 </div></div>
 </div>
 </section>
-<section class="tab wrap" id="t-fakten" hidden>
-<div class="seg" id="fSeg"><button class="segb" data-f="check">Faktencheck</button><button class="segb" data-f="stat">Statistik</button></div>
-<div id="f-check">
-<p class="sub">Stell eine Behauptung oder Frage. Die KI sucht bei Google nach seriösen Quellen und zeigt beide Seiten.</p>
-<form class="search" id="fcForm" role="search" autocomplete="off"><input id="fcQ" type="search" placeholder="Stimmt es, dass …?" enterkeyhint="search" aria-label="Behauptung prüfen"><button class="btn" type="submit">Prüfen</button></form>
-<div class="chips" id="fcChips"></div>
-<p class="quota" id="fcQuota"></p>
-<div id="fcOut"></div>
-<details class="fcset" id="fcSet"><summary>Einstellungen (Schlüssel, Tageslimit)</summary>
-<label>Gemini-Schlüssel<input id="fcKey" type="password" autocomplete="off" spellcheck="false" placeholder="AQ.… oder AIza…"></label>
-<label>Tageslimit pro Modell (siehe AI Studio)<input id="fcLim" type="number" min="1" max="2000" inputmode="numeric"></label>
-<button class="btn ghost" type="button" id="fcSave">Speichern</button>
-<p class="sub" id="fcVer"></p><p class="sub">Der Schlüssel bleibt nur in diesem Browser auf deinem Gerät. Fragen gehen direkt an Google, im Gratis-Tarif darf Google sie zur Verbesserung seiner Produkte nutzen.</p>
-</details>
-</div>
-<div id="f-stat" hidden>
-<p class="sub">Frag nach Thema, Land und Jahr, zum Beispiel „Geburtenrate China 2020“ oder „Arbeitslosigkeit Deutschland Spanien“.</p>
-<form class="search" id="sSearch" role="search" autocomplete="off"><input id="sQ" type="search" placeholder="Was willst du wissen?" enterkeyhint="search" aria-label="Statistik suchen"><button class="btn" type="submit">Suchen</button></form>
-<div class="chips" id="sChips"></div>
-<div id="sOut"></div>
-<p class="foot">Zahlen live von der Weltbank (World Development Indicators). Tippe auf eine Karte, um die Statistik mit Verlauf und Quelle zu öffnen.</p>
-</div>
+<section class="tab wrap" id="t-artikel" hidden>
+<div class="seg" id="aSeg"><button class="segb" data-a="heute">Aktuell</button><button class="segb" data-a="merk">Gemerkt<span id="aCnt"></span></button><button class="segb" data-a="archiv">Archiv</button></div>
+<div id="aOut"></div>
 </section>
 <section class="tab frame" id="t-mathe" hidden><iframe data-src="mathe.html" title="Mathe"></iframe></section>
 </main>
-<nav class="tabbar" aria-label="Bereiche"><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#fakten" data-t="fakten"><svg viewBox="0 0 24 24"><path d="M4 20h16 M7 16v-4 M11 16V8 M15 16v-6 M19 16V5"/></svg><span>Fakten</span></a></nav>
+<nav class="tabbar" aria-label="Bereiche"><a href="#spiele" data-t="spiele"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><circle cx="16.5" cy="16.5" r="3.5"/></svg><span>Spiele</span></a><a href="#mathe" data-t="mathe"><svg viewBox="0 0 24 24"><path d="M17 5H7l6 7-6 7h10"/></svg><span>Mathe</span></a><a href="#heute" data-t="heute"><svg viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z M17 9h3v8a2 2 0 0 1-2 2 M7 9h7 M7 12.5h7 M7 16h4"/></svg><span>Heute</span></a><a href="#artikel" data-t="artikel"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7.5 4.5 4 4.5v14c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-14c-3.5 0-6 .5-8 2z M12 6.5v14"/></svg><span>Artikel</span></a></nav>
 
+<script id="articleData" type="application/json">
+{"articles": [{"date": "2026-12-11", "type": "Ereignis", "title": "Wie die Hieroglyphen entziffert wurden", "lead": "Fast anderthalb Jahrtausende lang konnte niemand die Schrift der alten Ägypter lesen. Ein zufälliger Fund im Nildelta und ein besessener junger Franzose änderten das im Herbst 1822 innerhalb weniger Wochen.", "facts": [["Zeitraum", "1799 bis 1824"], ["Schlüsselfund", "Stein von Rosette (196 v. Chr.)"], ["Entzifferer", "Jean-François Champollion"], ["Wegbereiter", "Thomas Young"], ["Durchbruch", "14. September 1822"]], "sections": [{"h": "Eine vergessene Schrift", "p": ["Die letzte bekannte Hieroglypheninschrift stammt aus dem Jahr 394 n. Chr. auf der Nilinsel Philae. Danach geriet das Wissen um die Schrift vollständig in Vergessenheit. Gelehrte der Antike und der Renaissance hielten die Zeichen für reine Symbolbilder voller geheimer Weisheit, nicht für eine Schrift, die Laute wiedergibt. Diese Annahme blockierte jede Entzifferung über Jahrhunderte."]}, {"h": "Der Fund von Rosette", "p": ["Im Juli 1799, während Napoleons Feldzug in Ägypten, stießen französische Soldaten bei Bauarbeiten an einem Fort nahe der Stadt Rosette (arabisch Raschid) auf eine dunkle Steinplatte mit drei Textblöcken. Die Gelehrten der Expedition erkannten sofort ihren Wert.", "Der Stein trägt ein Priesterdekret aus dem Jahr 196 v. Chr. zu Ehren des Königs Ptolemaios V. Es ist dreimal geschrieben: in Hieroglyphen, in Demotisch, der Alltagsschrift der Zeit, und in Altgriechisch. Griechisch konnte man lesen. Damit gab es zum ersten Mal einen Text, dessen Inhalt man kannte, in einer Schrift, die man nicht lesen konnte.", "Nach der französischen Niederlage fiel der Stein 1801 im Vertrag von Alexandria an die Briten. Seit 1802 steht er im British Museum in London. Abschriften verbreiteten sich aber schnell unter Gelehrten in ganz Europa."]}, {"h": "Erste Schritte: Thomas Young", "p": ["Der englische Arzt und Physiker Thomas Young arbeitete ab 1814 an dem Stein. Er erkannte, dass die ovalen Umrahmungen, die sogenannten Kartuschen, Königsnamen enthalten, und konnte im Namen Ptolemaios einige Zeichen richtig als Laute deuten. Young glaubte aber, dass nur fremde Namen lautlich geschrieben seien und der Rest der Schrift symbolisch bleibe. Dieser Irrtum hielt ihn vom vollen Durchbruch ab."]}, {"h": "Champollion", "p": ["Jean-François Champollion, 1790 in Figeac geboren, war ein Sprachtalent mit einer Leidenschaft für Ägypten. Schon als Jugendlicher lernte er Koptisch, die späte Form der ägyptischen Sprache, die in der koptischen Kirche bis heute als Liturgiesprache überlebt hat. Dieses Wissen sollte entscheidend werden.", "Champollion verglich die Kartuschen von Ptolemaios und Kleopatra und fand so weitere Lautzeichen. Im September 1822 erhielt er Abschriften von Inschriften aus Abu Simbel. Darin las er mit seinen Lautwerten den Namen Ramses und kurz darauf Thutmosis, also rein ägyptische Königsnamen aus einer Zeit lange vor den Griechen. Damit war bewiesen, dass die Hieroglyphen schon immer auch Laute wiedergaben.", "Der Überlieferung nach stürmte er am 14. September 1822 ins Büro seines Bruders, rief „Ich hab's!“ und fiel in Ohnmacht. Am 27. September stellte er seine Ergebnisse in einem Brief an den Sekretär der Pariser Akademie, Bon-Joseph Dacier, vor. Dieses Datum gilt als Geburtsstunde der Ägyptologie."]}, {"h": "Wie die Schrift funktioniert", "p": ["Champollions eigentliche Leistung war die Einsicht, dass die Hieroglyphen ein Mischsystem sind. Manche Zeichen stehen für einen, zwei oder drei Konsonanten, andere für ganze Wörter, und stumme Deutezeichen zeigen am Wortende, zu welcher Bedeutungsgruppe ein Wort gehört, etwa Mensch, Gebäude oder Bewegung. Vokale werden nicht geschrieben, weshalb wir die genaue Aussprache vieler Wörter bis heute nicht kennen.", "1824 legte er mit dem „Précis du système hiéroglyphique“ eine systematische Darstellung vor. Er reiste 1828 bis 1830 selbst nach Ägypten, um seine Thesen an den Tempeln zu prüfen, und erhielt danach den ersten Lehrstuhl für Ägyptologie am Collège de France. Er starb 1832 mit nur 41 Jahren."]}, {"h": "Was davon bleibt", "p": ["Mit der Entzifferung öffnete sich die Geschichte von drei Jahrtausenden ägyptischer Kultur aus erster Hand: Königslisten, Verträge, Gebete, Briefe und Literatur. Der Stein von Rosette wurde so berühmt, dass sein Name heute sprichwörtlich für jeden Schlüssel zum Verständnis von etwas Unbekanntem steht."]}], "links": [["Stein von Rosette", "https://de.wikipedia.org/wiki/Stein_von_Rosette"], ["Jean-François Champollion", "https://de.wikipedia.org/wiki/Jean-Fran%C3%A7ois_Champollion"], ["Ägyptische Hieroglyphen", "https://de.wikipedia.org/wiki/%C3%84gyptische_Hieroglyphen"]]}]}
+</script>
 <script id="newsData" type="application/json">
 {"date": "2026-12-11", "stand": "11. Dezember, 05:40 Uhr", "items": [{"cat": "Deutschland", "title": "Bundestag stimmt über Spritpreisbremse ab", "text": "Um 11:20 Uhr entscheidet der Bundestag über ein Gesetz für einen Kraftstoffpreisdeckel und das Ende der Mittagspreisregel an Tankstellen. Die aktuelle Steuerentlastung von knapp 17 Cent je Liter läuft Ende Dezember aus.", "src": [["news.de (dpa)", "https://www.news.de/panorama/860262505/11-dezember-2026-news-themen-des-tages-was-passiert-heute-in-deutschland-und-der-welt-das-ist-heute-am-11-12-2026-wichtig-in-den-nachrichten-aus-politik-wirtschaft-sport-und-co/1/"]]}, {"cat": "Deutschland", "title": "Sparpaket für die Pflegeversicherung", "text": "Der Bundestag stimmt über das Sparpaket der schwarz-roten Koalition für die Pflegeversicherung ab. Es sieht Ausgabengrenzen, Mehreinnahmen und einen höheren Zuschlag für Kinderlose vor.", "src": [["news.de (dpa)", "https://www.news.de/panorama/860262505/11-dezember-2026-news-themen-des-tages-was-passiert-heute-in-deutschland-und-der-welt-das-ist-heute-am-11-12-2026-wichtig-in-den-nachrichten-aus-politik-wirtschaft-sport-und-co/1/"]]}, {"cat": "Deutschland", "title": "Streit um Siegmund bei Ministerpräsidenten", "text": "Mehrere Länderchefs lehnten bei der Ministerpräsidentenkonferenz eine Zusammenarbeit mit Sachsen-Anhalts AfD-Regierungschef Ulrich Siegmund ab, er sprach von „Kindergarten“. Kanzler Merz nannte das Treffen konstruktiv.", "src": [["news.de (dpa)", "https://www.news.de/panorama/860262505/11-dezember-2026-news-themen-des-tages-was-passiert-heute-in-deutschland-und-der-welt-das-ist-heute-am-11-12-2026-wichtig-in-den-nachrichten-aus-politik-wirtschaft-sport-und-co/1/"]]}, {"cat": "Welt", "title": "Eisenkot löst Netanjahu ab", "text": "Gadi Eisenkot ist neuer Ministerpräsident Israels: Seine Regierung gewann die Vertrauensabstimmung in der Knesset mit 58 zu 50 Stimmen. Damit endet die Amtszeit von Benjamin Netanjahu.", "src": [["news.de (dpa)", "https://www.news.de/panorama/860262505/11-dezember-2026-news-themen-des-tages-was-passiert-heute-in-deutschland-und-der-welt-das-ist-heute-am-11-12-2026-wichtig-in-den-nachrichten-aus-politik-wirtschaft-sport-und-co/1/"], ["Calcutta News", "http://www.calcuttanews.net/news/279496599/daily-world-briefing-dec-11"]]}, {"cat": "Welt", "title": "November erstmals über 2 Grad wärmer", "text": "Laut EU-Klimadienst Copernicus lag die globale Durchschnittstemperatur im November 2026 um 2,05 Grad über dem vorindustriellen Niveau. Das gab es in keinem Monat zuvor.", "src": [["Calcutta News", "http://www.calcuttanews.net/news/279496599/daily-world-briefing-dec-11"]]}, {"cat": "Welt", "title": "Südkorea setzt obersten Richter ab", "text": "Das Parlament in Seoul stimmte mit 169 zu 4 Stimmen für die Amtsenthebung des Obersten Richters Jo Hee-de. Zum ersten Mal trifft ein solches Verfahren den Chef der Justiz.", "src": [["Calcutta News", "http://www.calcuttanews.net/news/279496599/daily-world-briefing-dec-11"]]}, {"cat": "Welt", "title": "Von der Leyen will keine dritte Amtszeit", "text": "EU-Kommissionspräsidentin Ursula von der Leyen schloss bei einer Politico-Veranstaltung eine dritte Amtszeit aus. Ihre aktuelle Amtszeit endet 2029.", "src": [["news.de (dpa)", "https://www.news.de/panorama/860262505/11-dezember-2026-news-themen-des-tages-was-passiert-heute-in-deutschland-und-der-welt-das-ist-heute-am-11-12-2026-wichtig-in-den-nachrichten-aus-politik-wirtschaft-sport-und-co/1/"]]}]}
 </script>
@@ -339,118 +345,6 @@ document.addEventListener('click',e=>{if(e.target.id==='nClear'){$('nQ').value='
     txt.textContent='Aktualisiert';setTimeout(()=>{ptr.style.height='0px';busy=false},500)});
 }
 loadLive();
-
-/* Statistik-Suche (Weltbank) */
-const IND=[
-["SP.POP.TOTL","Einwohner","Personen",["einwohner","bevolkerung","population","bewohner","menschen"]],
-["SP.POP.GROW","Bevölkerungswachstum","% pro Jahr",["bevolkerungswachstum","wachstum der bevolkerung"]],
-["SP.DYN.CBRT.IN","Geburtenrate","Geburten je 1.000 Einwohner",["geburtenrate","geburten","geburtenziffer","geburt"]],
-["SP.DYN.TFRT.IN","Fertilitätsrate","Kinder je Frau",["fertilitat","kinder pro frau","kinder je frau","geburtenrate","kinderzahl"]],
-["SP.DYN.CDRT.IN","Sterberate","Todesfälle je 1.000 Einwohner",["sterberate","sterblichkeit","todesfalle","sterbefalle","tote"]],
-["SP.DYN.LE00.IN","Lebenserwartung","Jahre bei Geburt",["lebenserwartung","alt werden","lebensdauer"]],
-["SP.DYN.IMRT.IN","Säuglingssterblichkeit","je 1.000 Lebendgeburten",["sauglingssterblichkeit","kindersterblichkeit","babys"]],
-["SP.POP.65UP.TO.ZS","Anteil über 65-Jährige","% der Bevölkerung",["uber 65","alterung","senioren","rentner","alte menschen","demografie"]],
-["SP.URB.TOTL.IN.ZS","Stadtbevölkerung","% der Bevölkerung",["stadtbevolkerung","urbanisierung","stadte","verstadterung"]],
-["EN.POP.DNST","Bevölkerungsdichte","Einwohner je km²",["bevolkerungsdichte","dichte","dicht besiedelt"]],
-["NY.GDP.MKTP.CD","Bruttoinlandsprodukt","US-Dollar",["bip","bruttoinlandsprodukt","wirtschaftsleistung","gdp","wirtschaftskraft"]],
-["NY.GDP.PCAP.CD","BIP pro Kopf","US-Dollar je Einwohner",["pro kopf","bip pro kopf","wohlstand","reichtum","einkommen"]],
-["NY.GDP.MKTP.KD.ZG","Wirtschaftswachstum","% zum Vorjahr",["wirtschaftswachstum","wachstum","konjunktur","rezession"]],
-["FP.CPI.TOTL.ZG","Inflation","% Verbraucherpreise zum Vorjahr",["inflation","teuerung","preise","verbraucherpreise","preissteigerung"]],
-["SL.UEM.TOTL.ZS","Arbeitslosenquote","% der Erwerbspersonen",["arbeitslos","arbeitslosigkeit","arbeitslosenquote","jobs","arbeitsmarkt"]],
-["SL.UEM.1524.ZS","Jugendarbeitslosigkeit","% der 15- bis 24-Jährigen",["jugendarbeitslosigkeit","junge arbeitslose"]],
-["SL.TLF.CACT.FE.ZS","Erwerbsquote Frauen","% der Frauen ab 15",["frauen arbeit","erwerbsquote","frauenerwerbs","berufstatige frauen"]],
-["NE.EXP.GNFS.ZS","Exporte","% des BIP",["export","ausfuhr","handel"]],
-["NE.IMP.GNFS.ZS","Importe","% des BIP",["import","einfuhr","handel"]],
-["BN.CAB.XOKA.GD.ZS","Leistungsbilanz","% des BIP",["leistungsbilanz","handelsbilanz","uberschuss","defizit"]],
-["GC.TAX.TOTL.GD.ZS","Steuereinnahmen","% des BIP",["steuer","steuern","abgaben"]],
-["MS.MIL.XPND.GD.ZS","Militärausgaben","% des BIP",["militar","rustung","verteidigung","bundeswehr","armee","nato"]],
-["MS.MIL.XPND.CD","Militärausgaben","US-Dollar",["militarausgaben","rustungsausgaben","verteidigungsausgaben","militar"]],
-["SE.XPD.TOTL.GD.ZS","Bildungsausgaben","% des BIP",["bildung","schule","bildungsausgaben","universitat"]],
-["SH.XPD.CHEX.GD.ZS","Gesundheitsausgaben","% des BIP",["gesundheit","gesundheitsausgaben","krankenhaus","medizin"]],
-["SE.ADT.LITR.ZS","Alphabetisierungsrate","% der Erwachsenen",["alphabetisierung","analphabet","lesen und schreiben"]],
-["EN.GHG.CO2.PC.CE.AR5","CO₂-Ausstoß pro Kopf","Tonnen je Einwohner",["co2","kohlendioxid","emission","klima","treibhaus"]],
-["EN.GHG.CO2.MT.CE.AR5","CO₂-Ausstoß gesamt","Mio. Tonnen",["co2","kohlendioxid","emission","klima","treibhaus"]],
-["EG.FEC.RNEW.ZS","Erneuerbare Energien","% des Endenergieverbrauchs",["erneuerbar","okostrom","solar","wind","energiewende"]],
-["EG.ELC.RNEW.ZS","Strom aus Erneuerbaren","% der Stromerzeugung",["strom","erneuerbar","okostrom","elektrizitat"]],
-["EG.USE.PCAP.KG.OE","Energieverbrauch pro Kopf","kg Öläquivalent",["energieverbrauch","energie"]],
-["IT.NET.USER.ZS","Internetnutzer","% der Bevölkerung",["internet","online","digital"]],
-["IT.CEL.SETS.P2","Mobilfunkverträge","je 100 Einwohner",["handy","mobilfunk","smartphone","telefon"]],
-["AG.LND.FRST.ZS","Waldfläche","% der Landfläche",["wald","abholzung","forst","baume"]],
-["SI.POV.GINI","Gini-Index","0 = gleich, 100 = ungleich",["ungleichheit","gini","einkommensverteilung","reich und arm"]],
-["SI.POV.DDAY","Extreme Armut","% unter 2,15 $ am Tag",["armut","arm","hunger"]],
-["ST.INT.ARVL","Touristenankünfte","Ankünfte pro Jahr",["tourismus","touristen","urlaub","reise"]],
-["SM.POP.TOTL","Migranten","im Ausland Geborene",["migration","migranten","einwanderer","zuwanderung","auslander"]],
-["SG.GEN.PARL.ZS","Frauen im Parlament","% der Sitze",["frauen im parlament","frauenquote","abgeordnete frauen","politikerinnen"]],
-["FR.INR.RINR","Realzins","%",["zins","zinsen","realzins"]]
-];
-const CTRY={"deutschland":"DE","brd":"DE","osterreich":"AT","schweiz":"CH","frankreich":"FR","grossbritannien":"GB","vereinigtes konigreich":"GB","england":"GB","uk":"GB","irland":"IE","niederlande":"NL","holland":"NL","belgien":"BE","luxemburg":"LU","spanien":"ES","portugal":"PT","italien":"IT","griechenland":"GR","polen":"PL","tschechien":"CZ","slowakei":"SK","ungarn":"HU","rumanien":"RO","bulgarien":"BG","kroatien":"HR","slowenien":"SI","serbien":"RS","danemark":"DK","schweden":"SE","norwegen":"NO","finnland":"FI","island":"IS","estland":"EE","lettland":"LV","litauen":"LT","ukraine":"UA","russland":"RU","belarus":"BY","weissrussland":"BY","turkei":"TR","israel":"IL","iran":"IR","irak":"IQ","syrien":"SY","saudi-arabien":"SA","saudiarabien":"SA","vereinigte arabische emirate":"AE","emirate":"AE","katar":"QA","agypten":"EG","marokko":"MA","algerien":"DZ","tunesien":"TN","nigeria":"NG","ghana":"GH","kenia":"KE","athiopien":"ET","sudafrika":"ZA","tansania":"TZ","indien":"IN","pakistan":"PK","bangladesch":"BD","china":"CN","japan":"JP","sudkorea":"KR","korea":"KR","nordkorea":"KP","taiwan":"TW","indonesien":"ID","thailand":"TH","vietnam":"VN","philippinen":"PH","malaysia":"MY","singapur":"SG","australien":"AU","neuseeland":"NZ","kanada":"CA","usa":"US","vereinigte staaten":"US","amerika":"US","mexiko":"MX","kuba":"CU","brasilien":"BR","argentinien":"AR","chile":"CL","peru":"PE","kolumbien":"CO","venezuela":"VE","mongolei":"MN","kasachstan":"KZ","afghanistan":"AF","welt":"WLD","weltweit":"WLD","eu":"EUU","europaische union":"EUU"};
-const CNAME={WLD:"Welt",EUU:"EU"};for(const k in CTRY){const c=CTRY[k];if(!CNAME[c])CNAME[c]=k.replace(/(^|[\s-])\S/g,s=>s.toUpperCase())}
-Object.assign(CNAME,{DE:"Deutschland",AT:"Österreich",FR:"Frankreich",GB:"Vereinigtes Königreich",US:"USA",TR:"Türkei",EG:"Ägypten",ZA:"Südafrika",KR:"Südkorea",ET:"Äthiopien",DK:"Dänemark",RO:"Rumänien",SA:"Saudi-Arabien",AE:"Emirate"});
-const snorm=s=>' '+s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/ß/g,'ss').replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ')+' ';
-function parseQ(q){
-  const n=snorm(q),c=[];
-  Object.keys(CTRY).sort((a,b)=>b.length-a.length).forEach(k=>{if(n.includes(' '+k+' ')&&!c.includes(CTRY[k]))c.push(CTRY[k])});
-  const ym=[...q.matchAll(/\b(19[6-9]\d|20[0-2]\d)\b/g)].map(m=>+m[1]);
-  const scored=IND.map(r=>({r,s:r[3].reduce((a,k)=>a+(n.includes(k)?k.length:0),0)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4).map(x=>x.r);
-  return {c:c.slice(0,4),y:ym,ind:scored};
-}
-const fmt=(v,unit)=>{if(v==null)return '–';const a=Math.abs(v);if(unit==='US-Dollar'||unit==='Personen'||unit==='Ankünfte pro Jahr'||unit==='im Ausland Geborene'){if(a>=1e12)return (v/1e12).toLocaleString('de-DE',{maximumFractionDigits:2})+' Bio.';if(a>=1e9)return (v/1e9).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mrd.';if(a>=1e6)return (v/1e6).toLocaleString('de-DE',{maximumFractionDigits:1})+' Mio.'}return v.toLocaleString('de-DE',{maximumFractionDigits:a<10?2:1})};
-function spark(series,yr){
-  const pts=series.filter(p=>p.v!=null);if(pts.length<2)return '';
-  const W=280,H=56,x0=pts[0].y,x1=pts[pts.length-1].y,vs=pts.map(p=>p.v),lo=Math.min(...vs),hi=Math.max(...vs),r=hi-lo||1;
-  const X=y=>((y-x0)/((x1-x0)||1))*W,Y=v=>H-4-((v-lo)/r)*(H-8);
-  const d=pts.map((p,i)=>(i?'L':'M')+X(p.y).toFixed(1)+' '+Y(p.v).toFixed(1)).join(' ');
-  const hp=pts.find(p=>p.y===yr);
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/>${hp?`<circle cx="${X(hp.y).toFixed(1)}" cy="${Y(hp.v).toFixed(1)}" r="3.5"/>`:''}</svg><div class="sx"><span>${x0}</span><span>${x1}</span></div>`;
-}
-async function wb(code,countries){
-  const url=`https://api.worldbank.org/v2/country/${countries.join(';')}/indicator/${code}?format=json&per_page=500&date=1990:2026`;
-  const ck='wb:'+code+':'+countries.join(';'),cache=store.get('wbc',{});let j;
-  if(cache[ck]&&Date.now()-cache[ck].t<864e5)j=cache[ck].j;
-  else{j=await (await fetch(url,{signal:timeout(45000)})).json();
-    if(Array.isArray(j)&&j[1]){cache[ck]={t:Date.now(),j:[{lastupdated:j[0].lastupdated},j[1].map(r=>({country:{id:r.country.id},countryiso3code:r.countryiso3code,date:r.date,value:r.value}))]};
-      const ks=Object.keys(cache);if(ks.length>30)ks.sort((a,b)=>cache[a].t-cache[b].t).slice(0,ks.length-30).forEach(k=>delete cache[k]);store.set('wbc',cache)}}
-  if(!Array.isArray(j)||!j[1])return null;
-  const by={};for(const r of j[1]){for(const c of countries){if(r.country.id===c||r.countryiso3code===c)(by[c]=by[c]||[]).push({y:+r.date,v:r.value})}}
-  for(const k in by)by[k].sort((a,b)=>a.y-b.y);
-  return {by,updated:j[0].lastupdated};
-}
-function extCards(q){const e=encodeURIComponent(q);return `<h3 class="mt3">Weitere Quellen</h3><div class="ext">
-<a class="extc" href="https://de.statista.com/statistik/suche/?q=${e}" target="_blank" rel="noopener">Statista<span>Studien und Grafiken, teils kostenpflichtig</span></a>
-<a class="extc" href="https://ourworldindata.org/search?q=${e}" target="_blank" rel="noopener">Our World in Data<span>Frei zugängliche Grafiken weltweit</span></a>
-<a class="extc" href="https://www.destatis.de/SiteGlobals/Forms/Suche/Expertensuche_Formular.html?templateQueryString=${e}" target="_blank" rel="noopener">Destatis<span>Statistisches Bundesamt</span></a>
-<a class="extc" href="https://ec.europa.eu/eurostat/de/search?text=${e}" target="_blank" rel="noopener">Eurostat<span>Statistiken der EU</span></a></div>`}
-async function searchStats(q){
-  const out=$('sOut');q=q.trim();if(!q){out.innerHTML='';return}
-  const p=parseQ(q);let note='';
-  if(!p.c.length){p.c=['DE'];note='Kein Land erkannt, ich zeige Deutschland. '}
-  if(!p.ind.length){out.innerHTML=`<p class="sub">Dazu habe ich in den Weltbank-Daten nichts Passendes gefunden. Probier ein Thema wie Geburtenrate, Inflation, Arbeitslosigkeit, CO₂ oder Lebenserwartung, oder such in den Quellen unten.</p>${extCards(q)}`;return}
-  const yr=p.y[0];const myId=Symbol();searchStats.cur=myId;
-  out.innerHTML=`<p class="sub" id="sStat">${esc(note)}Frage die Weltbank an. Das kann beim ersten Mal bis zu 20 Sekunden dauern …</p>${p.ind.map((r,i)=>`<div class="stat skel" id="sc${i}"><span class="cat">${esc(r[1])}</span><div class="vals"><div><span class="who">wird geladen …</span><b>&nbsp;</b></div></div></div>`).join('')}${extCards(q)}`;
-  let ok=0,err=0,done=0;
-  await Promise.all(p.ind.map(async(r,i)=>{
-    let html='';
-    try{const d=await wb(r[0],p.c);
-      if(d){const rows=p.c.map(c=>{const s=d.by[c]||[];const hit=yr?s.find(x=>x.y===yr&&x.v!=null):[...s].reverse().find(x=>x.v!=null);return {c,s,hit}}).filter(x=>x.s.length);
-      if(rows.length&&rows.some(x=>x.hit)){
-        const link=`https://data.worldbank.org/indicator/${r[0]}?locations=${p.c.map(c=>({WLD:'1W',EUU:'EU'})[c]||c).join('-')}`;
-        const main=rows.find(x=>x.hit)||rows[0];
-        html=`<a class="stat" href="${esc(link)}" target="_blank" rel="noopener"><span class="cat">${esc(r[1])}</span>
-        <div class="vals">${rows.map(x=>`<div><span class="who">${esc(CNAME[x.c]||x.c)}${x.hit?' · '+x.hit.y:''}</span><b>${x.hit?fmt(x.hit.v,r[2]):'keine Daten'+(yr?' für '+yr:'')}</b></div>`).join('')}</div>
-        <span class="unit">${esc(r[2])}</span>${spark(main.s,main.hit&&main.hit.y)}
-        <span class="src">Weltbank, Stand ${esc(d.updated||'')} · Tippen zum Öffnen</span></a>`;ok++}}
-    }catch(e){err++}
-    if(searchStats.cur!==myId)return;
-    const el=$('sc'+i);if(el){if(html)el.outerHTML=html;else el.remove()}
-    done++;
-  }));
-  if(searchStats.cur!==myId)return;
-  $('sStat').textContent=note+(ok?ok+' passende Statistik'+(ok===1?'':'en')+(yr?' für '+yr+'':', jeweils der neueste Wert')+'.':err?'Die Weltbank hat nicht geantwortet. Versuch es gleich noch einmal.':'Für diese Auswahl hat die Weltbank keine Werte.');
-}
-const SAMPLES=["Geburtenrate China 2020","Inflation Deutschland","Arbeitslosigkeit Spanien Italien","CO2 pro Kopf USA China","Lebenserwartung Japan","Militärausgaben Polen"];
-$('sChips').innerHTML=SAMPLES.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');
-$('sChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('sQ').value=b.textContent;searchStats(b.textContent)});
-$('sSearch').addEventListener('submit',e=>{e.preventDefault();$('sQ').blur();searchStats($('sQ').value)});
 
 /* Länder-Quiz */
 const C=[
@@ -668,136 +562,55 @@ lb.addEventListener('click',e=>{
 loadMap();
 nextLand();
 
-/* Faktencheck (Gemini, Gratis-Tarif, Schlüssel nur lokal) */
+/* Tagesartikel: Daten im Script-Block articleData (tägliche Aufgabe), Gemerkte komplett in mt_artSaved */
 {
-const FCV='9.12. 23:59';
-const PREF=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-flash-latest','gemini-flash-lite-latest'];
-let MODELS=(store.get('fcModels',null)||{}).list||PREF.slice(0,2);
-async function loadModels(key){
-  const c=store.get('fcModels',null);if(c&&c.day===ptDay()&&c.list&&c.list.length){MODELS=c.list;return}
-  try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=1000',{headers:{'x-goog-api-key':key}});if(!r.ok)return;const j=await r.json();
-    const ok=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))
-      .filter(n=>/^gemini-.*flash/.test(n)&&!/tts|live|image|audio|embed|exp|robotics|computer/.test(n));
-    const ver=n=>{const m=n.match(/gemini-(\d+(?:\.\d+)?)/);return m?+m[1]:0};
-    ok.sort((a,b)=>{const pa=PREF.indexOf(a),pb=PREF.indexOf(b);if(pa>=0||pb>=0)return(pa<0?99:pa)-(pb<0?99:pb);
-      const pr=n=>/preview/.test(n)?1:0;return pr(a)-pr(b)||ver(b)-ver(a)||(/lite/.test(a)?1:0)-(/lite/.test(b)?1:0)});
-    if(ok.length){MODELS=ok.slice(0,3);store.set('fcModels',{day:ptDay(),list:MODELS})}
-  }catch(e){}
+let ARTS=[];try{ARTS=JSON.parse($('articleData').textContent).articles||[]}catch(e){}
+ARTS.sort((a,b)=>b.date.localeCompare(a.date));
+const aid=a=>a.date+'|'+a.title;
+const saved=()=>store.get('artSaved',[]);
+const isSaved=a=>saved().some(s=>aid(s)===aid(a));
+const ddate=d=>new Date(d+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'});
+const words=a=>[a.lead,...(a.sections||[]).flatMap(s=>s.p)].join(' ').split(/\s+/).length;
+let view=store.get('artView','heute'),cur=null;
+function cnt(){const n=saved().length;$('aCnt').textContent=n?n:''}
+function toggle(a){let s=saved();if(isSaved(a))s=s.filter(x=>aid(x)!==aid(a));else s.unshift(a);store.set('artSaved',s);cnt()}
+function article(a,back){
+  cur=a;
+  const box=(a.facts||[]).length?`<dl class="box">${a.facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'';
+  const toc=(a.sections||[]).length>2?`<ol class="toc">${a.sections.map((s,i)=>`<li><a href="#" data-sec="${i}">${esc(s.h)}</a></li>`).join('')}</ol>`:'';
+  $('aOut').innerHTML=`${back?'<button class="back" id="aBack">‹ Zurück</button>':''}<article class="art">
+<div class="kick"><span>${esc(a.type||'Artikel')} · ${Math.max(1,Math.round(words(a)/200))} Min. · ${a.date===dayKey?'heute':esc(ddate(a.date))}</span><button class="save${isSaved(a)?' on':''}" id="aSave">${isSaved(a)?'Gemerkt ✓':'Merken'}</button></div>
+<h2>${esc(a.title)}</h2><p class="lead">${esc(a.lead||'')}</p>${box}${toc}
+${(a.sections||[]).map((s,i)=>`<h3 id="as${i}">${esc(s.h)}</h3>${s.p.map(p=>`<p>${esc(p)}</p>`).join('')}`).join('')}
+${(a.links||[]).length?`<div class="more">Weiterlesen${a.links.map(([t,u])=>/^https:/.test(u)?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`:'').join('')}</div>`:''}
+</article>`;
+  if(back)$('aBack').onclick=()=>{showA(view);window.scrollTo(0,0)};
+  $('aSave').onclick=e=>{toggle(a);const on=isSaved(a);e.target.classList.toggle('on',on);e.target.textContent=on?'Gemerkt ✓':'Merken'};
 }
-const SYS=`Du bist ein sorgfältiger, unparteiischer Faktenprüfer. Recherchiere mit der Google-Suche und stütze dich nur auf seriöse Quellen: Wissenschaft und Fachzeitschriften, Behörden und Statistikämter, Nachrichtenagenturen und Qualitätsmedien, anerkannte Fachverbände und Faktencheck-Redaktionen. Keine Foren, keine Werbeseiten.
-Antworte auf Deutsch, knapp und sachlich, und halte dich exakt an dieses Format ohne Markdown-Überschriften:
-EINORDNUNG: <genau eins von: Stimmt | Stimmt größtenteils | Teils, teils | Ansichtssache | Eher falsch | Falsch | Unklar>
-KURZ: <2 bis 3 Sätze neutrale Antwort mit den wichtigsten Zahlen und Fakten>
-DAFÜR:
-- <stärkstes Argument oder Beleg dafür, möglichst mit Zahl, Jahr oder Quelle im Satz>
-- <weiteres>
-DAGEGEN:
-- <stärkstes Argument oder Beleg dagegen>
-- <weiteres>
-FAZIT: <1 bis 2 Sätze, was man sicher sagen kann und was offen bleibt>
-Gib bei Meinungs- und Geschmacksfragen (zum Beispiel „bester Spieler aller Zeiten“) beiden Seiten gleich viel Gewicht und gleich viele Punkte, und nenne die Kriterien, an denen es hängt. Erfinde keine Zahlen. Schreib keine URLs in den Text. Das heutige Datum ist ${new Date().toLocaleDateString('de-DE')}.`;
-const EX=['Ist Ronaldo der beste Fußballer aller Zeiten?','Macht Kaffee süchtig?','Ist Atomkraft klimafreundlich?','Hat Deutschland die höchsten Strompreise Europas?','Nutzen wir nur 10 Prozent unseres Gehirns?'];
-const ptDay=()=>new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'});
-function resetAt(){const n=new Date(),pt=new Date(n.toLocaleString('en-US',{timeZone:'America/Los_Angeles'})),d=n-pt;const m=new Date(pt);m.setHours(24,0,0,0);return new Date(m.getTime()+d).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})}
-const lim=()=>Math.max(1,+store.get('fcLim',20)||20);
-function q(){let x=store.get('fcQ',null);if(!x||x.day!==ptDay())x={day:ptDay(),n:{},out:{}};return x}
-function bump(m,out){const x=q();x.n[m]=(x.n[m]||0)+1;if(out)x.out[m]=1;store.set('fcQ',x)}
-function exhaust(m){const x=q();x.out[m]=1;store.set('fcQ',x)}
-function left(m){if(!m)return 0;const x=q();return x.out[m]?0:Math.max(0,lim()-(x.n[m]||0))}
-function showQuota(){
-  const key=store.get('fcKey','');const el=$('fcQuota');
-  if(!key){el.innerHTML='';return}
-  const x=q(),used=MODELS.reduce((s,m)=>s+(x.n[m]||0),0),rest=MODELS.reduce((s,m)=>s+left(m),0),tot=lim()*MODELS.length;
-  el.innerHTML=`Heute noch etwa <b>${rest} von ${tot}</b> Faktenchecks frei (${used} genutzt). Neues Kontingent ab ${resetAt()} Uhr. <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">Genaue Nutzung bei Google</a> · Version ${FCV}`;
+function list(items,del){
+  if(!items.length){$('aOut').innerHTML=`<p class="empty">${del?'Noch nichts gemerkt. Tippe bei einem Artikel auf „Merken“, dann findest du ihn hier jederzeit wieder.':'Noch keine Artikel.'}</p>`;return}
+  $('aOut').innerHTML=`<ul class="alist">${items.map((a,i)=>`<li><button class="open" data-i="${i}"><b>${esc(a.title)}</b><small>${esc(a.type||'Artikel')} · ${esc(ddate(a.date))}${!del&&isSaved(a)?' · gemerkt':''}</small></button>${del?`<button class="x" data-d="${i}" aria-label="Nicht mehr merken">×</button>`:''}</li>`).join('')}</ul>`;
+  $('aOut').querySelector('.alist').onclick=e=>{const o=e.target.closest('.open'),d=e.target.closest('.x');
+    if(o){article(items[+o.dataset.i],true);window.scrollTo(0,0)}
+    else if(d){toggle(items[+d.dataset.d]);showA('merk')}};
 }
-function setup(){
-  $('fcOut').innerHTML=`<div class="fc"><h3>Einmalig einrichten, kostenlos</h3>
-  <p>Der Faktencheck nutzt Googles KI Gemini im Gratis-Tarif. Dafür brauchst du einen eigenen kostenlosen Schlüssel:</p>
-  <ol><li>Öffne <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> und melde dich mit deinem Google-Konto an.</li>
-  <li>Tippe auf „API-Schlüssel erstellen“ (Englisch: „Create API key“). Keine Kreditkarte nötig.</li>
-  <li>Öffne den Schlüssel, tippe auf „Copy key“ (der vollständige Schlüssel beginnt mit „AQ.“ oder „AIza“) und füge ihn hier ein.</li></ol>
-  <div class="search" style="margin:6px 0 10px"><input id="fcKey2" type="password" autocomplete="off" spellcheck="false" placeholder="Schlüssel hier einfügen" aria-label="Gemini-Schlüssel"><button class="btn" type="button" id="fcSave2">Speichern</button></div>
-  <p class="sub">Solange du kein Abrechnungskonto hinterlegst, kostet es nichts. Ist das Tageskontingent leer, kommt einfach eine Meldung. Ändern kannst du den Schlüssel später ganz unten unter „Einstellungen“. Version ${FCV}</p></div>`;
-  $('fcSave2').addEventListener('click',()=>{const k=$('fcKey2').value.trim();if(!k)return;store.set('fcKey',k);store.set('fcModels',null);$('fcKey').value=k;$('fcOut').innerHTML='<div class="fc"><h3>Schlüssel gespeichert</h3><p>Tippe oben eine Frage ein oder wähle ein Beispiel.</p></div>';showQuota()});
+function showA(v){
+  view=v;store.set('artView',v);cnt();
+  document.querySelectorAll('#aSeg .segb').forEach(b=>b.classList.toggle('act',b.dataset.a===v));
+  if(v==='merk')list(saved(),true);
+  else if(v==='archiv')list(ARTS,false);
+  else if(ARTS.length)article(ARTS.find(a=>a.date===dayKey)||ARTS[0],false);
+  else $('aOut').innerHTML='<p class="empty">Der Artikel für heute kommt mit dem nächsten Morgen-Update.</p>';
 }
-const VCLS={'Stimmt':'ok','Stimmt größtenteils':'ok','Falsch':'no','Eher falsch':'no','Teils, teils':'mix','Ansichtssache':'mix','Unklar':'mix'};
-function parse(t){
-  t=t.replace(/\*\*/g,'');
-  const sec=(name,next)=>{const r=new RegExp(name+':\\s*([\\s\\S]*?)(?=\\n\\s*(?:'+next+'):|$)','i');const m=t.match(r);return m?m[1].trim():''};
-  const all='EINORDNUNG|KURZ|DAFÜR|DAGEGEN|FAZIT';
-  const list=s=>s.split('\n').map(l=>l.replace(/^\s*[-•*]\s*/,'').trim()).filter(Boolean);
-  const o={v:sec('EINORDNUNG',all).split('\n')[0].replace(/[<>.]/g,'').trim(),k:sec('KURZ',all),pro:list(sec('DAFÜR',all)),con:list(sec('DAGEGEN',all)),f:sec('FAZIT',all)};
-  if(!o.k&&!o.pro.length)o.k=t.trim();
-  return o;
-}
-function render(r){
-  const o=parse(r.text);
-  const srcs=r.src.map(s=>`<li><a href="${esc(s.uri)}" target="_blank" rel="noopener">${esc(s.title||'Quelle')}<span>über Google-Suche geöffnet</span></a></li>`).join('');
-  $('fcOut').innerHTML=`<article class="fc"><h3>${esc(r.q)}</h3>
-  ${o.v?`<span class="verd ${VCLS[o.v]||'mix'}">${esc(o.v)}</span>`:''}
-  ${o.k?`<p>${esc(o.k)}</p>`:''}
-  ${o.pro.length||o.con.length?`<div class="sides"><div class="side pro"><h4>Dafür spricht</h4><ul>${o.pro.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
-  <div class="side con"><h4>Dagegen spricht</h4><ul>${o.con.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>`:''}
-  ${o.f?`<p><b>Fazit:</b> ${esc(o.f)}</p>`:''}
-  <div class="src-h">Quellen (${r.src.length})</div>${r.noS?'<p class="sub">Die Google-Suche war für dieses Modell im Gratis-Tarif nicht verfügbar. Die Antwort stammt nur aus dem Wissen der KI, bitte selbst nachprüfen.</p>':''}${r.src.length?`<ul class="srcs">${srcs}</ul>`:'<p class="sub">Die KI hat diesmal keine Quellen geliefert. Prüfe die Aussage lieber nach.</p>'}
-  ${r.sugg?`<iframe class="gsugg" sandbox="allow-popups allow-popups-to-escape-sandbox" title="Google-Suchvorschläge" srcdoc="${esc('<base target=_blank>'+r.sugg)}"></iframe>`:''}
-  <div class="meta">KI-Antwort von Google Gemini (${esc(r.m)}), ${esc(r.at)}. KI kann sich irren, wichtige Punkte bitte in den Quellen nachlesen.</div></article>`;
-}
-async function ask(m,qq,key,search=true){
-  const ctl=new AbortController();const to=setTimeout(()=>ctl.abort(),60000);
-  try{
-    const res=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':key},
-      body:JSON.stringify({systemInstruction:{parts:[{text:SYS}]},contents:[{role:'user',parts:[{text:'Prüfe: '+qq}]}],...(search?{tools:[{google_search:{}}]}:{}),generationConfig:{temperature:0.3}})});
-    const j=await res.json().catch(()=>({}));
-    return {status:res.status,j};
-  }finally{clearTimeout(to)}
-}
-let busy=false;
-async function check(qq){
-  qq=(qq||'').trim();if(!qq||busy)return;
-  const key=store.get('fcKey','');if(!key){setup();return}
-  busy=true;await loadModels(key);$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p class="sub">Suche Quellen und wäge ab, das dauert etwa 10 bis 30 Sekunden …</p></div>`;
-  let err='';
-  try{
-    for(const m of MODELS){
-      if(!left(m))continue;
-      let r,noS=false;try{r=await ask(m,qq,key);
-        if((r.status===400||r.status===429)&&/search|ground|tool/i.test(JSON.stringify(r.j.error||''))){r=await ask(m,qq,key,false);noS=true}
-      }catch(e){err=e.name==='AbortError'?'Google hat nicht rechtzeitig geantwortet. Versuch es gleich noch einmal.':'Keine Verbindung zu Google. Der Faktencheck funktioniert nur in der App unter thethefault.github.io, nicht in der Claude-Vorschau.';break}
-      if(r.status===404){MODELS=MODELS.filter(x=>x!==m);store.set('fcModels',{day:ptDay(),list:MODELS});err='Google kennt das Modell '+m+' für deinen Schlüssel nicht (404: '+((r.j.error&&r.j.error.message)||'ohne Text')+').';continue}
-      if(r.status===429){exhaust(m);err='Das heutige Gratis-Kontingent ist aufgebraucht. Ab '+resetAt()+' Uhr geht es wieder.';continue}
-      if(r.status===400||r.status===403){const msg=(r.j.error&&r.j.error.message)||'';err=/key/i.test(msg)?'Der Schlüssel wurde nicht akzeptiert. Prüfe ihn unter Einstellungen.':'Google hat die Anfrage abgelehnt: '+msg;if(/key/i.test(msg))$('fcSet').open=true;break}
-      if(r.status>=500){err='Google ist gerade überlastet. Versuch es gleich noch einmal.';bump(m);continue}
-      if(r.status!==200){err='Unerwartete Antwort von Google ('+r.status+', Modell '+m+'): '+((r.j.error&&r.j.error.message)||'ohne Text');break}
-      bump(m);
-      const c=(r.j.candidates||[])[0]||{};const text=((c.content&&c.content.parts)||[]).map(p=>p.text||'').join('');
-      if(!text){err='Google hat keine Antwort geliefert (vielleicht gesperrtes Thema). Formuliere die Frage etwas anders.';break}
-      const gm=c.groundingMetadata||{};const seen=new Set();
-      const src=(gm.groundingChunks||[]).map(g=>g.web).filter(w=>w&&/^https:\/\//.test(w.uri)&&!seen.has(w.title)&&seen.add(w.title));
-      const res={q:qq,text,src,m,noS,sugg:(gm.searchEntryPoint&&gm.searchEntryPoint.renderedContent)||'',at:new Date().toLocaleString('de-DE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})};
-      store.set('fcLast',res);render(res);err='';break;
-    }
-    if(err)$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc(err)}</p><p class="sub">Versuchte Modelle: ${esc(MODELS.join(', ')||'keine')} · App-Version ${FCV}</p></div>`;
-    else if(!$('fcOut').querySelector('article')&&!MODELS.some(left))$('fcOut').innerHTML=`<div class="fc"><h3>${esc(qq)}</h3><p>${esc('Das heutige Gratis-Kontingent ist aufgebraucht. Ab '+resetAt()+' Uhr geht es wieder.')}</p></div>`;
-  }finally{busy=false;showQuota()}
-}
-function showF(f){store.set('fsub',f);$('f-check').hidden=f!=='check';$('f-stat').hidden=f!=='stat';document.querySelectorAll('#fSeg .segb').forEach(b=>b.classList.toggle('act',b.dataset.f===f))}
-$('fSeg').addEventListener('click',e=>{const b=e.target.closest('.segb');if(b)showF(b.dataset.f)});
-showF(store.get('fsub','check')==='stat'?'stat':'check');
-$('fcChips').innerHTML=EX.map(s=>`<button class="chip" type="button">${esc(s)}</button>`).join('');
-$('fcChips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('fcQ').value=b.textContent;check(b.textContent)});
-$('fcForm').addEventListener('submit',e=>{e.preventDefault();$('fcQ').blur();check($('fcQ').value)});
-$('fcKey').value=store.get('fcKey','');$('fcLim').value=lim();
-$('fcSave').addEventListener('click',()=>{store.set('fcKey',$('fcKey').value.trim());store.set('fcModels',null);store.set('fcLim',Math.max(1,+$('fcLim').value||20));$('fcSet').open=false;showQuota();
-  const last=store.get('fcLast',null);if(!store.get('fcKey',''))setup();else if(last)render(last);else $('fcOut').innerHTML=''});
-if(!store.get('fcKey',''))setup();else{const last=store.get('fcLast',null);if(last)render(last)}
-showQuota();$('fcVer').textContent='App-Version '+FCV;
+$('aSeg').addEventListener('click',e=>{const b=e.target.closest('.segb');if(b)showA(b.dataset.a)});
+$('aOut').addEventListener('click',e=>{const a=e.target.closest('[data-sec]');if(!a)return;e.preventDefault();$('as'+a.dataset.sec).scrollIntoView({behavior:'smooth'})});
+showA(view==='merk'||view==='archiv'?view:'heute');
 }
 
 /* Tabs */
 const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','merkfeld.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
 function trim(f){try{const css=TRIM[f.dataset.src];const d=f.contentDocument;if(css&&d&&!d.getElementById('shellTrim')){const s=d.createElement('style');s.id='shellTrim';s.textContent=css+'body{padding-top:0!important}';d.head.appendChild(s)}}catch(e){}}
-const TABS=['spiele','mathe','heute','fakten'];
+const TABS=['spiele','mathe','heute','artikel'];
 const GAMES=['quiz','merkfeld','laender'];
 let game=store.get('game','quiz');if(!GAMES.includes(game))game='quiz';
 function showGame(g){
@@ -808,7 +621,7 @@ function showGame(g){
   const f=$('g-'+g);if(f.tagName==='IFRAME'&&!f.src){f.addEventListener('load',()=>trim(f));f.src=f.dataset.src}
 }
 function show(t){
-  if(t==='statistik')t='fakten';
+  if(t==='statistik'||t==='fakten')t='artikel';
   if(GAMES.includes(t)){game=t;t='spiele'}
   if(!TABS.includes(t))t='heute';
   TABS.forEach(k=>{$('t-'+k).hidden=k!==t});
