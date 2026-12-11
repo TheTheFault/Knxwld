@@ -116,6 +116,13 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
 .pc.ok{border:2px solid var(--good)}.pc.ok .pn{background:var(--good)}.pc.no{border:2px solid var(--bad)}.pc.no .pn{background:var(--bad)}.pc .fixn{font-size:13px;color:var(--bad);font-weight:600;display:block;margin-top:4px}.pc:disabled{cursor:default;opacity:1}
 .grp{font:700 calc(var(--fs,12px)*1.25) Inter,system-ui,sans-serif;text-anchor:middle;opacity:.75;pointer-events:none;letter-spacing:.02em}.hull{opacity:.07;pointer-events:none}
 .exres{font-weight:700;font-size:18px;margin:14px 0 0}.exres.ok{color:var(--good)}.exres.no{color:var(--bad)}
+.kphead{display:flex;gap:14px;align-items:center;margin-bottom:6px}.kphead h2{margin-bottom:2px}
+.kpimg{flex:none;width:76px;height:76px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--acc);color:var(--bg);font:600 26px Spectral,Georgia,serif;border:2px solid var(--line)}
+.kpimg.has{background:var(--card)}.kpimg img{width:100%;height:100%;object-fit:cover;object-position:50% 20%}
+.kpsub{margin:0;color:var(--mute);font-size:15px;font-style:italic}
+.kph{font-size:17px;margin:18px 0 6px;color:var(--acc);letter-spacing:.01em}
+a.btn.lnk{display:flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
+details.lst{margin-top:22px;border-top:1px solid var(--line);padding-top:6px}details.lst summary{cursor:pointer;color:var(--acc);font-weight:600;min-height:44px;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -125,7 +132,7 @@ textarea:focus-visible{outline:3px solid var(--acc);outline-offset:1px}
     <button data-v="raetsel" role="tab">Rätsel</button>
     <button data-v="abfrage" role="tab">Abfrage</button>
     <button data-v="netz" role="tab">Netz</button>
-    <button data-v="stand" role="tab">Stand</button>
+    <button data-v="koepfe" role="tab">Köpfe</button>
   </div>
   <main id="view"><p class="note">Lädt…</p></main>
 </div>
@@ -1963,6 +1970,322 @@ la1-abb | la1-24 | Für lineare Abbildungen prüft man Injektivität einfach am 
 la1-abb | la1-12 | Ein Isomorphismus ist eine bijektive lineare Abbildung.
 m-substit | m-wider | Zum Schluss immer die Probe: Substitution liefert nur notwendige Bedingungen.
 </script>
+<script type="text/plain" id="koepfe">
+@K | euler | Leonhard Euler | 1707–1783 | Leonhard_Euler | Der fleißigste Mathematiker der Geschichte
+L: Geboren in Basel, Schüler von Johann Bernoulli. Mit 20 ging er an die Akademie in Sankt Petersburg, 1741 nach Berlin zu Friedrich dem Großen, 1766 zurück nach Petersburg. Ab 1771 war er fast vollständig blind und diktierte seine Arbeiten; seine Produktivität ließ trotzdem nicht nach. Er hinterließ über 800 Schriften.
+A: - Löste 1735 das **Basler Problem**: $\sum_{n\ge1} 1/n^2=\pi^2/6$.
+- Führte die Zeichen $e$, $i$, $f(x)$ und $\sum$ ein und machte $\pi$ populär.
+- **Eulersche Formel** $e^{ix}=\cos x+i\sin x$, daraus $e^{i\pi}+1=0$.
+- **Königsberger Brückenproblem** (1736): Beginn der Graphentheorie.
+- Satz von Euler-Fermat, Polyederformel $E-K+F=2$.
+W: Euler machte die Funktion zum zentralen Objekt der Analysis; seine Lehrbücher prägten die Schreibweise, die du heute benutzt. Laplace riet: „Lest Euler, er ist unser aller Meister.“
+= a1-sumsq, a1-euler, la1-euler, a1-sincos
+
+@K | gauss | Carl Friedrich Gauß | 1777–1855 | Carl_Friedrich_Gauß | Der Fürst der Mathematiker
+L: Sohn eines Braunschweiger Handwerkers; der Herzog von Braunschweig finanzierte sein Studium in Göttingen. Ab 1807 leitete er die Göttinger Sternwarte und blieb dort bis zu seinem Tod. Er veröffentlichte nur, was ganz ausgereift war: „pauca sed matura“, wenig, aber reif.
+A: - Mit 18 (1796): Konstruktion des **regelmäßigen 17-Ecks** mit Zirkel und Lineal.
+- Doktorarbeit 1799: Beweis des **Fundamentalsatzes der Algebra**.
+- **Disquisitiones Arithmeticae** (1801): Kongruenzen und quadratisches Reziprozitätsgesetz, die Grundlage der modernen Zahlentheorie.
+- Bahnberechnung des Zwergplaneten Ceres, Methode der kleinsten Quadrate, Normalverteilung.
+- Theorema egregium der Differentialgeometrie (1827).
+W: Gauß verband reine Mathematik mit Astronomie, Landvermessung und Physik (Telegraf mit Weber, 1833). Das Eliminationsverfahren trägt seinen Namen, obwohl es in China schon 2000 Jahre früher bekannt war.
+= la1-fta, la1-gauss, la1-zn
+
+@K | newton | Isaac Newton | 1643–1727 | Isaac_Newton | Analysis und Physik aus einem Guss
+L: Geboren in Woolsthorpe (England), Studium in Cambridge. In den Pestjahren 1665/66 entwickelte er zu Hause die Grundideen von Infinitesimalrechnung, Optik und Gravitation. Ab 1669 Lucasischer Professor in Cambridge, später Leiter der Königlichen Münze und Präsident der Royal Society.
+A: - **Fluxionsrechnung**: Ableiten und Integrieren als zueinander inverse Operationen.
+- **Binomische Reihe** für beliebige Exponenten.
+- **Newton-Verfahren** zur Bestimmung von Nullstellen.
+- **Principia** (1687): Bewegungsgesetze und Gravitationsgesetz, mathematisch hergeleitet.
+W: Mit Newton wurde Mathematik zur Sprache der Physik. Der Prioritätsstreit mit Leibniz trennte jahrzehntelang englische und kontinentale Mathematik; durchgesetzt hat sich Leibniz' handlichere Notation.
+= a1-37, a1-11
+
+@K | leibniz | Gottfried Wilhelm Leibniz | 1646–1716 | Gottfried_Wilhelm_Leibniz | Universalgelehrter und Erfinder der Notation
+L: Geboren in Leipzig, Jurist, Diplomat und Bibliothekar am Hof in Hannover. In Paris (1672–1676) lernte er bei Huygens die moderne Mathematik kennen und entwickelte unabhängig von Newton die Infinitesimalrechnung. Er baute eine Rechenmaschine für alle vier Grundrechenarten.
+A: - Erste Veröffentlichung der Differentialrechnung (1684) mit den Zeichen $dx$, $\frac{dy}{dx}$ und $\int$.
+- **Leibniz-Kriterium** für alternierende Reihen und die Reihe $1-\frac13+\frac15-\dots=\frac\pi4$.
+- Frühe Ideen zu Determinanten und das **Dualsystem**.
+W: Leibniz' Notation ist so gut, dass sie Rechenregeln wie Kettenregel und Substitution fast von selbst nahelegt. Er regte 1700 die Gründung der Berliner Akademie der Wissenschaften an und wurde ihr erster Präsident.
+= a1-23, a1-51, la1-14, a1-kettenr
+
+@K | cauchy | Augustin-Louis Cauchy | 1789–1857 | Augustin-Louis_Cauchy | Der Begründer der strengen Analysis
+L: Geboren in Paris im Jahr der Revolution, zunächst Ingenieur beim Hafenbau in Cherbourg, dann Professor an der École polytechnique. Als überzeugter Royalist verweigerte er 1830 den Eid auf den neuen König und ging für einige Jahre nach Turin und Prag.
+A: - **Cours d'analyse** (1821): Grenzwert, Stetigkeit und Konvergenz erstmals systematisch präzise gefasst.
+- **Cauchy-Folgen**, Cauchy-Kriterium und Cauchy-Produkt von Reihen.
+- Begründung der **Funktionentheorie** (Cauchyscher Integralsatz).
+- Determinanten, Eigenwerte, Cauchy-Schwarz-Ungleichung.
+W: Fast jede Vorlesung Analysis 1 folgt im Kern Cauchys Programm. Mit rund 800 Arbeiten gehört er neben Euler zu den produktivsten Mathematikern überhaupt.
+= a1-4, a1-21, a1-28, la2-17
+
+@K | bolzano | Bernard Bolzano | 1781–1848 | Bernard_Bolzano | Der Priester, der die Stetigkeit erklärte
+L: Geboren in Prag, Priester und Professor für Religionslehre. Wegen seiner aufklärerischen Predigten wurde er 1819 entlassen und stand unter Polizeiaufsicht. Viele seiner Schriften erschienen erst lange nach seinem Tod.
+A: - Rein analytischer Beweis des **Zwischenwertsatzes** (1817), ohne geometrische Anschauung.
+- Kern des **Satzes von Bolzano-Weierstraß**: Jede beschränkte Folge hat eine konvergente Teilfolge.
+- Eine stetige, nirgends differenzierbare Funktion (um 1830, unveröffentlicht).
+- „Paradoxien des Unendlichen“ (1851), ein Vorläufer der Mengenlehre.
+W: Bolzano war seiner Zeit voraus und wurde lange übersehen. Weierstraß und Cantor griffen seine Ideen Jahrzehnte später auf.
+= a1-29, a1-19, m-intervall
+
+@K | weierstrass | Karl Weierstraß | 1815–1897 | Karl_Weierstraß | Der Vater der ε-δ-Analysis
+L: Geboren in Ostenfelde (Westfalen). Er brach ein Jurastudium ab und war rund 15 Jahre Gymnasiallehrer, unter anderem in Braunsberg. Eine Arbeit über abelsche Funktionen (1854) machte ihn schlagartig berühmt; ab 1856 lehrte er in Berlin.
+A: - Präzisierung von Grenzwert und Stetigkeit mit **ε und δ**.
+- **Gleichmäßige Konvergenz** und das Weierstraß-Kriterium.
+- Eine überall stetige, nirgends differenzierbare Funktion (1872).
+- Approximationssatz: Jede stetige Funktion auf $[a,b]$ ist gleichmäßig durch Polynome annäherbar.
+W: Seine Berliner Vorlesungen prägten Generationen, darunter Cantor und Sofja Kowalewskaja, die er privat unterrichtete. Die „Epsilontik“ deiner Analysis-Vorlesung geht im Wesentlichen auf ihn zurück.
+= a1-12, a1-weier, a1-19, a1-30
+
+@K | riemann | Bernhard Riemann | 1826–1866 | Bernhard_Riemann | Ein kurzes Leben, eine ganze Landkarte der Mathematik
+L: Pfarrerssohn aus Breselenz bei Dannenberg, Studium in Göttingen und Berlin, Doktorand von Gauß. 1859 wurde er Nachfolger von Dirichlet in Göttingen. Er starb mit 39 Jahren an Tuberkulose in Italien.
+A: - **Riemann-Integral** (Habilitationsschrift 1854).
+- Habilitationsvortrag 1854 über die Grundlagen der Geometrie: gekrümmte Räume beliebiger Dimension.
+- **Riemannscher Umordnungssatz**: Eine bedingt konvergente Reihe lässt sich auf jeden Wert umordnen.
+- Primzahlarbeit (1859) mit der **Riemannschen Vermutung**, bis heute offen.
+W: Riemanns Geometrie lieferte Einstein das Werkzeug für die Allgemeine Relativitätstheorie. Die Riemannsche Vermutung ist eines der sieben Millennium-Probleme mit einer Million Dollar Preisgeld.
+= a1-14, a2-rsum, a1-27
+
+@K | cantor | Georg Cantor | 1845–1918 | Georg_Cantor | Der Schöpfer der Mengenlehre
+L: Geboren in Sankt Petersburg, Studium in Zürich und Berlin bei Weierstraß, ab 1869 in Halle. Seine Ideen stießen auf heftigen Widerstand, vor allem von Leopold Kronecker. Er litt wiederholt an Depressionen und starb verarmt während des Ersten Weltkriegs.
+A: - $\mathbb R$ ist **überabzählbar** (1874), später mit dem **Diagonalargument** bewiesen (1891).
+- Unendliche Mengen haben verschiedene Größen: Kardinal- und Ordinalzahlen.
+- Konstruktion der reellen Zahlen aus Cauchy-Folgen rationaler Zahlen.
+- Formulierte die **Kontinuumshypothese**.
+W: Hilbert sagte: „Aus dem Paradies, das Cantor uns geschaffen, soll uns niemand vertreiben können.“ Die Mengenlehre wurde zur Grundsprache der gesamten Mathematik.
+= a1-ueberabz, m-diag, a1-abz, a1-gleichm
+
+@K | dedekind | Richard Dedekind | 1831–1916 | Richard_Dedekind | Was sind und was sollen die Zahlen?
+L: Geboren in Braunschweig, letzter Doktorand von Gauß. Nach Jahren in Göttingen und Zürich lehrte er ab 1862 bis zur Emeritierung an der Technischen Hochschule Braunschweig. Mit Cantor verband ihn eine lange Freundschaft.
+A: - **Dedekindsche Schnitte** (1872): Konstruktion der reellen Zahlen und Begründung ihrer Vollständigkeit.
+- „Was sind und was sollen die Zahlen?“ (1888): Charakterisierung der natürlichen Zahlen, Vorläufer der Peano-Axiome.
+- Begriffe **Ideal** und Zahlkörper in der algebraischen Zahlentheorie.
+W: Dedekind gilt als Wegbereiter der strukturellen Mathematik, die Emmy Noether später ausbaute. Ihr Lieblingssatz: „Es steht alles schon bei Dedekind.“
+= a1-2, a1-peano, la1-ring
+
+@K | noether | Emmy Noether | 1882–1935 | Emmy_Noether | Die Mutter der modernen Algebra
+L: Geboren in Erlangen als Tochter des Mathematikers Max Noether. Nach der Promotion 1907 arbeitete sie jahrelang ohne Bezahlung. Hilbert und Klein holten sie 1915 nach Göttingen, habilitieren durfte sie als Frau erst 1919. 1933 entzogen ihr die Nationalsozialisten die Lehrerlaubnis; sie emigrierte an das Bryn Mawr College in den USA.
+A: - **Noether-Theorem** (1918): Jede kontinuierliche Symmetrie eines physikalischen Systems liefert eine Erhaltungsgröße, etwa Zeitsymmetrie die Energieerhaltung.
+- Idealtheorie in Ringen (1921), noethersche Ringe.
+- Struktureller Aufbau der Algebra über Homomorphismen und Isomorphiesätze.
+W: Ihr Stil, Objekte über Strukturen und Abbildungen zu verstehen, prägt jede heutige Algebra-Vorlesung. Van der Waerdens Lehrbuch „Moderne Algebra“ beruht auf ihren Vorlesungen.
+= la1-ring, la1-34, la1-homo
+
+@K | hilbert | David Hilbert | 1862–1943 | David_Hilbert | Wir müssen wissen, wir werden wissen
+L: Geboren in Königsberg, ab 1895 Professor in Göttingen, das er zusammen mit Felix Klein zum Weltzentrum der Mathematik machte. Im Alter erlebte er, wie die Nationalsozialisten ab 1933 die Göttinger Mathematik zerschlugen.
+A: - **23 Probleme** (Paris 1900), die die Mathematik des 20. Jahrhunderts lenkten.
+- „Grundlagen der Geometrie“ (1899): Geometrie streng axiomatisch.
+- Invariantentheorie, Zahlkörper, Integralgleichungen; daraus der **Hilbertraum**.
+- Hilbert-Programm: die Widerspruchsfreiheit der Mathematik beweisen.
+W: Gödel zeigte 1931, dass das Hilbert-Programm so nicht erfüllbar ist. Die Hilbertschen Probleme und der Hilbertraum, die Grundlage der Quantenmechanik, wirken bis heute.
+= a2-banach, la2-1
+
+@K | goedel | Kurt Gödel | 1906–1978 | Kurt_Gödel | Die Grenzen des Beweisbaren
+L: Geboren in Brünn (Mähren), Studium und Promotion in Wien. 1940 emigrierte er über Sibirien und Japan in die USA an das Institute for Advanced Study in Princeton, wo er eng mit Einstein befreundet war. Aus Angst vor Vergiftung aß er zuletzt kaum noch und starb an Unterernährung.
+A: - **Vollständigkeitssatz** der Prädikatenlogik (Dissertation 1929).
+- **Unvollständigkeitssätze** (1931): Jedes widerspruchsfreie, hinreichend starke Axiomensystem enthält wahre, aber unbeweisbare Aussagen und kann seine eigene Widerspruchsfreiheit nicht beweisen.
+- Auswahlaxiom und Kontinuumshypothese widersprechen der Mengenlehre ZF nicht (1938–1940).
+W: Gödel trennte Wahrheit und Beweisbarkeit und veränderte damit das Selbstverständnis der Mathematik. Seine Methoden wurden zu einer Wurzel der theoretischen Informatik.
+= m-diag
+
+@K | turing | Alan Turing | 1912–1954 | Alan_Turing | Was kann man überhaupt berechnen?
+L: Geboren in London, Studium in Cambridge, Promotion in Princeton. Im Zweiten Weltkrieg leitete er in Bletchley Park einen Teil der Entschlüsselung der deutschen Enigma. 1952 wurde er wegen Homosexualität verurteilt und zu einer Hormonbehandlung gezwungen; 1954 starb er an einer Zyankalivergiftung. 2013 wurde er postum begnadigt.
+A: - **Turingmaschine** (1936) als präzises Modell des Rechnens.
+- Unentscheidbarkeit des **Halteproblems**, damit die negative Antwort auf Hilberts Entscheidungsproblem.
+- Entwurf eines der ersten speicherprogrammierten Computer (ACE).
+- **Turing-Test** (1950) zur Frage, ob Maschinen denken können.
+W: Turing gilt als Begründer der Informatik und der künstlichen Intelligenz. Der wichtigste Preis der Informatik, der Turing Award, trägt seinen Namen.
+= m-diag
+
+@K | galois | Évariste Galois | 1811–1832 | Évariste_Galois | Eine Theorie in einer Nacht
+L: Geboren bei Paris. Zweimal fiel er durch die Aufnahmeprüfung der École polytechnique, seine Arbeiten gingen bei der Akademie verloren oder wurden abgelehnt. Als Republikaner saß er im Gefängnis. Mit 20 Jahren starb er nach einem Duell; in der Nacht davor fasste er seine Ideen in einem Brief zusammen.
+A: - **Galoistheorie**: Zu jeder Polynomgleichung gehört eine Gruppe von Permutationen ihrer Nullstellen.
+- Kriterium, wann eine Gleichung durch Wurzelausdrücke lösbar ist.
+- Prägte den Begriff **Gruppe** im heutigen Sinn; endliche Körper heißen auch Galoisfelder.
+W: Liouville veröffentlichte Galois' Schriften erst 1846. Mit der Galoistheorie lässt sich zeigen, warum Winkeldreiteilung und Würfelverdopplung mit Zirkel und Lineal unmöglich sind.
+= la1-1, la1-perm, la1-poly
+
+@K | abel | Niels Henrik Abel | 1802–1829 | Niels_Henrik_Abel | Die Gleichung fünften Grades
+L: Norwegischer Pfarrerssohn, früh verwaist und arm. Auf einer Reise nach Berlin und Paris fand er in August Leopold Crelle einen Förderer, dessen neues Journal viele seiner Arbeiten druckte. Er starb mit 26 Jahren an Tuberkulose; zwei Tage später kam die Nachricht von seiner Berufung nach Berlin.
+A: - **Satz von Abel-Ruffini** (1824): Die allgemeine Gleichung fünften Grades ist nicht durch Wurzeln lösbar.
+- Abelscher Grenzwertsatz für Potenzreihen am Rand des Konvergenzbereichs.
+- Elliptische Funktionen und abelsche Integrale.
+W: Kommutative Gruppen heißen ihm zu Ehren **abelsch**. Seit 2003 vergibt Norwegen den Abelpreis, eine Art Nobelpreis der Mathematik.
+= a1-13, la1-1
+
+@K | archimedes | Archimedes | um 287–212 v. Chr. | Archimedes | Der größte Mathematiker der Antike
+L: Lebte in Syrakus auf Sizilien. Bei der Belagerung durch die Römer baute er Verteidigungsmaschinen. Bei der Eroberung der Stadt 212 v. Chr. wurde er getötet, der Legende nach mit den Worten „Störe meine Kreise nicht“.
+A: - Schranken für $\pi$: $3\frac{10}{71}<\pi<3\frac17$, gewonnen mit 96-Ecken.
+- **Exhaustionsmethode**: Flächen und Volumina durch immer feinere Annäherung, ein Vorläufer des Integrals.
+- Kugelvolumen: zwei Drittel des umschriebenen Zylinders. Das Bild ließ er auf seinen Grabstein setzen.
+- Hebelgesetz und Auftrieb.
+W: Sein Vorgehen bei Flächen ist im Kern eine Riemann-Summe. Das archimedische Axiom der reellen Zahlen trägt seinen Namen, und die Fields-Medaille zeigt sein Porträt.
+= a1-archi, a1-14, a2-rsum
+
+@K | euklid | Euklid | um 300 v. Chr. | Euklid | Der Lehrer aller Geometrie
+L: Über sein Leben ist fast nichts bekannt; er wirkte vermutlich in Alexandria. Überliefert ist sein Werk, vor allem die dreizehn Bücher der „Elemente“.
+A: - **Elemente**: Geometrie und Zahlentheorie streng aus Definitionen, Postulaten und Beweisen aufgebaut.
+- Beweis, dass es **unendlich viele Primzahlen** gibt.
+- **Euklidischer Algorithmus** für den größten gemeinsamen Teiler.
+- Beweis des Satzes des Pythagoras (Buch I, Satz 47).
+W: Die „Elemente“ waren über 2000 Jahre das Standardlehrbuch der Mathematik. Die Frage nach dem Parallelenpostulat führte im 19. Jahrhundert zu den nichteuklidischen Geometrien.
+= la2-pyth, m-wider, la1-zn
+
+@K | chwarizmi | Muhammad al-Chwarizmi | um 780–um 850 | Al-Chwarizmi | Von seinem Namen kommt „Algorithmus“
+L: Gelehrter am „Haus der Weisheit“ in Bagdad unter dem Kalifen al-Ma'mun. Er stammte vermutlich aus Choresmien in Zentralasien.
+A: - Lehrbuch über das Lösen linearer und quadratischer Gleichungen durch „al-dschabr“ (Ergänzen) und „al-muqabala“ (Ausgleichen).
+- Darstellung des indischen Stellenwertsystems mit der Null.
+- Tafeln für Astronomie und Trigonometrie.
+W: Aus „al-dschabr“ wurde das Wort **Algebra**, aus der lateinischen Form seines Namens (Algoritmi) das Wort **Algorithmus**. Über lateinische Übersetzungen kam das Ziffernsystem nach Europa.
+= la1-42
+
+@K | fibonacci | Leonardo Fibonacci | um 1170–nach 1240 | Leonardo_Fibonacci | Die arabischen Ziffern für Europa
+L: Kaufmannssohn aus Pisa, wuchs teils in Nordafrika auf, wo er die indisch-arabischen Ziffern kennenlernte. Er reiste durch den Mittelmeerraum und stand mit Kaiser Friedrich II. in Kontakt.
+A: - **Liber Abaci** (1202): Rechnen mit den Ziffern 0 bis 9 für Handel, Zinsen und Umrechnungen.
+- Die Kaninchenaufgabe, aus der die **Fibonacci-Folge** $1,1,2,3,5,8,\dots$ entsteht.
+- Arbeiten zu Quadratzahlen und diophantischen Gleichungen.
+W: Das neue Ziffernsystem verdrängte nach und nach die römischen Zahlen. Der Quotient benachbarter Fibonacci-Zahlen strebt gegen den goldenen Schnitt, ein Standardbeispiel für rekursive Folgen.
+= a1-3, m-induk
+
+@K | descartes | René Descartes | 1596–1650 | René_Descartes | Geometrie wird zum Rechnen
+L: Französischer Philosoph und Mathematiker, ausgebildet am Jesuitenkolleg La Flèche. Er lebte lange in den Niederlanden und starb in Stockholm, wohin ihn Königin Christina geholt hatte.
+A: - **La Géométrie** (1637): Kurven werden durch Gleichungen beschrieben, Geometrie wird zu Algebra.
+- Buchstaben $x,y,z$ für Unbekannte und die Potenzschreibweise $x^2$.
+- Vorzeichenregel für die Anzahl positiver Nullstellen von Polynomen.
+W: Das kartesische Koordinatensystem ist nach ihm benannt (lateinisch Cartesius). Ohne die Übersetzung von Geometrie in Gleichungen wären Analysis und lineare Algebra kaum denkbar. Philosophisch bekannt ist sein „Ich denke, also bin ich“.
+= la1-3, la2-41
+
+@K | fermat | Pierre de Fermat | 1607–1665 | Pierre_de_Fermat | Der Amateur mit dem zu schmalen Rand
+L: Jurist und Richter in Toulouse; Mathematik betrieb er nebenbei. Er veröffentlichte kaum und teilte Ergebnisse in Briefen mit, oft ohne Beweis.
+A: - **Kleiner Satz von Fermat**: $a^p\equiv a \pmod p$ für jede Primzahl $p$.
+- Methode für Extrema und Tangenten, bevor es die Ableitung gab.
+- Mit Pascal (1654): Grundlagen der Wahrscheinlichkeitsrechnung.
+- **Großer Satz von Fermat**: $x^n+y^n=z^n$ hat für $n\ge3$ keine Lösung in positiven ganzen Zahlen, notiert am Rand einer Diophant-Ausgabe.
+W: Für den großen Satz behauptete er einen „wahrhaft wunderbaren Beweis“, für den der Rand zu schmal sei. Bewiesen wurde er erst 1994 von Andrew Wiles.
+= la1-euler, a1-notw
+
+@K | lagrange | Joseph-Louis Lagrange | 1736–1813 | Joseph-Louis_Lagrange | Mechanik ohne eine einzige Zeichnung
+L: Geboren in Turin, schon mit 19 Lehrer an der dortigen Artillerieschule. 1766 folgte er Euler als Direktor der Mathematik an der Berliner Akademie, ab 1787 lebte er in Paris, wo er am metrischen System mitwirkte.
+A: - **Lagrange-Multiplikatoren** für Extrema unter Nebenbedingungen.
+- **Lagrange-Restglied** der Taylorformel.
+- Vorform des Satzes von Lagrange: Die Ordnung einer Untergruppe teilt die Gruppenordnung.
+- **Mécanique analytique** (1788): Mechanik rein analytisch, ohne eine einzige Figur.
+W: Lagranges Formulierung der Mechanik trägt die theoretische Physik bis heute. Napoleon machte ihn zum Grafen und Senator.
+= a2-lagrange, a1-35, la1-ugr
+
+@K | bernoulli | Jakob Bernoulli | 1655–1705 | Jakob_I_Bernoulli | Der erste der Bernoulli-Dynastie
+L: Aus einer Basler Kaufmannsfamilie. Gegen den Willen des Vaters, der ihn als Theologen sah, wurde er Mathematiker und 1687 Professor in Basel. Mit seinem jüngeren Bruder Johann, dem späteren Lehrer Eulers, verband ihn eine erbitterte Rivalität.
+A: - **Ars Conjectandi** (1713, postum): Gesetz der großen Zahlen, Bernoulli-Zahlen.
+- Beim Zinseszins stieß er auf den Grenzwert $(1+\frac1n)^n$, die Zahl $e$.
+- **Bernoulli-Ungleichung** $(1+x)^n\ge1+nx$.
+- Veröffentlichte einen Beweis der Divergenz der harmonischen Reihe (1689) und machte Leibniz' Kalkül bekannt.
+W: Die Familie Bernoulli brachte über drei Generationen acht bedeutende Mathematiker hervor. Jakobs Grabstein in Basel sollte eine logarithmische Spirale tragen, der Steinmetz meißelte versehentlich eine archimedische.
+= a1-18, a1-euler, a1-harm
+
+@K | germain | Sophie Germain | 1776–1831 | Sophie_Germain | Unter falschem Namen zur Mathematik
+L: Pariserin, brachte sich als Jugendliche Mathematik selbst bei, gegen den Willen der Eltern. Frauen waren an der École polytechnique nicht zugelassen; sie besorgte sich Vorlesungsmitschriften und schrieb an Lagrange und Gauß unter dem Namen „Monsieur Le Blanc“.
+A: - Fortschritte am Großen Satz von Fermat (Satz von Sophie Germain).
+- **Sophie-Germain-Primzahlen**: $p$ und $2p+1$ sind beide prim.
+- Preis der Pariser Akademie (1816) für eine Theorie elastischer Schwingungen.
+W: Als Gauß erfuhr, wer hinter „Le Blanc“ steckte, lobte er ihren Mut ausdrücklich. Sie gilt als Wegbereiterin für Frauen in der Mathematik.
+= la1-zn
+
+@K | jacobi | Carl Gustav Jacob Jacobi | 1804–1851 | Carl_Gustav_Jacob_Jacobi | Man muss immer umkehren
+L: Geboren in Potsdam als Sohn eines Bankiers. Ab 1826 lehrte er in Königsberg, wo er mit dem mathematischen Seminar eine neue Lehrform prägte; später in Berlin.
+A: - Theorie der **elliptischen Funktionen**, parallel zu Abel.
+- **Funktionaldeterminante** und Jacobi-Matrix (1841).
+- Hamilton-Jacobi-Theorie der Mechanik; Jacobi-Verfahren für Eigenwerte und Gleichungssysteme.
+W: Die Jacobi-Matrix ist das zentrale Werkzeug der mehrdimensionalen Analysis, von der Kettenregel bis zum Umkehrsatz. Sein Rat „Man muss immer umkehren“ ist ein Klassiker unter Problemlösern.
+= a2-jacobi, a2-kette, a2-umkehr
+
+@K | dirichlet | Peter Gustav Lejeune Dirichlet | 1805–1859 | Peter_Gustav_Lejeune_Dirichlet | Der moderne Funktionsbegriff
+L: Geboren in Düren, studierte in Paris, lehrte über 25 Jahre in Berlin und wurde 1855 Nachfolger von Gauß in Göttingen. Er war mit Rebecka Mendelssohn verheiratet, der Schwester des Komponisten Felix Mendelssohn Bartholdy.
+A: - Funktion als **beliebige Zuordnung**, nicht nur Formel; Beispiel ist die Dirichlet-Funktion (1 auf $\mathbb Q$, sonst 0).
+- **Primzahlen in arithmetischen Folgen** (1837).
+- Konvergenz von Fourierreihen; absolut konvergente Reihen dürfen umgeordnet werden.
+- **Schubfachprinzip** als Beweistechnik in der Zahlentheorie.
+W: Dirichlet begründete die analytische Zahlentheorie. Riemann und Dedekind lernten bei ihm; Dedekind gab seine Vorlesungen heraus.
+= a1-27, m-schub
+
+@K | jordan | Camille Jordan | 1838–1922 | Camille_Jordan | Die Normalform aus Paris
+L: Geboren in Lyon, ausgebildet als Bergbauingenieur an der École polytechnique, an der er später lehrte. Lange arbeitete er gleichzeitig als Ingenieur und Mathematiker. Nicht zu verwechseln mit Wilhelm Jordan, nach dem das Gauß-Jordan-Verfahren heißt.
+A: - **Jordansche Normalform** im „Traité des substitutions“ (1870).
+- Ausbau von Galois- und Gruppentheorie.
+- **Jordanscher Kurvensatz**: Jede einfache geschlossene Kurve teilt die Ebene in innen und außen.
+- Jordan-Inhalt, ein Vorläufer des Lebesgue-Maßes.
+W: Mit seinem Werk wurde Galois' Theorie erstmals breit verständlich. Die Jordan-Normalform ist ein Höhepunkt jeder LA-2-Vorlesung.
+= la2-24, la2-11, la2-33
+
+@K | peano | Giuseppe Peano | 1858–1932 | Giuseppe_Peano | Präzision bis ins Symbol
+L: Bauernsohn aus dem Piemont, Professor in Turin. Er entwickelte eine eigene logische Formelsprache und später die Plansprache „Latino sine flexione“.
+A: - **Peano-Axiome** der natürlichen Zahlen (1889).
+- Existenzsatz von Peano: Für Anfangswertprobleme reicht Stetigkeit für eine Lösung, Eindeutigkeit gibt es dann aber nicht.
+- **Peano-Kurve** (1890): eine stetige Kurve, die ein ganzes Quadrat ausfüllt.
+- Die Zeichen $\in$ und $\exists$ gehen auf ihn zurück.
+W: Peanos Logiksprache beeinflusste Russell und Whitehead. Seine Kurve zeigte, wie wenig die Anschauung über Stetigkeit verrät.
+= a1-peano, a1-induk, a2-awp, a2-nonuniqA
+
+@K | poincare | Henri Poincaré | 1854–1912 | Henri_Poincaré | Der letzte Universalist
+L: Geboren in Nancy, Bergbauingenieur, ab 1881 Professor an der Sorbonne. Er arbeitete in fast allen Gebieten von Mathematik und Physik und schrieb viel gelesene Bücher über Wissenschaftstheorie.
+A: - Begründung der **algebraischen Topologie** (Analysis Situs, 1895).
+- Beim Dreikörperproblem stieß er auf chaotisches Verhalten (1890).
+- **Poincaré-Vermutung** (1904) über die dreidimensionale Sphäre.
+- Qualitative Theorie der Differentialgleichungen: Stabilität ohne explizite Lösung.
+W: Die Poincaré-Vermutung blieb fast 100 Jahre offen, bis Grigori Perelman sie 2002/03 bewies; Perelman lehnte Fields-Medaille und Millennium-Preis ab.
+= a2-stab, a2-linstab
+
+@K | ramanujan | Srinivasa Ramanujan | 1887–1920 | Srinivasa_Ramanujan | Das Genie aus Madras
+L: Weitgehend Autodidakt aus Südindien, der als Buchhalter in Madras arbeitete. 1913 schickte er G. H. Hardy einen Brief voller Formeln, und Hardy holte ihn nach Cambridge. Schwer krank kehrte er 1919 nach Indien zurück und starb mit 32 Jahren.
+A: - Tausende Formeln zu Reihen, Kettenbrüchen und Partitionen, oft ohne Beweis.
+- Mit Hardy: asymptotische Formel für die **Partitionsfunktion** $p(n)$.
+- Extrem schnell konvergierende Reihen für $1/\pi$.
+W: Seine Notizbücher werden bis heute ausgewertet. Berühmt ist die Taxi-Anekdote: Hardy fand die Nummer 1729 langweilig; Ramanujan entgegnete, sie sei die kleinste Zahl, die sich auf zwei Arten als Summe zweier Kubikzahlen schreiben lässt.
+= a1-geom
+
+@K | banach | Stefan Banach | 1892–1945 | Stefan_Banach | Mathematik im Kaffeehaus
+L: Geboren in Krakau, ohne abgeschlossenes Studium; Hugo Steinhaus entdeckte ihn zufällig bei einem Gespräch im Park. Er lehrte in Lwów (Lemberg), wo die Mathematiker im „Schottischen Café“ Probleme in ein gemeinsames Notizbuch schrieben. Unter deutscher Besatzung überlebte er als Läusefütterer in einem Fleckfieber-Institut.
+A: - **Banachräume**: vollständige normierte Räume (Dissertation, 1922 veröffentlicht).
+- **Banachscher Fixpunktsatz** (1922).
+- Satz von Hahn-Banach, Prinzip der gleichmäßigen Beschränktheit.
+- **Banach-Tarski-Paradoxon** (1924).
+W: Banach gilt als Begründer der modernen Funktionalanalysis. Mit seinem Fixpunktsatz beweist du in Analysis 2 den Satz von Picard-Lindelöf.
+= a2-banach, a2-banachfp, a2-picard, a2-neumann
+
+@K | kolmogorow | Andrei Kolmogorow | 1903–1987 | Andrei_Nikolajewitsch_Kolmogorow | Die Axiome der Wahrscheinlichkeit
+L: Geboren in Tambow, aufgewachsen bei seinen Tanten, ab 1931 Professor an der Universität Moskau. Er setzte sich stark für Schulmathematik ein und gründete ein Internat für mathematisch begabte Jugendliche.
+A: - **Grundbegriffe der Wahrscheinlichkeitsrechnung** (1933, auf Deutsch erschienen): Wahrscheinlichkeit als Maß.
+- Turbulenztheorie (1941) und KAM-Theorie in der Mechanik.
+- **Kolmogorow-Komplexität**: Wie lang ist die kürzeste Beschreibung eines Objekts?
+W: Seine Axiome sind die Grundlage jeder Stochastik-Vorlesung. Er gilt als einer der vielseitigsten Mathematiker des 20. Jahrhunderts.
+
+@K | grothendieck | Alexander Grothendieck | 1928–2014 | Alexander_Grothendieck | Die Geometrie neu erfunden
+L: Geboren in Berlin als Kind staatenloser Eltern; als Kind war er in Frankreich interniert. Am Institut des Hautes Études Scientifiques bei Paris baute er in den 1960er Jahren die algebraische Geometrie neu auf. Ab 1970 zog er sich aus der Wissenschaft zurück und lebte zuletzt abgeschieden in den Pyrenäen.
+A: - **Schemata** als neue Grundlage der algebraischen Geometrie.
+- Topologische Vektorräume, Satz von Riemann-Roch-Grothendieck, neue Kohomologietheorien.
+- Ideen, die zum Beweis der Weil-Vermutungen führten (Deligne, 1974).
+W: Fields-Medaille 1966. Er löste Probleme am liebsten, indem er sie so allgemein fasste, dass sie sich wie von selbst ergaben, wie eine Nuss, die man im Wasser weich werden lässt.
+
+@K | mirzakhani | Maryam Mirzakhani | 1977–2017 | Maryam_Mirzakhani | Erste Frau mit der Fields-Medaille
+L: Geboren in Teheran, gewann als Schülerin zweimal Gold bei der Internationalen Mathematik-Olympiade. Promotion in Harvard, später Professorin in Stanford. Sie starb mit 40 Jahren an Brustkrebs.
+A: - Zählformel für **geschlossene Geodäten** auf hyperbolischen Flächen.
+- Volumina von Modulräumen Riemannscher Flächen.
+- Mit Eskin und Mohammadi der „Zauberstab-Satz“ über Billardbahnen.
+W: 2014 erhielt sie als erste Frau die Fields-Medaille. Ihr Geburtstag, der 12. Mai, ist seit 2020 der internationale Tag der Frauen in der Mathematik.
+
+@K | tao | Terence Tao | geb. 1975 | Terence_Tao | Der Autor deines Analysis-Buchs
+L: Geboren in Adelaide (Australien), mit 13 jüngster Goldmedaillengewinner der Mathematik-Olympiade. Promotion in Princeton mit 21, mit 24 ordentlicher Professor an der UCLA.
+A: - **Satz von Green-Tao** (2004): Die Primzahlen enthalten beliebig lange arithmetische Folgen.
+- Compressed Sensing (mit Candès), harmonische Analysis, partielle Differentialgleichungen.
+- Lösung des Erdős-Diskrepanzproblems (2015), Fortschritt zur Collatz-Vermutung (2019).
+- Lehrbücher, darunter „Analysis I“, das auch in deinem Projektordner liegt.
+W: Fields-Medaille 2006. Tao schreibt einen viel gelesenen Blog und treibt computergestützte Beweise und KI-Hilfe in der Mathematik voran.
+= a1-rcauchy, a1-peano
+
+@K | wiles | Andrew Wiles | geb. 1953 | Andrew_Wiles | Sieben Jahre für Fermat
+L: Geboren in Cambridge (England). Mit zehn Jahren las er von Fermats Vermutung und nahm sich vor, sie zu lösen. Ab 1986 arbeitete er als Professor in Princeton sieben Jahre fast im Geheimen daran.
+A: - Beweis der Modularitätsvermutung für semistabile elliptische Kurven, woraus der **Große Satz von Fermat** folgt.
+- 1993 vorgestellt, dann eine Lücke entdeckt, 1994 mit Richard Taylor geschlossen, 1995 veröffentlicht.
+W: Für die Fields-Medaille war er mit über 40 zu alt; er bekam 1998 eine Sonderplakette und 2016 den Abelpreis. Sein Beweis verbindet Zahlentheorie und Geometrie auf eine Weise, die bis heute weiterwirkt.
+= la1-zn
+</script>
 
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
@@ -1975,7 +2298,8 @@ m-substit | m-wider | Zum Schluss immer die Probe: Substitution liefert nur notw
    IDs nie ändern (Lernstand und Netz hängen daran); neue Karten mit neuer ID anhängen. */
 const KEY='knwlg-mathe-v1';
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}};
-const S=Object.assign({c:{},r:{},net:{},mods:null,typ:'alle',v:'raetsel'},load());
+const S=Object.assign({c:{},r:{},net:{},kp:{},mods:null,typ:'alle',v:'raetsel'},load());
+if(S.v==='stand')S.v='abfrage';if(!S.kp||typeof S.kp!=='object')S.kp={};
 if(!S.net||typeof S.net!=='object')S.net={};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id), V=$('view');
@@ -2031,7 +2355,7 @@ function pin(id){if(S.net[id])delete S.net[id];else S.net[id]={t:Date.now()};sav
 
 /* Ansicht wechseln */
 const seg=document.querySelector('.seg');
-const VIEWS={raetsel:()=>Raetsel(),abfrage:()=>Abfrage(),netz:()=>Netz(),stand:()=>Stand()};
+const VIEWS={raetsel:()=>Raetsel(),abfrage:()=>Abfrage(),netz:()=>Netz(),koepfe:()=>Koepfe()};
 const show=v=>{if(!VIEWS[v])v='raetsel';S.v=v;save();seg.querySelectorAll('button').forEach(b=>{b.classList.toggle('on',b.dataset.v===v);b.setAttribute('aria-selected',b.dataset.v===v)});VIEWS[v]();tex(V)};
 seg.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(b.dataset.v)});
 const rerender=()=>{VIEWS[S.v]();tex(V)};
@@ -2111,7 +2435,9 @@ function Abfrage(){
     <p class="note">${P.length} Karten gewählt · <b>${nd}</b> heute fällig · ${nn} neu</p>
     <div class="row"><button class="btn pri" data-go="10" ${P.length?'':'disabled'}>10 Karten starten</button><button class="btn" data-go="25" ${P.length?'':'disabled'}>25 Karten</button></div>
   </article>
-  <p class="note">Gemischt wechselt zwischen Begriff erkennen, Lückentext und Schritte ordnen; richtig gelöst zählt wie „Gewusst“. Fällige Wiederholungen kommen zuerst, dann neue Karten. Was du sicher weißt, kommt nach 1, 3, 7, 16 und 35 Tagen wieder. Was du nicht verstehst, merkst du dir mit „Ins Netz merken“.</p>`;
+  <p class="note">Gemischt wechselt zwischen Begriff erkennen, Lückentext und Schritte ordnen; richtig gelöst zählt wie „Gewusst“. Fällige Wiederholungen kommen zuerst, dann neue Karten. Was du sicher weißt, kommt nach 1, 3, 7, 16 und 35 Tagen wieder. Was du nicht verstehst, merkst du dir mit „Ins Netz merken“.</p>
+  <details class="lst" id="lst"${stOpen?' open':''}><summary>Lernstand nach Modulen</summary>${Stand()}</details>`;
+  bindStand();
 }
 function Karte(){
   const c=BY[Q.ids[Q.i]];
@@ -2390,7 +2716,7 @@ function onNetz(b){
 }
 
 /* ---------- Lernstand ---------- */
-function Stand(){
+function Stand(){ /* liefert HTML, wird in der Abfrage aufgeklappt */
   const row=m=>{const C=m.cards,t=C.length;
     const nw=C.filter(c=>!S.c[c.id]).length,lo=C.filter(c=>S.c[c.id]&&box(c)<=2).length,hi=t-nw-lo,du=C.filter(due).length,nn=C.filter(c=>inNet(c.id)).length;
     const tops=[...new Set(C.map(c=>c.top))];
@@ -2399,14 +2725,72 @@ function Stand(){
       <div class="bar" role="img" aria-label="${hi} sicher, ${lo} in Arbeit, ${nw} neu"><i style="width:${hi/t*100}%;background:var(--good)"></i><i style="width:${lo/t*100}%;background:var(--mid)"></i></div>
       <div class="leg"><span style="--c:var(--good)">${hi} sicher</span><span style="--c:var(--mid)">${lo} in Arbeit</span><span style="--c:var(--card)">${nw} neu</span><span>${du} fällig</span><span>${nn} im Netz</span></div>
       <p class="topics">${esc(m.desc)} · ${cnt.map(([n,l])=>n+' '+(n===1?(l==='Vorgehen'?'Vorgehensweise':l):(l==='Satz'?'Sätze':l==='Vorgehen'?'Vorgehensweisen':l+(l.endsWith('e')?'n':'en')))).join(', ')} · Themen: ${tops.map(esc).join(', ')}</p></div>`};
-  V.innerHTML=`<section>${MODS.map(row).join('')}</section>
+  return`<section>${MODS.map(row).join('')}</section>
   <p class="note">„Sicher“ heißt: mindestens dreimal in Folge gewusst. Lernstand und Netz bleiben nur in diesem Browser gespeichert.</p>
   <p class="note">Die Karten folgen deinen Skripten (Schnaubelt Ana 1 und 2, Tao, Leuzinger LA) und nennen die Stelle. Weitere Module lassen sich jederzeit ergänzen.</p>
   <button class="mini" id="reset">Lernstand zurücksetzen</button>
   <div id="rq" hidden><p class="note">Wirklich alle Karten auf neu setzen? Rätsel und Netz bleiben erhalten.</p><div class="row"><button class="btn b" id="rok">Ja, zurücksetzen</button><button class="btn" id="rno">Abbrechen</button></div></div>`;
+}
+let stOpen=false;
+function bindStand(){const d=$('lst');if(!d)return;d.ontoggle=()=>{stOpen=d.open};
   $('reset').onclick=()=>{$('rq').hidden=false};
   $('rno').onclick=()=>{$('rq').hidden=true};
-  $('rok').onclick=()=>{S.c={};save();Stand()};
+  $('rok').onclick=()=>{S.c={};save();rerender()};
+}
+
+/* ---------- Köpfe: Porträt des Tages ----------
+   Daten im Block id="koepfe": "@K | id | Name | Lebensdaten | Wikipedia-Titel | Untertitel",
+   "L: " Leben, "A: " Leistungen, "W: " Wirkung (mehrzeilig, "- " = Liste), "= " Karten-IDs.
+   IDs nie ändern (gemerkte Porträts hängen daran); neue Porträts hinten anhängen. */
+const KP=[];
+{let it=null,f=null;
+ for(const line of $('koepfe').textContent.split('\n')){
+  if(line.startsWith('@K')){const p=line.slice(2).split('|').map(x=>x.trim()).slice(1);it={id:p[0],n:p[1],j:p[2],w:p[3],u:p[4]||'',L:'',A:'',W:'',rel:[]};KP.push(it);f=null;continue}
+  if(!it)continue;
+  if(line.startsWith('= ')){it.rel=line.slice(2).split(',').map(x=>x.trim()).filter(Boolean);f=null;continue}
+  const m=line.match(/^([LAW]): ?(.*)$/);if(m){f=m[1];it[f]=m[2];continue}
+  if(f)it[f]+='\n'+line;
+ }}
+const KPBY=Object.fromEntries(KP.map(k=>[k.id,k]));
+for(const id of Object.keys(S.kp))if(!KPBY[id])delete S.kp[id];
+const KSTART=Math.floor(Date.UTC(2026,11,11)/864e5);
+const kpFor=d=>{const n=KP.length;return KP[(((d-KSTART)*11)%n+n)%n]};
+let kpSel=null;const KIMG={};
+const ini=n=>n.split(/[\s-]+/).filter(w=>/^[A-ZÄÖÜÉ]/.test(w)).map(w=>w[0]).slice(-2).join('');
+function kpImg(p){
+  const put=u=>{const el=$('kpimg');if(!u||!el||el.dataset.id!==p.id)return;const im=new Image();im.alt='';im.onload=()=>{el.textContent='';el.appendChild(im);el.classList.add('has')};im.src=u};
+  if(p.id in KIMG)return put(KIMG[p.id]);
+  KIMG[p.id]='';
+  fetch('https://de.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.w)).then(r=>r.ok?r.json():null)
+    .then(j=>{KIMG[p.id]=(j&&j.thumbnail&&j.thumbnail.source)||'';put(KIMG[p.id])}).catch(()=>{});
+}
+function Koepfe(){
+  const td=kpFor(TODAY), p=(kpSel&&KPBY[kpSel])||td, isT=p===td;
+  const saved=Object.keys(S.kp).sort((a,b)=>S.kp[b]-S.kp[a]);
+  const past=[];for(let d=TODAY-1;d>=KSTART&&past.length<KP.length-1;d--)past.push(d);
+  const rel=p.rel.filter(id=>BY[id]);
+  const sec=(h,t)=>t.trim()?`<h3 class="kph">${h}</h3><div class="txt">${md(t)}</div>`:'';
+  const item=(q,small)=>`<li><button data-kpgo="${esc(q.id)}"><span>${esc(q.n)}</span><small>${esc(small)}</small></button></li>`;
+  V.innerHTML=`
+  <article class="paper flip">
+    <div class="kick"><span class="tag">${isT?'Porträt des Tages':'Porträt'}</span><span>${esc(p.j)}</span></div>
+    <div class="kphead"><div class="kpimg" id="kpimg" data-id="${esc(p.id)}" aria-hidden="true">${esc(ini(p.n))}</div>
+      <div><h2>${esc(p.n)}</h2>${p.u?`<p class="kpsub">${esc(p.u)}</p>`:''}</div></div>
+    ${sec('Leben',p.L)}${sec('Leistungen',p.A)}${sec('Was daraus wurde',p.W)}
+    ${rel.length?`<div class="meth"><p class="lbl">Dazu in deinen Karten</p>${rel.map(id=>`<div class="mrow"><span>${esc(BY[id].t)}</span>${netBtn(id)}</div>`).join('')}</div>`:''}
+    <div class="row"><button class="btn${S.kp[p.id]?' pri':''}" data-kpsave="${esc(p.id)}" aria-pressed="${!!S.kp[p.id]}">${S.kp[p.id]?'Gemerkt ✓':'Porträt merken'}</button>
+      <a class="btn lnk" href="https://de.wikipedia.org/wiki/${encodeURIComponent(p.w)}" target="_blank" rel="noopener">Wikipedia</a></div>
+  </article>
+  ${isT?'':'<button class="mini" data-kpgo="">← Zum heutigen Porträt</button>'}
+  ${saved.length?`<section class="sec"><h2>Gemerkt</h2><ul class="arch">${saved.map(id=>item(KPBY[id],KPBY[id].j)).join('')}</ul></section>`:''}
+  ${past.length?`<section class="sec"><h2>Bisher erschienen</h2><ul class="arch">${past.map(d=>item(kpFor(d),fmt(d))).join('')}</ul></section>`:''}
+  <p class="note">Jeden Tag ein Kopf der Mathematikgeschichte, ${KP.length} insgesamt. Gemerkte Porträts bleiben in diesem Browser gespeichert. Bild: Wikipedia, sofern erreichbar.</p>`;
+  kpImg(p);
+}
+function onKoepfe(b){
+  if(b.dataset.kpsave){const id=b.dataset.kpsave;if(S.kp[id])delete S.kp[id];else S.kp[id]=Date.now();return true}
+  if('kpgo' in b.dataset){kpSel=b.dataset.kpgo||null;window.scrollTo(0,0);return true}
+  return false;
 }
 
 /* Klicks */
@@ -2417,6 +2801,7 @@ V.addEventListener('click',e=>{
   else if(S.v==='raetsel')r=onRaetsel(b);
   else if(S.v==='abfrage')r=onAbfrage(b);
   else if(S.v==='netz')r=onNetz(b);
+  else if(S.v==='koepfe')r=onKoepfe(b);
   if(r===true){save();rerender()}
 });
 V.addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.note&&S.net[t.dataset.note]){S.net[t.dataset.note].n=t.value;save()}});
