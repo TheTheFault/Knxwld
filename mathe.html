@@ -2497,6 +2497,48 @@ Zwei Punkte in einem Einheitsquadrat sind höchstens so weit voneinander entfern
 Das geht nur für $n+1\in\{1,2\}$. Wegen $n\ge1$ bleibt als einzige Lösung **$n=1$**.
 = m-faktor
 
+@R | Summe zweier Quadrate durch 3 | r45
+? Die ganzen Zahlen $a$ und $b$ haben die Eigenschaft, dass $a^2+b^2$ durch 3 teilbar ist. Zeige, dass dann sowohl $a$ als auch $b$ durch 3 teilbar sind.
+~ Welche Reste kann eine Quadratzahl bei Division durch 3 lassen?
+! Jede ganze Zahl lässt bei Division durch 3 den Rest 0, 1 oder 2. Quadriert man, so ergibt sich $0^2=0$, $1^2=1$ und $2^2=4$, was wieder den Rest 1 lässt. Eine Quadratzahl lässt also immer den Rest 0 oder 1, und den Rest 0 genau dann, wenn die Zahl selbst durch 3 teilbar ist.
+
+Für die Summe $a^2+b^2$ sind damit nur die Reste $0+0$, $0+1$, $1+0$ oder $1+1$ möglich, also 0, 1 oder 2. Den Rest 0 erhält man nur im ersten Fall. Deshalb muss jedes der beiden Quadrate durch 3 teilbar sein, und damit sind **$a$ und $b$ durch 3 teilbar**.
+
+> **Beispiel**
+> Für $a=3$, $b=6$ ist $9+36=45$ durch 3 teilbar. Für $a=1$, $b=1$ ergibt sich dagegen $2$, und für $a=1$, $b=2$ ergibt sich $5$, beides nicht durch 3 teilbar.
+= m-mod
+
+@R | Der König des Turniers | r46
+? In einem Turnier spielt jeder gegen jeden genau einmal, und es gibt kein Unentschieden. Zeige: Es gibt einen Spieler, der jeden anderen entweder selbst geschlagen hat oder einen Spieler geschlagen hat, der diesen anderen geschlagen hat.
+~ Betrachte den Spieler mit den meisten Siegen und nimm an, er hätte die Eigenschaft nicht.
+! Wir wählen einen Spieler $K$ mit der größten Anzahl an Siegen. Angenommen, es gäbe einen Spieler $X$, den $K$ weder direkt noch über einen Umweg erreicht. Dann hat $X$ gegen $K$ gewonnen, denn sonst hätte $K$ ihn direkt geschlagen.
+
+Außerdem hat $X$ gegen jeden Spieler gewonnen, den $K$ geschlagen hat. Hätte nämlich einer dieser Spieler $X$ besiegt, so wäre das genau der erlaubte Umweg. Also hat $X$ alle Spieler geschlagen, die $K$ geschlagen hat, und zusätzlich noch $K$ selbst. Damit hätte $X$ mehr Siege als $K$, was der Wahl von $K$ widerspricht.
+
+Der Spieler mit den **meisten Siegen** hat also immer die gesuchte Eigenschaft. Man nennt ihn den König des Turniers.
+= m-extrem, m-wider
+
+@R | Fixpunkte von Permutationen | r47
+? Man schreibt alle $n!$ Anordnungen der Zahlen $1,\dots,n$ auf und zählt in jeder Anordnung, wie viele Zahlen an ihrem eigenen Platz stehen. Wie groß ist die Summe dieser Anzahlen über alle Anordnungen?
+~ Zähle andersherum: Wie viele Anordnungen lassen eine feste Zahl $k$ an ihrem Platz?
+! Wir zählen die Paare aus einer Anordnung und einer Zahl, die in dieser Anordnung an ihrem eigenen Platz steht. Die gesuchte Summe zählt diese Paare, indem sie zuerst die Anordnung festhält.
+
+Man kann aber auch zuerst die Zahl $k$ festhalten. Steht $k$ an Platz $k$, so lassen sich die übrigen $n-1$ Zahlen beliebig anordnen, das ergibt $(n-1)!$ Möglichkeiten. Da es $n$ Zahlen gibt, erhält man insgesamt $n\cdot(n-1)!$ Paare. Die Summe ist also **$n!$**.
+
+Teilt man durch die Anzahl $n!$ aller Anordnungen, so sieht man: Im Durchschnitt steht in einer zufälligen Anordnung genau eine Zahl an ihrem Platz, ganz gleich wie groß $n$ ist.
+
+> **Beispiel**
+> Für $n=3$ haben die sechs Anordnungen 3, 1, 1, 1, 0 und 0 Fixpunkte. Die Summe ist $6=3!$.
+= m-doppelz
+
+@R | Ein Produkt mit Nebenbedingung | r48
+? Die positiven reellen Zahlen $a$, $b$ und $c$ erfüllen $abc=1$. Zeige, dass dann $(1+a)(1+b)(1+c)\ge 8$ gilt. Wann gilt Gleichheit?
+~ Schätze jeden der drei Faktoren einzeln mit der Ungleichung zwischen arithmetischem und geometrischem Mittel ab.
+! Für jede positive Zahl $x$ gilt $1+x\ge 2\sqrt{x}$, denn das ist gleichbedeutend mit $(1-\sqrt{x})^2\ge0$. In Worten: Die Summe aus 1 und $x$ ist mindestens doppelt so groß wie die Wurzel aus $x$.
+
+Wendet man das auf alle drei Faktoren an und multipliziert, erhält man $(1+a)(1+b)(1+c)\ge 8\sqrt{abc}=8$. Gleichheit gilt nur, wenn in allen drei Abschätzungen Gleichheit gilt, also für **$a=b=c=1$**.
+= m-amgm
+
 #E
 a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
 a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
@@ -3277,7 +3319,7 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-11 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-14 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
    Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
    Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
 const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
