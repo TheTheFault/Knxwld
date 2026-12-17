@@ -2539,6 +2539,53 @@ Teilt man durch die Anzahl $n!$ aller Anordnungen, so sieht man: Im Durchschnitt
 Wendet man das auf alle drei Faktoren an und multipliziert, erhält man $(1+a)(1+b)(1+c)\ge 8\sqrt{abc}=8$. Gleichheit gilt nur, wenn in allen drei Abschätzungen Gleichheit gilt, also für **$a=b=c=1$**.
 = m-amgm
 
+@R | Zusammenfassen an der Tafel | r49
+? An der Tafel stehen die Zahlen $1,2,\dots,10$. In jedem Schritt wischt man zwei Zahlen $a$ und $b$ weg und schreibt dafür $a+b+ab$ an. Nach neun Schritten steht nur noch eine Zahl da. Welche ist es, und hängt sie von der Reihenfolge ab?
+~ Schreibe $a+b+ab+1$ als Produkt und suche eine Größe, die sich bei einem Schritt nicht ändert.
+! Der entscheidende Trick ist die Umformung $a+b+ab+1=(1+a)(1+b)$. Wir betrachten deshalb das Produkt aller Zahlen $(1+x)$, wobei $x$ die Zahlen an der Tafel durchläuft.
+
+Ersetzt man $a$ und $b$ durch $c=a+b+ab$, so fallen im Produkt die Faktoren $(1+a)$ und $(1+b)$ weg, und dafür kommt $(1+c)=(1+a)(1+b)$ hinzu. Das Produkt bleibt also bei jedem Schritt gleich, es ist eine Invariante.
+
+Am Anfang ist es $(1+1)(1+2)\cdots(1+10)=2\cdot3\cdots11=11!=39\,916\,800$. Steht am Ende nur noch die Zahl $z$ an der Tafel, so gilt $1+z=11!$. Die letzte Zahl ist also immer **$11!-1=39\,916\,799$**, ganz unabhängig von der Reihenfolge.
+
+> **Beispiel**
+> Mit nur den Zahlen 1, 2, 3: Aus 1 und 2 wird $1+2+2=5$, aus 5 und 3 wird $5+3+15=23$. Tatsächlich ist $4!-1=23$.
+= m-inv
+
+@R | Gitterpunkte und Mittelpunkte | r50
+? Gegeben sind fünf beliebige Punkte in der Ebene mit ganzzahligen Koordinaten. Zeige, dass es unter ihnen zwei Punkte gibt, deren Verbindungsstrecke einen Mittelpunkt mit ganzzahligen Koordinaten hat.
+~ Wann ist $\frac{x_1+x_2}{2}$ eine ganze Zahl? Sortiere die Punkte nach den Paritäten ihrer Koordinaten.
+! Der Mittelpunkt von $(x_1,y_1)$ und $(x_2,y_2)$ ist $\left(\frac{x_1+x_2}{2},\frac{y_1+y_2}{2}\right)$. Eine Koordinate davon ist genau dann ganzzahlig, wenn die beiden Summanden gleiche Parität haben, also beide gerade oder beide ungerade sind.
+
+Wir ordnen jedem Punkt das Paar (Parität von $x$, Parität von $y$) zu. Dafür gibt es nur vier Möglichkeiten: (gerade, gerade), (gerade, ungerade), (ungerade, gerade) und (ungerade, ungerade). Bei fünf Punkten und vier Schubfächern liegen nach dem Schubfachprinzip zwei Punkte im selben Fach. Diese beiden haben in beiden Koordinaten die gleiche Parität, und deshalb ist ihr Mittelpunkt ein **Gitterpunkt**.
+
+Mit vier Punkten klappt das nicht immer: Die Punkte $(0,0)$, $(0,1)$, $(1,0)$ und $(1,1)$ liegen in vier verschiedenen Fächern, und kein Mittelpunkt ist ganzzahlig.
+= m-schub
+
+@R | Eine Teleskopsumme mit drei Faktoren | r51
+? Berechne die Summe $\displaystyle S_n=\sum_{k=1}^{n}\frac{1}{k(k+1)(k+2)}$ in geschlossener Form und bestimme ihren Grenzwert für $n\to\infty$.
+~ Schreibe jeden Summanden als halbe Differenz zweier Brüche der Form $\frac{1}{k(k+1)}$.
+! Es gilt $\frac{1}{k(k+1)}-\frac{1}{(k+1)(k+2)}=\frac{(k+2)-k}{k(k+1)(k+2)}=\frac{2}{k(k+1)(k+2)}$. Jeder Summand ist also die Hälfte der Differenz zweier aufeinanderfolgender Glieder der Folge $a_k=\frac{1}{k(k+1)}$.
+
+Summiert man über $k=1$ bis $n$, so heben sich alle mittleren Glieder weg, und nur das erste und das letzte bleiben übrig. Man erhält $S_n=\frac12\left(\frac12-\frac{1}{(n+1)(n+2)}\right)=\frac14-\frac{1}{2(n+1)(n+2)}$.
+
+Da der zweite Bruch für $n\to\infty$ gegen null geht, ist der Grenzwert **$\frac14$**.
+
+> **Beispiel**
+> Für $n=1$ ist $S_1=\frac16$, und die Formel liefert $\frac14-\frac{1}{12}=\frac16$.
+= m-teles
+
+@R | Geraden zerschneiden die Ebene | r52
+? In der Ebene liegen $n$ Geraden in allgemeiner Lage, das heißt, keine zwei sind parallel und keine drei gehen durch einen Punkt. In wie viele Gebiete zerlegen sie die Ebene?
+~ Überlege, wie viele neue Gebiete entstehen, wenn man zu $k-1$ Geraden die $k$-te hinzufügt.
+! Ohne Gerade gibt es genau ein Gebiet. Wir fügen die Geraden nacheinander hinzu. Die $k$-te Gerade schneidet jede der $k-1$ vorhandenen Geraden in genau einem Punkt, und diese Schnittpunkte sind alle verschieden. Sie zerlegen die neue Gerade daher in $k$ Stücke.
+
+Jedes dieser Stücke verläuft durch ein bisher vorhandenes Gebiet und teilt es in zwei Teile. Die $k$-te Gerade erhöht die Zahl der Gebiete also um genau $k$. Nach Induktion ist die Anzahl deshalb $1+(1+2+\dots+n)=1+\frac{n(n+1)}{2}$, also **$\frac{n^2+n+2}{2}$**.
+
+> **Beispiel**
+> Drei Geraden in allgemeiner Lage bilden ein Dreieck und zerlegen die Ebene in $1+1+2+3=7$ Gebiete.
+= m-induk
+
 #E
 a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
 a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
@@ -3319,7 +3366,7 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-14 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-17 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
    Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
    Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
 const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
