@@ -229,6 +229,13 @@ h2{font-size:24px;letter-spacing:-.01em}
 .tkL input.ed{width:100%;font-size:16px;padding:6px 8px;border:1px solid var(--acc);border-radius:8px;background:var(--card);color:var(--ink)}
 .tkL .del{flex:none;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;width:36px;height:36px;border-radius:50%}
 .tkFoot{display:flex;justify-content:space-between;align-items:center;margin:10px 0 0;font-size:13px;color:var(--mute)}.tkFoot button{background:var(--card);color:var(--ink);font-size:13px;padding:8px 12px}
+.ex h2 .exNew{margin-left:auto;font:600 13px system-ui,sans-serif;border:0;border-radius:10px;padding:7px 11px;background:var(--card);color:var(--acc)}
+.exF{display:flex;flex-direction:column;gap:8px;margin:0 0 6px;padding:12px;border-radius:14px;background:var(--card)}.exF input{font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-width:0}
+.exF[hidden],.exF [hidden]{display:none!important}
+.exR{display:flex;gap:8px}.exR input[type=date]{flex:1.4}.exR input[type=time]{flex:1}.exF button{font:600 15px system-ui,sans-serif;border:0;border-radius:10px;padding:10px 14px;background:var(--acc);color:light-dark(#fff,#0d0e18)}.exF .exX{background:var(--bg);color:var(--ink)}.exF .exDel{margin-left:auto;color:var(--bad)}
+.exL{list-style:none;margin:0;padding:0}.exL li{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.exL .cd{flex:none;width:58px;text-align:center;font:700 26px/1 Spectral,Georgia,serif;color:var(--acc);font-variant-numeric:tabular-nums}.exL .cd small{display:block;font:500 11px system-ui,sans-serif;color:var(--mute);margin-top:3px}
+.exL .soon .cd{color:var(--bad)}.exL .past{opacity:.5}.exL .tx{flex:1;min-width:0;overflow-wrap:anywhere}.exL .tx small{display:block;font-size:13px;color:var(--mute)}
 .tkEmpty{color:var(--mute);font-size:14px;margin:10px 0 0}
 #updBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;background:var(--ink);color:var(--bg);border:0;border-radius:999px;padding:10px 18px;font:600 14px Inter,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.25);cursor:pointer}
 /* Tagesartikel (seit 11.12.2026, ersetzt Fakten) */
@@ -259,12 +266,15 @@ h2{font-size:24px;letter-spacing:-.01em}
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-start" hidden>
-<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">18.12. 12:42</b></div></div>
+<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">18.12. 13:00</b></div></div>
 <div class="tk" id="tk"><h2>Meine To-dos <small id="tkN"></small></h2>
 <form class="tkAdd" id="tkAdd" autocomplete="off"><input type="text" id="tkIn" placeholder="Neue Aufgabe …" enterkeyhint="done" maxlength="200" aria-label="Neue Aufgabe"><input type="date" id="tkDue" aria-label="Fällig am (optional)" title="Fällig am (optional)"><button type="submit">+</button></form>
 <ul class="tkL" id="tkL"></ul><div id="tkFoot"></div></div>
+<div class="tk ex" id="ex"><h2>Klausuren <small id="exN"></small><button type="button" class="exNew" id="exNew">+ Klausur</button></h2>
+<form class="exF" id="exF" hidden autocomplete="off"><input type="text" id="exT" placeholder="Fach, z. B. Analysis 1" maxlength="80" aria-label="Fach" required><div class="exR"><input type="date" id="exD" aria-label="Datum" required><input type="time" id="exH" aria-label="Uhrzeit (optional)"></div><div class="exR"><button type="submit" id="exOk">Speichern</button><button type="button" class="exX" id="exCancel">Abbrechen</button><button type="button" class="exX exDel" id="exDel" hidden>Löschen</button></div></form>
+<ul class="exL" id="exL"></ul></div>
 <div class="streak"><b id="sN">0</b><span><span id="sNt">Tage in Folge</span> · <span id="sNs"></span></span><div class="week" id="sWeek"></div></div>
-<p class="ver">Version <span id="ver">18.12.2026, 12:42 Uhr</span></p>
+<p class="ver">Version <span id="ver">18.12.2026, 13:00 Uhr</span></p>
 </section>
 <section class="tab wrap" id="t-heute">
 <form class="search" id="nSearch" role="search" autocomplete="off"><input id="nQ" type="search" placeholder="Nachrichten durchsuchen, z. B. Rente" enterkeyhint="search" aria-label="Nachrichten durchsuchen"><button class="btn" type="submit">Suchen</button></form>
@@ -719,6 +729,32 @@ $('tkFoot').addEventListener('click',e=>{if(e.target.id!=='tkClr')return;const n
 function toastUndo(t,i){let b=$('tkUndo');if(!b){b=document.createElement('button');b.id='tkUndo';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:50;border:0;border-radius:12px;padding:12px 16px;font:600 14px system-ui,sans-serif;background:var(--ink);color:var(--bg);box-shadow:0 4px 18px #0004';document.body.appendChild(b)}
   b.textContent='Gelöscht · Rückgängig';b.hidden=false;clearTimeout(b._t);b.onclick=()=>{tasks.splice(Math.min(i,tasks.length),0,t);b.hidden=true;saveTasks()};b._t=setTimeout(()=>b.hidden=true,4500)}
 renderTasks();
+/* Klausuren-Countdown: mt_exams = [{id,t,d:'YYYY-MM-DD',h:'HH:MM'|''}] */
+let exams=store.get('exams',[]);if(!Array.isArray(exams))exams=[];let exEdit=null;
+function renderExams(){
+  const now0=new Date(),today=new Date(dkey(now0)+'T00:00');
+  const L=exams.map(e=>{const day=new Date(e.d+'T00:00'),days=Math.round((day-today)/864e5),at=new Date(e.d+'T'+(e.h||'23:59'));return {e,days,past:at<now0&&days<=0?days<0||!!e.h:false,at}}).sort((a,b)=>a.past-b.past||(a.past?b.at-a.at:a.at-b.at));
+  const up=L.filter(x=>!x.past);$('exN').textContent=up.length?up.length+' anstehend':'';
+  $('exL').innerHTML=L.map(({e,days,past})=>{
+    let big,lab;
+    if(past){big='✓';lab='vorbei'}
+    else if(days===0){if(e.h){const hrs=Math.max(0,Math.round((new Date(e.d+'T'+e.h)-now0)/36e5));big=hrs||'<1';lab=hrs===1?'Stunde':'Stunden'}else{big='0';lab='heute'}}
+    else{big=days;lab=days===1?'Tag':'Tage'}
+    const wk=!past&&days>=14?` · ${Math.floor(days/7)} Wochen${days%7?' und '+days%7+(days%7===1?' Tag':' Tage'):''}`:'';
+    const dt=new Date(e.d+'T00:00').toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})+(e.h?' · '+e.h+' Uhr':'');
+    return `<li data-id="${e.id}" class="${past?'past':days<=7?'soon':''}"><div class="cd">${big}<small>${lab}</small></div><div class="tx"><b>${esc(e.t)}</b><small>${dt}${wk}</small></div><span class="go" style="color:var(--mute)">›</span></li>`}).join('')||'<p class="tkEmpty">Keine Klausuren eingetragen.</p>';
+}
+function exOpen(e){exEdit=e||null;$('exF').hidden=false;$('exT').value=e?e.t:'';$('exD').value=e?e.d:'';$('exH').value=e?e.h||'':'';$('exDel').hidden=!e;$('exNew').hidden=true;$('exT').focus()}
+function exClose(){$('exF').hidden=true;$('exNew').hidden=false;exEdit=null}
+$('exNew').addEventListener('click',()=>exOpen());
+$('exCancel').addEventListener('click',exClose);
+$('exDel').addEventListener('click',()=>{if(exEdit&&confirm(`„${exEdit.t}“ löschen?`)){exams=exams.filter(x=>x!==exEdit);store.set('exams',exams);exClose();renderExams()}});
+$('exF').addEventListener('submit',ev=>{ev.preventDefault();const t=$('exT').value.trim(),d=$('exD').value,h=$('exH').value||'';if(!t||!d)return;
+  if(exEdit)Object.assign(exEdit,{t,d,h});else exams.push({id:Date.now().toString(36),t,d,h});store.set('exams',exams);exClose();renderExams()});
+$('exL').addEventListener('click',ev=>{const li=ev.target.closest('li');if(!li)return;const e=exams.find(x=>x.id===li.dataset.id);if(e)exOpen(e)});
+renderExams();
+window.addEventListener('storage',e=>{if(e.key==='mt_exams'){exams=store.get('exams',[]);renderExams()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderExams()});
 window.addEventListener('storage',e=>{if(e.key==='mt_tasks'){tasks=store.get('tasks',[]);renderTasks()}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderTasks()});
 
@@ -758,7 +794,7 @@ window.addEventListener('pagehide',()=>renderStart(true));
 </script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-(function(){const MY='18.12. 12:42';let hid=0;
+(function(){const MY='18.12. 13:00';let hid=0;
  async function check(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==MY){if(location.hash==='#start'||!location.hash)location.reload();else if(!document.getElementById('updBar')){const b=document.createElement('button');b.id='updBar';b.textContent='Neue Version – tippen zum Laden';b.onclick=()=>location.reload();document.body.appendChild(b)}}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>60000)check()});
