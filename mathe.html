@@ -2586,6 +2586,56 @@ Jedes dieser Stücke verläuft durch ein bisher vorhandenes Gebiet und teilt es 
 > Drei Geraden in allgemeiner Lage bilden ein Dreieck und zerlegen die Ebene in $1+1+2+3=7$ Gebiete.
 = m-induk
 
+@R | Nie durch fünf teilbar | r53
+? Zeige, dass $n^2+n+1$ für keine ganze Zahl $n$ durch 5 teilbar ist.
+~ Es genügt, die fünf möglichen Reste von $n$ bei Division durch 5 durchzuprobieren.
+! Ob eine Zahl durch 5 teilbar ist, hängt nur von ihrem Rest bei Division durch 5 ab. Ersetzt man $n$ durch eine Zahl mit demselben Rest, ändert sich auch der Rest von $n^2+n+1$ nicht. Wir müssen daher nur die Reste $0,1,2,3,4$ prüfen:
+
+- Für $n\equiv0$ ergibt sich $1$.
+- Für $n\equiv1$ ergibt sich $3$.
+- Für $n\equiv2$ ergibt sich $7\equiv2$.
+- Für $n\equiv3$ ergibt sich $13\equiv3$.
+- Für $n\equiv4$ ergibt sich $21\equiv1$.
+
+In keinem Fall ist der Rest null. Also ist $n^2+n+1$ **nie durch 5 teilbar**.
+
+> **Beispiel**
+> Für $n=7$ ist $49+7+1=57$, und $57$ lässt bei Division durch 5 den Rest 2, genau wie im Fall $n\equiv2$.
+= m-mod
+
+@R | Spur und Rang einer Projektion | r54
+? Eine reelle $n\times n$-Matrix $A$ erfüllt $A^2=A$. Zeige, dass ihre Spur gleich ihrem Rang ist.
+~ Zerlege jeden Vektor $x$ als $x=Ax+(x-Ax)$ und überlege, was $A$ mit den beiden Teilen macht.
+! Für jeden Vektor $x$ gilt $x=Ax+(x-Ax)$. Der erste Teil liegt im Bild von $A$, und wegen $A(Ax)=A^2x=Ax$ wird er von $A$ festgehalten. Der zweite Teil liegt im Kern, denn $A(x-Ax)=Ax-A^2x=0$. Außerdem ist der Schnitt von Bild und Kern null: Ein Vektor $y=Ax$ im Kern erfüllt $y=Ay=0$.
+
+Also ist $\mathbb R^n$ die direkte Summe aus dem Bild von $A$ und dem Kern von $A$. Wählt man eine Basis aus einer Basis des Bildes und einer Basis des Kerns, so wirkt $A$ auf den ersten Vektoren wie die Identität und auf den übrigen wie die Nullabbildung. In dieser Basis ist $A$ eine Diagonalmatrix mit $r$ Einsen und sonst Nullen, wobei $r$ die Dimension des Bildes, also der Rang, ist.
+
+Die Spur ändert sich bei einem Basiswechsel nicht. Sie ist daher die Anzahl der Einsen auf der Diagonalen, und es gilt **Spur gleich Rang**.
+
+> **Beispiel**
+> Die Matrix $\begin{pmatrix}1&1\\0&0\end{pmatrix}$ erfüllt $A^2=A$. Ihre Spur ist $1$, und ihr Rang ist ebenfalls $1$.
+= m-faktor
+
+@R | Ein leeres Dreieck | r55
+? In der Ebene liegen endlich viele Punkte, die nicht alle auf einer Geraden liegen. Zeige, dass man drei von ihnen so wählen kann, dass das Dreieck aus diesen drei Punkten keinen weiteren der Punkte im Inneren oder auf dem Rand enthält.
+~ Betrachte unter allen Dreiecken mit positivem Flächeninhalt eines mit möglichst kleiner Fläche.
+! Da nicht alle Punkte auf einer Geraden liegen, gibt es mindestens ein Dreieck aus drei der Punkte mit positivem Flächeninhalt. Weil es nur endlich viele solche Dreiecke gibt, können wir eines mit der kleinsten Fläche wählen. Wir nennen seine Ecken $A$, $B$ und $C$.
+
+Angenommen, ein weiterer Punkt $P$ läge im Inneren dieses Dreiecks. Dann hätte etwa das Dreieck $ABP$ eine positive, aber echt kleinere Fläche, was der Wahl widerspricht. Läge $P$ auf einer Seite, etwa im Inneren der Strecke $AB$, so hätte das Dreieck $APC$ ebenfalls eine positive und kleinere Fläche. Beides ist unmöglich.
+
+Das **Dreieck mit der kleinsten Fläche** enthält also keinen weiteren Punkt.
+= m-extrem, m-wider
+
+@R | Hinauf und hinab | r56
+? Ein Wanderer steigt an einem Tag von 6 bis 18 Uhr auf einem Pfad auf einen Berg. Am nächsten Tag geht er von 6 bis 18 Uhr auf demselben Pfad wieder hinunter, mit beliebigen Pausen und Geschwindigkeiten. Zeige, dass es eine Uhrzeit gibt, zu der er sich an beiden Tagen an derselben Stelle des Pfades befand.
+~ Stelle dir vor, zwei Wanderer gehen am selben Tag gleichzeitig los, einer hinauf und einer hinab, und betrachte den Abstand zwischen ihnen.
+! Wir messen die Position auf dem Pfad als Weglänge vom Fuß des Berges. Es sei $f(t)$ die Position am ersten Tag und $g(t)$ die Position am zweiten Tag zur Uhrzeit $t$. Beide Funktionen sind stetig, weil der Wanderer nicht springen kann. Ist $L$ die Länge des Pfades, so gilt $f(6)=0$, $f(18)=L$, $g(6)=L$ und $g(18)=0$.
+
+Wir betrachten die Differenz $h(t)=f(t)-g(t)$. Sie ist stetig, und es gilt $h(6)=-L<0$ sowie $h(18)=L>0$. Nach dem Zwischenwertsatz, den man mit Intervallhalbierung beweist, hat $h$ dazwischen eine Nullstelle $t_0$. Zu dieser Uhrzeit gilt $f(t_0)=g(t_0)$, der Wanderer war also an beiden Tagen **zur selben Uhrzeit am selben Ort**.
+
+Anschaulich: Würden zwei Wanderer am selben Tag gleichzeitig losgehen, einer hinauf und einer hinab, so müssten sie sich unterwegs begegnen.
+= m-intervall
+
 #E
 a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
 a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
@@ -3366,7 +3416,7 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-17 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-20 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
    Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
    Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
 const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
