@@ -2636,6 +2636,55 @@ Wir betrachten die Differenz $h(t)=f(t)-g(t)$. Sie ist stetig, und es gilt $h(6)
 Anschaulich: Würden zwei Wanderer am selben Tag gleichzeitig losgehen, einer hinauf und einer hinab, so müssten sie sich unterwegs begegnen.
 = m-intervall
 
+@R | Der Springer auf dem 5×5-Brett | r57
+? Kann ein Springer auf einem $5\times5$-Schachbrett so ziehen, dass er jedes Feld genau einmal besucht und mit dem letzten Zug wieder auf seinem Startfeld landet?
+~ Färbe das Brett wie ein Schachbrett und überlege, wie sich die Farbe bei jedem Springerzug ändert.
+! Wir färben das Brett schwarz und weiß wie ein gewöhnliches Schachbrett. Ein Springer zieht immer zwei Felder in eine Richtung und eines in die andere, deshalb wechselt er bei jedem Zug die Farbe.
+
+Eine geschlossene Tour, die alle 25 Felder genau einmal besucht und zum Start zurückkehrt, besteht aus genau 25 Zügen. Nach jedem Zug wechselt die Farbe, nach einer ungeraden Anzahl von Zügen steht der Springer also auf der anderen Farbe als am Anfang. Er kann daher nach 25 Zügen nicht auf seinem Startfeld stehen.
+
+Eine solche geschlossene Tour ist also **unmöglich**. Dasselbe Argument zeigt allgemein, dass es auf Brettern mit ungerader Feldanzahl keine geschlossene Springertour gibt.
+= m-farb
+
+@R | Wer zuerst 1000 erreicht | r58
+? Zwei Spieler beginnen mit der Zahl 1. Abwechselnd multipliziert jeder die aktuelle Zahl mit einer der Zahlen $2,3,\dots,9$. Wer als Erster eine Zahl von mindestens 1000 erreicht, gewinnt. Wer gewinnt bei richtigem Spiel, und wie?
+~ Rechne rückwärts: Von welchen Zahlen aus kann man sofort gewinnen, und von welchen aus muss man dem Gegner eine solche Zahl überlassen?
+! Wir bestimmen die Gewinn- und Verlustpositionen von hinten. Ab $112$ kann der Spieler am Zug sofort gewinnen, denn $112\cdot9=1008\ge1000$.
+
+- Von $56$ bis $111$ kann man nicht sofort gewinnen, weil $111\cdot9=999$ ist. Jeder Zug führt aber mindestens auf $2\cdot56=112$. Diese Zahlen sind daher **Verlustpositionen** für den, der am Zug ist.
+- Von $7$ bis $55$ kann man den Gegner auf eine Zahl zwischen 56 und 111 setzen, etwa $7\cdot9=63$ oder $55\cdot2=110$. Das sind also Gewinnpositionen.
+- Von $4$ bis $6$ führt jeder Zug auf eine Zahl zwischen $8$ und $54$, also in eine Gewinnposition des Gegners. Das sind wieder Verlustpositionen.
+- Von $1$ bis $3$ kann man den Gegner auf 4, 5 oder 6 setzen.
+
+Der **erste Spieler gewinnt**, indem er die 1 mit 4, 5 oder 6 multipliziert und danach jeweils eine Zahl zwischen 56 und 111 ansteuert.
+
+> **Beispiel**
+> A macht aus 1 die 5. B macht daraus 15. A antwortet mit $15\cdot4=60$. Jetzt muss B mindestens 120 erreichen, und A gewinnt im nächsten Zug.
+= m-rueck
+
+@R | Mersenne-Zahlen | r59
+? Zeige: Ist $2^n-1$ eine Primzahl, so ist auch $n$ eine Primzahl.
+~ Beweise die Kontraposition: Was passiert mit $2^n-1$, wenn $n=ab$ mit $a,b>1$ zusammengesetzt ist?
+! Wir zeigen die gleichwertige Aussage: Ist $n$ keine Primzahl, so ist auch $2^n-1$ keine. Für $n=1$ ist $2^1-1=1$ keine Primzahl. Ist $n=ab$ mit $a,b>1$, so setzen wir $x=2^a$. Dann ist $2^n-1=x^b-1$.
+
+Für jedes $b\ge2$ gilt die Faktorisierung $x^b-1=(x-1)(x^{b-1}+x^{b-2}+\dots+x+1)$. Der erste Faktor ist $2^a-1\ge3$, weil $a\ge2$ ist, und der zweite Faktor ist größer als der erste. Also hat $2^n-1$ einen echten Teiler und ist keine Primzahl.
+
+Damit ist gezeigt: Wenn $2^n-1$ prim ist, dann ist **$n$ prim**. Die Umkehrung gilt übrigens nicht.
+
+> **Beispiel**
+> Für $n=11$ ist $2^{11}-1=2047=23\cdot89$ nicht prim, obwohl 11 eine Primzahl ist. Für $n=6=2\cdot3$ ist $2^6-1=63=3\cdot21$ teilbar durch $2^2-1=3$.
+= m-kontra, m-faktor
+
+@R | Ein Minimum ohne Ableitung | r60
+? Bestimme den kleinsten Wert von $f(x)=x^2+\frac{16}{x}$ für $x>0$, ohne Differentialrechnung zu verwenden.
+~ Teile $\frac{16}{x}$ in zwei gleiche Summanden auf, sodass das Produkt aller drei Summanden nicht mehr von $x$ abhängt.
+! Wir schreiben $f(x)=x^2+\frac8x+\frac8x$. Das Produkt dieser drei positiven Summanden ist $x^2\cdot\frac8x\cdot\frac8x=64$ und hängt nicht von $x$ ab. Die Ungleichung zwischen arithmetischem und geometrischem Mittel liefert daher $\frac{f(x)}{3}\ge\sqrt[3]{64}=4$, also $f(x)\ge12$.
+
+Gleichheit gilt genau dann, wenn alle drei Summanden gleich sind, also $x^2=\frac8x$. Das bedeutet $x^3=8$ und damit $x=2$. Tatsächlich ist $f(2)=4+8=12$. Der kleinste Wert ist also **12**, angenommen bei $x=2$.
+
+Der Trick besteht darin, den Bruch so aufzuteilen, dass sich die Potenzen von $x$ im Produkt genau wegheben.
+= m-amgm
+
 #E
 a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
 a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
@@ -3416,7 +3465,7 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-20 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-23 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
    Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
    Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
 const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
