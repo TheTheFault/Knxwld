@@ -2685,6 +2685,63 @@ Gleichheit gilt genau dann, wenn alle drei Summanden gleich sind, also $x^2=\fra
 Der Trick besteht darin, den Bruch so aufzuteilen, dass sich die Potenzen von $x$ im Produkt genau wegheben.
 = m-amgm
 
+@R | Wann teilt n die Zahl 2^n − 1? | r61
+? Bestimme alle natürlichen Zahlen $n\ge1$, für die $n$ ein Teiler von $2^n-1$ ist.
+~ Nimm an, es gäbe ein $n>1$ mit dieser Eigenschaft, und betrachte den kleinsten Primteiler $p$ von $n$ zusammen mit der Ordnung von $2$ modulo $p$.
+! Für $n=1$ ist $2^1-1=1$, und $1$ teilt $1$. Wir zeigen, dass es keine weitere Lösung gibt.
+
+Angenommen, $n>1$ teilt $2^n-1$. Da $2^n-1$ ungerade ist, muss auch $n$ ungerade sein. Sei $p$ der kleinste Primteiler von $n$, dann ist $p\ge3$, und es gilt $2^n\equiv1 \pmod p$.
+
+Sei $d$ die Ordnung von $2$ modulo $p$, also der kleinste positive Exponent mit $2^d\equiv1\pmod p$. Aus $2^n\equiv1$ folgt, dass $d$ ein Teiler von $n$ ist. Nach dem kleinen Satz von Fermat gilt außerdem $2^{p-1}\equiv1$, also teilt $d$ auch $p-1$.
+
+Jetzt kommt das Extremalprinzip ins Spiel: Jeder Primteiler von $d$ wäre ein Primteiler von $n$ und damit mindestens $p$. Andererseits ist $d\le p-1<p$. Ein Teiler von $n$, der kleiner als $p$ ist, kann deshalb keinen Primfaktor haben, also muss $d=1$ sein. Das bedeutet $2\equiv1\pmod p$, also teilt $p$ die Zahl $1$, ein Widerspruch.
+
+Die einzige Lösung ist daher **n = 1**.
+= m-extrem, m-mod
+
+@R | Der zerstreute Fluggast | r62
+? In ein Flugzeug mit $100$ Plätzen steigen nacheinander $100$ Passagiere, jeder hat eine Bordkarte für einen eigenen Platz. Der erste Passagier hat seine Karte verloren und setzt sich auf einen zufällig gewählten Platz. Jeder weitere Passagier setzt sich auf seinen eigenen Platz, wenn dieser frei ist, und sonst auf einen zufällig gewählten freien Platz. Mit welcher Wahrscheinlichkeit sitzt der letzte Passagier auf seinem eigenen Platz?
+~ Überlege, welche Plätze für den letzten Passagier überhaupt noch frei sein können, und suche eine Symmetrie zwischen dem Platz des ersten und dem Platz des letzten Passagiers.
+! Wir nennen den Platz des ersten Passagiers $A$ und den Platz des letzten Passagiers $Z$.
+
+Zuerst stellen wir fest, dass für den letzten Passagier nur $A$ oder $Z$ übrig bleiben kann. Jeder andere Platz gehört nämlich einem Passagier, der vor ihm einsteigt, und dieser Passagier hätte sich auf seinen Platz gesetzt, wenn er noch frei gewesen wäre.
+
+Nun betrachten wir den Ablauf. Solange niemand zufällig wählt, passiert nichts Entscheidendes. Jedes Mal, wenn jemand zufällig wählt, also der erste Passagier oder ein Passagier, dessen Platz besetzt ist, gibt es drei Möglichkeiten:
+- Er setzt sich auf $A$. Dann finden alle Späteren ihren eigenen Platz frei, und der letzte bekommt $Z$.
+- Er setzt sich auf $Z$. Dann bleibt für den letzten nur $A$.
+- Er setzt sich auf einen anderen Platz. Dann wird die Entscheidung nur verschoben, weil später dessen Besitzer zufällig wählen muss.
+
+Bei jeder zufälligen Wahl sind $A$ und $Z$ gleich wahrscheinlich, denn beide sind zu diesem Zeitpunkt noch frei. Irgendwann fällt die Entscheidung zwischen $A$ und $Z$, spätestens beim vorletzten Passagier, und jede der beiden Möglichkeiten tritt mit derselben Wahrscheinlichkeit ein. Der letzte Passagier sitzt also mit Wahrscheinlichkeit **1/2** auf seinem eigenen Platz.
+
+Bemerkenswert ist, dass das Ergebnis nicht von der Zahl der Plätze abhängt, solange es mindestens zwei sind.
+= m-symm
+
+@R | Eine Wurzel aus minus Eins | r63
+? Gibt es eine reelle $3\times3$-Matrix $A$ mit $A^2=-E$, wobei $E$ die Einheitsmatrix ist? Wie sieht es bei $2\times2$-Matrizen aus?
+~ Wende auf beide Seiten der Gleichung die Determinante an und beachte, dass die Determinante einer reellen Matrix eine reelle Zahl ist.
+! Angenommen, $A$ ist eine reelle $n\times n$-Matrix mit $A^2=-E$. Weil die Determinante multiplikativ ist, gilt $\det(A)^2=\det(A^2)=\det(-E)$.
+
+Die Matrix $-E$ ist eine Diagonalmatrix mit $n$ Einträgen $-1$, ihre Determinante ist deshalb $(-1)^n$. Für ungerades $n$, also insbesondere für $n=3$, erhalten wir $\det(A)^2=-1$. Da $\det(A)$ eine reelle Zahl ist und Quadrate reeller Zahlen nie negativ sind, ist das ein Widerspruch. Eine solche $3\times3$-Matrix gibt es also **nicht**.
+
+Für $n=2$ ist $(-1)^2=1$, und die Determinante liefert kein Hindernis. Tatsächlich funktioniert die Drehung um $90$ Grad:
+> **Beispiel**
+> Für $A=\begin{pmatrix}0&-1\\1&0\end{pmatrix}$ gilt $A^2=\begin{pmatrix}-1&0\\0&-1\end{pmatrix}=-E$, denn zweimal um $90$ Grad drehen ist dasselbe wie um $180$ Grad drehen.
+
+Allgemein gibt es eine solche reelle Matrix **genau in gerader Dimension**, weil man dort Kopien dieser $2\times2$-Matrix entlang der Diagonale aneinanderreihen kann.
+= m-wider
+
+@R | Bunte Chamäleons | r64
+? Auf einer Insel leben $13$ rote, $15$ grüne und $17$ blaue Chamäleons. Wenn sich zwei Chamäleons verschiedener Farbe treffen, nehmen beide die dritte Farbe an. Treffen sich zwei gleichfarbige, passiert nichts. Kann es passieren, dass irgendwann alle $45$ Chamäleons dieselbe Farbe haben?
+~ Beobachte, wie sich die Differenzen der drei Anzahlen bei einem Treffen verändern, und rechne dabei modulo $3$.
+! Wir bezeichnen die Anzahlen der roten, grünen und blauen Chamäleons mit $r$, $g$ und $b$.
+
+Treffen sich zum Beispiel ein rotes und ein grünes Chamäleon, so werden $r$ und $g$ um $1$ kleiner und $b$ wird um $2$ größer. Die Differenz $r-g$ bleibt dabei gleich, und die Differenzen $r-b$ und $g-b$ ändern sich jeweils um $-3$. Für die anderen Farbpaare gilt dasselbe entsprechend. Bei jedem Treffen ändern sich die paarweisen Differenzen also nur um Vielfache von $3$, das heißt, ihre Reste modulo $3$ sind eine **Invariante**.
+
+Am Anfang gilt $r-g=-2$, $g-b=-2$ und $r-b=-4$. Keine dieser Differenzen ist durch $3$ teilbar. Hätten am Ende alle dieselbe Farbe, wären zwei der drei Anzahlen gleich $0$, und deren Differenz wäre $0$, also durch $3$ teilbar. Das widerspricht der Invariante.
+
+Die Antwort lautet daher **nein**, die Chamäleons können niemals alle dieselbe Farbe annehmen.
+= m-inv
+
 #E
 a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
 a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
@@ -3465,7 +3522,7 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-23 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-26 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
    Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
    Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
 const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
