@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0d0e18" media="(prefers-color-scheme: dark)">
 
-<meta name="claude:search" content="Eine persönliche Tages-App fürs Handy mit Tab-Leiste unten. Heute zeigt Live-Nachrichten mit Stichwortsuche und Ziehen zum Aktualisieren sowie einen Morgenüberblick, Spiele bündelt Wissensquiz, das Gedächtnisspiel Merkfeld ein Länderquiz und spanische Lückentexte mit Kontext, Daily bringt täglich einen Songvorschlag und einen Lexikon-Artikel zu einem Konzept, einer Person oder einem Ereignis, die man sich merken kann, dazu ein Mathe-Trainer. Schlichter Zeitungsstil in Weiß und Ultramarin.">
+<meta name="claude:search" content="Eine persönliche Tages-App fürs Handy mit Tab-Leiste unten. Heute zeigt Live-Nachrichten mit Stichwortsuche und Ziehen zum Aktualisieren sowie einen Morgenüberblick, Spiele bündelt Wissensquiz, das Lichträtsel No Dark Corners, ein Länderquiz und spanische Lückentexte mit Kontext, Daily bringt täglich einen Songvorschlag und einen Lexikon-Artikel zu einem Konzept, einer Person oder einem Ereignis, die man sich merken kann, dazu ein Mathe-Trainer. Schlichter Zeitungsstil in Weiß und Ultramarin.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -287,7 +287,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-start" hidden>
-<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">28.12. 05:40</b></div></div>
+<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">29.12. 01:49</b></div></div>
 <div class="tk" id="tk"><h2>Meine To-dos <small id="tkN"></small></h2>
 <form class="tkAdd" id="tkAdd" autocomplete="off"><input type="text" id="tkIn" placeholder="Neue Aufgabe …" enterkeyhint="done" maxlength="200" aria-label="Neue Aufgabe"><input type="date" id="tkDue" aria-label="Fällig am (optional)" title="Fällig am (optional)"><button type="submit">+</button></form>
 <ul class="tkL" id="tkL"></ul><div id="tkFoot"></div></div>
@@ -295,7 +295,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 <form class="exF" id="exF" hidden autocomplete="off"><input type="text" id="exT" placeholder="Fach, z. B. Analysis 1" maxlength="80" aria-label="Fach" required><div class="exR"><input type="date" id="exD" aria-label="Datum" required><input type="time" id="exH" aria-label="Uhrzeit (optional)"></div><div class="exR"><button type="submit" id="exOk">Speichern</button><button type="button" class="exX" id="exCancel">Abbrechen</button><button type="button" class="exX exDel" id="exDel" hidden>Löschen</button></div></form>
 <ul class="exL" id="exL"></ul></div>
 <div class="streak"><b id="sN">0</b><span><span id="sNt">Tage in Folge</span> · <span id="sNs"></span></span><div class="week" id="sWeek"></div></div>
-<p class="ver">Version <span id="ver">28.12.2026, 05:40 Uhr</span></p>
+<p class="ver">Version <span id="ver">29.12.2026, 01:49 Uhr</span></p>
 </section>
 <section class="tab wrap" id="t-heute">
 <form class="search" id="nSearch" role="search" autocomplete="off"><input id="nQ" type="search" placeholder="Nachrichten durchsuchen, z. B. Rente" enterkeyhint="search" aria-label="Nachrichten durchsuchen"><button class="btn" type="submit">Suchen</button></form>
@@ -312,10 +312,10 @@ h2{font-size:24px;letter-spacing:-.01em}
 <p class="foot">Live-Meldungen und Suche über die öffentliche tagesschau-Schnittstelle. Der Morgenüberblick wird täglich von Claude per Websuche zusammengestellt. Spielstände bleiben nur auf diesem Gerät.</p>
 </section>
 <section class="tab frame" id="t-spiele" hidden>
-<div class="subbar"><div class="seg" id="gSeg"><button class="segb" data-g="quiz">Quiz</button><button class="segb" data-g="merkfeld">Merkfeld</button><button class="segb" data-g="laender">Länder</button><button class="segb" data-g="spanisch">Spanisch</button></div></div>
+<div class="subbar"><div class="seg" id="gSeg"><button class="segb" data-g="quiz">Quiz</button><button class="segb" data-g="laternen">No Dark Corners</button><button class="segb" data-g="laender">Länder</button><button class="segb" data-g="spanisch">Spanisch</button></div></div>
 <div class="gbody">
 <iframe data-src="quiz.html" title="Wissensquiz" id="g-quiz" hidden></iframe>
-<iframe data-src="merkfeld.html" title="Merkfeld" id="g-merkfeld" hidden></iframe>
+<iframe data-src="laternen.html" title="No Dark Corners" id="g-laternen" hidden></iframe>
 <div class="gscroll" id="g-laender" hidden><div class="wrap" id="laender">
 <p class="sub">Erst selbst eintippen. Liegst du daneben, bekommst du vier ähnliche Länder zur Auswahl. Danach gibt es einen Steckbrief. Die Karte kannst du mit zwei Fingern zoomen und verschieben.</p>
 <div class="panel" id="landBox"></div>
@@ -690,7 +690,7 @@ const AREAS=[
  {k:'news',t:'Nachrichten',s:'Aktuelles und Morgenüberblick',h:'heute'},
  {k:'artikel',t:'Artikel des Tages',s:'bis zum Ende gelesen',h:'artikel'},
  {k:'quiz',t:'Geschichtsquiz',s:'eine Runde mit 7 Fragen',h:'quiz'},
- {k:'merkfeld',t:'Merkfeld',s:'ein Durchgang',h:'merkfeld'},
+ {k:'laternen',t:'No Dark Corners',s:'Raum des Tages gelöst',h:'laternen'},
  {k:'laender',t:'Länderquiz',s:LAND_GOAL+' Länder',h:'laender'},
  {k:'abfrage',t:'Mathe-Abfrage',s:'Karten wiederholt',h:'mathe'},
  {k:'raetsel',t:'Rätsel des Tages',s:'Mathe-Rätsel bearbeitet',h:'mathe'}];
@@ -698,7 +698,7 @@ function doneToday(){
   const d={},man=(store.get('manDone',{})[dayKey])||{};
   d.news=!!man.news;d.artikel=!!man.artikel;
   const q=(LS('knwlg-quiz-v1').days||{})[dayKey];d.quiz=!!(q&&q.r>0);d.quizN=q?q.n||0:0;
-  d.merkfeld=(LS('merkfeld.v1').runs||[]).some(r=>dkey(new Date(r.at))===dayKey);
+  d.laternen=!!(LS('ndc.v1').days||{})[dayKey];
   d.landN=store.get('landDays',{})[dayKey]||0;d.laender=d.landN>=LAND_GOAL;
   const M=LS('knwlg-mathe-v1'),T=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5),GAP=[0,1,3,7,16,35];
   d.abfN=Object.values(M.c||{}).filter(x=>Array.isArray(x)&&x[1]>T&&x[1]===T+GAP[x[0]]).length;
@@ -782,10 +782,10 @@ window.addEventListener('storage',e=>{if(e.key==='mt_tasks'){tasks=store.get('ta
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')renderTasks()});
 
 /* Tabs */
-const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','merkfeld.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
+const TRIM={'quiz.html':'.top .head{display:none!important}.top{padding-top:14px!important}','laternen.html':'header h1{display:none!important}','mathe.html':'.mast{display:none!important}'};
 function trim(f){try{const css=TRIM[f.dataset.src];const d=f.contentDocument;if(css&&d&&!d.getElementById('shellTrim')){const s=d.createElement('style');s.id='shellTrim';s.textContent=css+'body{padding-top:0!important}';d.head.appendChild(s)}}catch(e){}}
 const TABS=['start','spiele','mathe','heute','artikel'];
-const GAMES=['quiz','merkfeld','laender','spanisch'];
+const GAMES=['quiz','laternen','laender','spanisch'];
 let game=store.get('game','quiz');if(!GAMES.includes(game))game='quiz';
 function showGame(g){
   if(!GAMES.includes(g))g='quiz';game=g;store.set('game',g);
@@ -795,7 +795,7 @@ function showGame(g){
   const f=$('g-'+g);if(f.tagName==='IFRAME'&&!f.src){f.addEventListener('load',()=>trim(f));f.src=f.dataset.src}
 }
 function show(t){
-  if(t==='statistik'||t==='fakten'||t==='daily')t='artikel';
+  if(t==='statistik'||t==='fakten'||t==='daily')t='artikel';if(t==='merkfeld')t='laternen';
   if(GAMES.includes(t)){game=t;t='spiele'}
   if(!TABS.includes(t))t='start';
   TABS.forEach(k=>{$('t-'+k).hidden=k!==t});
@@ -1095,7 +1095,7 @@ render();
 </script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-(function(){const MY='28.12. 05:40';let hid=0;
+(function(){const MY='29.12. 01:49';let hid=0;
  async function check(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==MY){if(location.hash==='#start'||!location.hash)location.reload();else if(!document.getElementById('updBar')){const b=document.createElement('button');b.id='updBar';b.textContent='Neue Version – tippen zum Laden';b.onclick=()=>location.reload();document.body.appendChild(b)}}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>60000)check()});
