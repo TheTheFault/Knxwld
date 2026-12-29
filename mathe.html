@@ -2742,6 +2742,57 @@ Am Anfang gilt $r-g=-2$, $g-b=-2$ und $r-b=-4$. Keine dieser Differenzen ist dur
 Die Antwort lautet daher **nein**, die Chamäleons können niemals alle dieselbe Farbe annehmen.
 = m-inv
 
+@R | Drei Zahlen mit durch 3 teilbarer Summe | r65
+? Wie viele ganze Zahlen muss man mindestens auswählen, damit man unter ihnen garantiert drei findet, deren Summe durch $3$ teilbar ist?
+~ Sortiere die Zahlen nach ihrem Rest bei Division durch $3$ und unterscheide, ob alle drei Reste vorkommen oder nicht.
+! Wir zeigen zuerst, dass vier Zahlen nicht genügen. Bei den Zahlen $0, 0, 1, 1$ ist jede Summe von drei dieser Zahlen entweder $0+0+1=1$ oder $0+1+1=2$, also nie durch $3$ teilbar.
+
+Nun zeigen wir, dass fünf Zahlen immer reichen. Jede ganze Zahl lässt bei Division durch $3$ den Rest $0$, $1$ oder $2$. Wir unterscheiden zwei Fälle:
+- Kommen alle drei Reste vor, wählen wir aus jeder Restklasse eine Zahl. Ihre Summe hat den Rest $0+1+2=3\equiv0\pmod3$ und ist deshalb durch $3$ teilbar.
+- Kommen höchstens zwei Reste vor, verteilen sich fünf Zahlen auf höchstens zwei Restklassen. Nach dem Schubfachprinzip liegen dann mindestens drei Zahlen in derselben Klasse, sagen wir mit Rest $r$. Ihre Summe hat den Rest $3r\equiv0\pmod 3$.
+
+In beiden Fällen finden wir drei passende Zahlen. Man muss also mindestens **5** Zahlen auswählen.
+= m-schub, m-mod
+
+@R | Eine halbe Periode | r66
+? Die Funktion $f:[0,1]\to\mathbb{R}$ sei stetig mit $f(0)=f(1)$. Gibt es dann immer ein $x\in[0,\tfrac12]$ mit $f(x)=f(x+\tfrac12)$?
+~ Betrachte die Hilfsfunktion $g(x)=f(x+\tfrac12)-f(x)$ und vergleiche ihre Werte an den beiden Enden des Intervalls.
+! Wir definieren auf dem Intervall $[0,\tfrac12]$ die Funktion $g(x)=f(x+\tfrac12)-f(x)$. Sie ist als Differenz stetiger Funktionen selbst stetig. Gesucht ist eine Nullstelle von $g$.
+
+An den Rändern gilt $g(0)=f(\tfrac12)-f(0)$ und $g(\tfrac12)=f(1)-f(\tfrac12)$. Addiert man beide Werte, heben sich die mittleren Terme weg, und wegen $f(0)=f(1)$ erhält man
+> $g(0)+g(\tfrac12)=f(1)-f(0)=0.$
+
+Die beiden Randwerte sind also entweder beide gleich $0$, dann sind wir fertig, oder sie haben entgegengesetzte Vorzeichen. Im zweiten Fall liefert der Zwischenwertsatz eine Stelle $x$ zwischen $0$ und $\tfrac12$ mit $g(x)=0$, also $f(x)=f(x+\tfrac12)$.
+
+Die Antwort lautet daher **ja, ein solches x gibt es immer**. Anschaulich bedeutet das: Wer eine Rundwanderung macht, die am selben Ort beginnt und endet, findet zwei Zeitpunkte im Abstand der halben Wanderzeit, zu denen er auf derselben Höhe war.
+= m-intervall
+
+@R | Die letzten zwei Ziffern | r67
+? Mit welchen zwei Ziffern endet die Zahl $7^{2026}$?
+~ Berechne die ersten Potenzen von $7$ modulo $100$ und suche nach einem Exponenten, bei dem der Rest $1$ ergibt.
+! Die letzten beiden Ziffern einer Zahl sind ihr Rest bei Division durch $100$. Wir rechnen deshalb modulo $100$.
+
+Es gilt $7^2=49$ und $7^4=49^2=2401$. Die Zahl $2401$ lässt bei Division durch $100$ den Rest $1$, also ist $7^4\equiv1\pmod{100}$. Das ist sehr nützlich, denn damit ist auch jede Potenz von $7^4$ kongruent zu $1$.
+
+Nun zerlegen wir den Exponenten: $2026=4\cdot506+2$. Daraus folgt
+> $7^{2026}=(7^4)^{506}\cdot7^2\equiv1^{506}\cdot49=49\pmod{100}.$
+
+Die Zahl $7^{2026}$ endet also auf die Ziffern **49**.
+= m-mod
+
+@R | Teiler doppelt gezählt | r68
+? Für eine natürliche Zahl $k$ bezeichne $\tau(k)$ die Anzahl ihrer positiven Teiler. Berechne $\tau(1)+\tau(2)+\dots+\tau(10)$, und zwar möglichst ohne alle zehn Teileranzahlen einzeln zu bestimmen.
+~ Zähle die Paare $(d,k)$ mit $d\mid k$ und $k\le10$ einmal nach $k$ und einmal nach $d$ geordnet.
+! Wir betrachten alle Paare $(d,k)$ mit $1\le k\le10$, bei denen $d$ ein Teiler von $k$ ist. Diese Paare können wir auf zwei Arten zählen.
+
+Ordnen wir nach $k$, dann gehören zu jedem $k$ genau $\tau(k)$ Paare. Die Gesamtzahl ist also die gesuchte Summe.
+
+Ordnen wir stattdessen nach $d$, dann fragen wir, wie viele Vielfache von $d$ zwischen $1$ und $10$ liegen. Das sind genau $\lfloor 10/d\rfloor$ Stück. Damit gilt
+> $\sum_{k=1}^{10}\tau(k)=\sum_{d=1}^{10}\left\lfloor\frac{10}{d}\right\rfloor=10+5+3+2+2+1+1+1+1+1.$
+
+Die Summe ergibt **27**. Zur Kontrolle kann man die Teileranzahlen $1,2,2,3,2,4,2,4,3,4$ der Zahlen von $1$ bis $10$ addieren und erhält ebenfalls $27$. Der Vorteil der zweiten Zählweise zeigt sich bei großen Grenzen, weil man dort keine einzige Zahl in Primfaktoren zerlegen muss.
+= m-doppelz
+
 #E
 a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
 a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
@@ -3522,7 +3573,7 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-26 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-29 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
    Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
    Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
 const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
