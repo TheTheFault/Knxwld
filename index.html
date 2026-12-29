@@ -287,7 +287,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 <div id="ptr" aria-hidden="true"><span id="ptrTxt">Zum Aktualisieren ziehen</span></div>
 <main>
 <section class="tab wrap" id="t-start" hidden>
-<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">29.12. 01:49</b></div></div>
+<div class="shead"><div><h1 id="sDay">Heute</h1><div class="dl" id="sDate"></div></div><div class="kw" aria-label="Version"><small>VERSION</small><b id="verTop">29.12. 02:12</b></div></div>
 <div class="tk" id="tk"><h2>Meine To-dos <small id="tkN"></small></h2>
 <form class="tkAdd" id="tkAdd" autocomplete="off"><input type="text" id="tkIn" placeholder="Neue Aufgabe …" enterkeyhint="done" maxlength="200" aria-label="Neue Aufgabe"><input type="date" id="tkDue" aria-label="Fällig am (optional)" title="Fällig am (optional)"><button type="submit">+</button></form>
 <ul class="tkL" id="tkL"></ul><div id="tkFoot"></div></div>
@@ -295,7 +295,7 @@ h2{font-size:24px;letter-spacing:-.01em}
 <form class="exF" id="exF" hidden autocomplete="off"><input type="text" id="exT" placeholder="Fach, z. B. Analysis 1" maxlength="80" aria-label="Fach" required><div class="exR"><input type="date" id="exD" aria-label="Datum" required><input type="time" id="exH" aria-label="Uhrzeit (optional)"></div><div class="exR"><button type="submit" id="exOk">Speichern</button><button type="button" class="exX" id="exCancel">Abbrechen</button><button type="button" class="exX exDel" id="exDel" hidden>Löschen</button></div></form>
 <ul class="exL" id="exL"></ul></div>
 <div class="streak"><b id="sN">0</b><span><span id="sNt">Tage in Folge</span> · <span id="sNs"></span></span><div class="week" id="sWeek"></div></div>
-<p class="ver">Version <span id="ver">29.12.2026, 01:49 Uhr</span></p>
+<p class="ver">Version <span id="ver">29.12.2026, 02:12 Uhr</span></p>
 </section>
 <section class="tab wrap" id="t-heute">
 <form class="search" id="nSearch" role="search" autocomplete="off"><input id="nQ" type="search" placeholder="Nachrichten durchsuchen, z. B. Rente" enterkeyhint="search" aria-label="Nachrichten durchsuchen"><button class="btn" type="submit">Suchen</button></form>
@@ -1095,7 +1095,7 @@ render();
 </script>
 <script>
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-(function(){const MY='29.12. 01:49';let hid=0;
+(function(){const MY='29.12. 02:12';let hid=0;
  async function check(){try{const r=await fetch('version.txt?'+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=(await r.text()).trim();
   if(v&&v!==MY){if(location.hash==='#start'||!location.hash)location.reload();else if(!document.getElementById('updBar')){const b=document.createElement('button');b.id='updBar';b.textContent='Neue Version – tippen zum Laden';b.onclick=()=>location.reload();document.body.appendChild(b)}}}catch(e){}}
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hid=Date.now();else if(hid&&Date.now()-hid>60000)check()});
