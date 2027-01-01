@@ -2793,6 +2793,58 @@ Ordnen wir stattdessen nach $d$, dann fragen wir, wie viele Vielfache von $d$ zw
 Die Summe ergibt **27**. Zur Kontrolle kann man die Teileranzahlen $1,2,2,3,2,4,2,4,3,4$ der Zahlen von $1$ bis $10$ addieren und erhält ebenfalls $27$. Der Vorteil der zweiten Zählweise zeigt sich bei großen Grenzen, weil man dort keine einzige Zahl in Primfaktoren zerlegen muss.
 = m-doppelz
 
+@R | Nur Drei- und Fünfcentmünzen | r69
+? In einem Land gibt es nur Münzen zu $3$ und zu $5$ Cent, und zwar in beliebiger Menge. Welches ist der größte ganzzahlige Betrag in Cent, den man damit nicht genau bezahlen kann?
+~ Prüfe die kleinen Beträge von Hand und überlege dann, wie man aus drei aufeinanderfolgenden bezahlbaren Beträgen alle größeren erhält.
+! Zuerst prüfen wir die kleinen Beträge. Mit $3$ und $5$ lassen sich $3$, $5$ und $6$ bezahlen, nicht aber $1$, $2$, $4$ und $7$. Bei $7$ sieht man das so: Mit einer Fünfcentmünze blieben $2$ Cent übrig, ohne sie müsste $7$ durch $3$ teilbar sein, und beides geht nicht.
+
+Nun zeigen wir, dass jeder Betrag ab $8$ Cent bezahlbar ist. Die drei Beträge $8=3+5$, $9=3+3+3$ und $10=5+5$ funktionieren. Ist ein Betrag $n$ bezahlbar, dann auch $n+3$, denn man legt einfach eine Dreicentmünze dazu. Aus $8$, $9$ und $10$ erhält man so nacheinander $11$, $12$, $13$ und alle weiteren Beträge, denn jede Zahl ab $8$ entsteht aus einer dieser drei durch mehrfaches Addieren von $3$.
+
+Der größte nicht bezahlbare Betrag ist also **7 Cent**.
+> **Beispiel**
+> Der Betrag $23$ entsteht aus $8$ durch fünfmaliges Hinzufügen von $3$, also $23=5+6\cdot3$.
+
+Allgemein ist für teilerfremde Münzwerte $a$ und $b$ der größte nicht bezahlbare Betrag $ab-a-b$. Hier ergibt das $15-3-5=7$.
+= m-induk
+
+@R | Umkehrbar trotz Nilpotenz | r70
+? Sei $A$ eine quadratische Matrix mit $A^k=0$ für ein $k\ge1$. Zeige, dass $E-A$ invertierbar ist, und gib die Inverse an.
+~ Denke an die geometrische Summenformel $1+q+q^2+\dots+q^{k-1}$ und multipliziere sie mit $1-q$.
+! Wir setzen $B=E+A+A^2+\dots+A^{k-1}$ und berechnen das Produkt $(E-A)B$. Beim Ausmultiplizieren entstehen zwei Summen:
+> $(E-A)B=(E+A+\dots+A^{k-1})-(A+A^2+\dots+A^{k})$.
+
+Fast alle Terme kommen in beiden Summen vor und heben sich weg. Übrig bleiben nur der erste Term $E$ der ersten Summe und der letzte Term $A^k$ der zweiten. Es gilt also $(E-A)B=E-A^k=E$, weil $A^k=0$ ist.
+
+Da $E-A$ und $B$ Polynome in $A$ sind, vertauschen sie, und es gilt ebenso $B(E-A)=E$. Damit ist $E-A$ invertierbar, und die Inverse ist die **abbrechende geometrische Reihe** $(E-A)^{-1}=E+A+A^2+\dots+A^{k-1}$.
+
+Das ist die Matrixversion der geometrischen Reihe $\frac{1}{1-q}=1+q+q^2+\dots$, die hier nach endlich vielen Gliedern abbricht.
+= m-teles
+
+@R | Ein Stab in drei Stücken | r71
+? Ein Stab der Länge $1$ wird an zwei unabhängig und gleichverteilt gewählten Stellen durchgebrochen. Mit welcher Wahrscheinlichkeit kann man aus den drei Stücken ein Dreieck legen?
+~ Aus drei Strecken lässt sich genau dann ein Dreieck bilden, wenn keine von ihnen mindestens so lang ist wie die beiden anderen zusammen. Bei Gesamtlänge $1$ heißt das, dass jedes Stück kürzer als $\tfrac12$ sein muss.
+! Wir bezeichnen die beiden Bruchstellen mit $X$ und $Y$. Das Paar $(X,Y)$ ist gleichverteilt im Einheitsquadrat, Wahrscheinlichkeiten sind also Flächeninhalte.
+
+Zuerst betrachten wir den Fall $X<Y$. Die Stücke haben dann die Längen $X$, $Y-X$ und $1-Y$. Nach dem Tipp bilden sie genau dann ein Dreieck, wenn alle drei kleiner als $\tfrac12$ sind:
+- $X<\tfrac12$,
+- $Y>\tfrac12$,
+- $Y-X<\tfrac12$.
+
+Diese Bedingungen beschreiben ein Dreieck im Einheitsquadrat mit den Ecken $(0,\tfrac12)$, $(\tfrac12,\tfrac12)$ und $(\tfrac12,1)$. Es hat zwei Katheten der Länge $\tfrac12$ und damit den Flächeninhalt $\tfrac12\cdot\tfrac12\cdot\tfrac12=\tfrac18$.
+
+Der Fall $X>Y$ ist wegen der Symmetrie zwischen den beiden Bruchstellen genauso groß und liefert ebenfalls $\tfrac18$. Insgesamt beträgt die Wahrscheinlichkeit **1/4**.
+= m-symm
+
+@R | Zwei Wurzeln zusammen | r72
+? Ist die Zahl $\sqrt2+\sqrt3$ rational?
+~ Nimm an, die Summe sei rational, und quadriere sie. Welche Zahl müsste dann ebenfalls rational sein?
+! Angenommen, $r=\sqrt2+\sqrt3$ ist rational. Dann ist auch $r^2=2+2\sqrt6+3=5+2\sqrt6$ rational, und damit wäre $\sqrt6=\frac{r^2-5}{2}$ rational.
+
+Wir zeigen, dass das nicht sein kann. Wäre $\sqrt6=\frac ab$ mit teilerfremden natürlichen Zahlen $a$ und $b$, so folgte $a^2=6b^2$. Die rechte Seite ist gerade, also ist $a^2$ gerade und damit auch $a$. Schreiben wir $a=2c$, erhalten wir $4c^2=6b^2$, also $2c^2=3b^2$. Nun ist die linke Seite gerade, also muss $3b^2$ gerade sein, und damit ist auch $b$ gerade. Dann wären $a$ und $b$ beide durch $2$ teilbar, im Widerspruch zur Teilerfremdheit.
+
+Also ist $\sqrt6$ irrational, und unsere Annahme war falsch. Die Zahl $\sqrt2+\sqrt3$ ist **nicht rational**.
+= m-wider
+
 #E
 a1-1 | a1-2 | Das Vollständigkeitsaxiom fordert genau, dass jede nichtleere, nach oben beschränkte Menge ein Supremum hat.
 a1-1 | a1-20 | Der Grenzwert einer wachsenden, beschränkten Folge ist das Supremum ihrer Glieder.
@@ -3573,7 +3625,7 @@ const dayNo=d=>Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864
 const TODAY=dayNo(now), START=Math.floor(Date.UTC(2026,11,9)/864e5);
 const fmt=n=>new Date(n*864e5).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'});
 $('date').textContent=fmt(TODAY);
-/* RÄTSEL-NACHSCHUB zuletzt: 2026-12-29 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
+/* RÄTSEL-NACHSCHUB zuletzt: 2027-01-01 (die tägliche Aufgabe hängt alle 3 Tage neue @R-Rätsel hinten an; IDs r45, r46, …)
    Rätsel des Tages: Tage ohne Eintrag in S.pd nutzen die alte Zuordnung über die ersten 44 Rätsel (Archiv bleibt stimmig).
    Heute wird beim ersten Öffnen das nächste noch nicht bearbeitete Rätsel gewählt und in S.pd festgehalten. */
 const PN0=44, legacyPuz=d=>PUZ[((d-START)%PN0+PN0)%PN0];
